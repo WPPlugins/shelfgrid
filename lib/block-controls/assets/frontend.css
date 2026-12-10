@@ -1,0 +1,134 @@
+/*
+ * Structural defaults only. Everything a control can change comes from the
+ * generated uploads/shelfgrid/post-{id}.css file.
+ */
+
+/* ---- Display utilities -------------------------------------------------
+ * Blocks print these on parts whose display never changes, instead of each
+ * stylesheet repeating the declaration. This file loads before every block
+ * stylesheet, so a block rule of the same weight (a variant, a breakpoint)
+ * still wins over the class. */
+.shelfgrid-d-flex { display: flex; }
+.shelfgrid-d-inline-flex { display: inline-flex; }
+.shelfgrid-d-inline-block { display: inline-block; }
+.shelfgrid-d-grid { display: grid; }
+
+/* ---- Background video (Group_Controls::BACKGROUND, type "video") --------
+ * Printed inside the element the group styles; that element gets
+ * position: relative + isolation from the group's video_link selector, so
+ * the video sits over the background colour and under the content. */
+.shelfgrid-bg-video {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	border-radius: inherit;
+	container-type: size; /* lets the media cover the box with cqw/cqh, no JS */
+	direction: ltr;
+}
+.shelfgrid-bg-video__media {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	border: 0;
+	max-width: none;
+}
+video.shelfgrid-bg-video__media {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+iframe.shelfgrid-bg-video__media {
+	/* 16:9 cover */
+	width: max(100cqw, 177.78cqh);
+	height: max(100cqh, 56.25cqw);
+}
+@media (max-width: 767px) {
+	.shelfgrid-bg-video--no-mobile {
+		display: none;
+	}
+}
+
+/* ---- Background slideshow (includes/class-slideshow.php, assets/slideshow.js)
+ * Elementor's .elementor-background-slideshow on Splide. Only the Splide rules
+ * the slideshow needs are here (scoped), so splide-core.css is not loaded.
+ * Before Splide mounts only the starting image shows.
+ * The .splide pair outranks splide.min.css (loaded later when a carousel is on
+ * the page), whose .splide { position: relative; visibility: hidden } would
+ * otherwise collapse the slideshow to 0px high. */
+.shelfgrid-bg-slideshow,
+.shelfgrid-bg-slideshow.splide {
+	visibility: visible;
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	border-radius: inherit;
+}
+.shelfgrid-bg-slideshow .splide__track {
+	position: relative;
+	z-index: 0;
+	height: 100%;
+	overflow: hidden;
+}
+.shelfgrid-bg-slideshow .splide__list {
+	display: flex;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	backface-visibility: hidden;
+}
+.shelfgrid-bg-slideshow .splide__track--ttb > .splide__list {
+	display: block;
+}
+.shelfgrid-bg-slideshow .splide__slide {
+	position: relative;
+	flex-shrink: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+	backface-visibility: hidden;
+}
+.shelfgrid-bg-slideshow:not(.is-initialized) .splide__slide:not(.is-active) {
+	display: none;
+}
+.shelfgrid-bg-slideshow .splide__track--fade > .splide__list > .splide__slide {
+	opacity: 0;
+	z-index: 0;
+}
+.shelfgrid-bg-slideshow .splide__track--fade > .splide__list > .splide__slide.is-active {
+	opacity: 1;
+	z-index: 1;
+}
+.shelfgrid-bg-slideshow__image {
+	width: 100%;
+	height: 100%;
+	background-position: 50%;
+	background-size: cover;
+}
+.shelfgrid-ken-burns {
+	transition-property: transform;
+	transition-duration: 10s;
+	transition-timing-function: linear;
+}
+.shelfgrid-ken-burns--out {
+	transform: scale(1.3);
+}
+.shelfgrid-ken-burns--active {
+	transition-duration: 20s;
+}
+.shelfgrid-ken-burns--active.shelfgrid-ken-burns--out {
+	transform: scale(1);
+}
+.shelfgrid-ken-burns--active.shelfgrid-ken-burns--in {
+	transform: scale(1.3);
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ken-burns {
+		transition: none;
+	}
+}

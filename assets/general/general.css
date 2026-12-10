@@ -1,0 +1,8 @@
+/* General blocks (General_Block_Base / Block_Identity add the shelfgrid-gb class). Structure only:
+ * every look comes from the blocks' controls in the generated post CSS. */
+.shelfgrid-gb,
+.shelfgrid-gb *,
+.shelfgrid-gb *::before,
+.shelfgrid-gb *::after {
+	box-sizing: border-box;
+}

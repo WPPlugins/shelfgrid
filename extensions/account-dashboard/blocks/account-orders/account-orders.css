@@ -1,0 +1,15 @@
+/*
+ * Account Orders: structure only (order rows: assets/css/account-orders.css). The card, rows,
+ * badges, buttons and page links are Style tab control defaults in block.php.
+ */
+.shelfgrid-account-orders .shelfgrid-account-orders__card { min-width: 0; }
+.shelfgrid-account-orders .shelfgrid-account-orders__pages { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shelfgrid-account-orders .shelfgrid-account-orders__page--next { margin-left: auto; }
+.shelfgrid-account-orders .shelfgrid-account-orders__page,
+.shelfgrid-account-orders .shelfgrid-account-orders__shop { display: inline-block; text-decoration: none; transition: color .2s, background-color .2s; }
+.shelfgrid-account-orders .shelfgrid-account-orders__empty { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.shelfgrid-account-orders .shelfgrid-account-orders__empty-text { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-orders .shelfgrid-account-orders__page,
+	.shelfgrid-account-orders .shelfgrid-account-orders__shop { transition: none; }
+}

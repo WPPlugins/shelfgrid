@@ -1,0 +1,85 @@
+/*
+ * Product Lookbook: behaviour and structure only. Every colour, size, spacing and font of the
+ * lookbook (columns and gap included) is a Style tab control default in block.php (written per
+ * block into the post CSS). Don't add a look here: give it a control with a default. No rule here
+ * may set a value a control owns (a stronger rule would beat the user's setting); narrow screens
+ * use the controls' tablet / mobile values.
+ *
+ * A tile is: .shelfgrid-lb (the "kc" card) > .shelfgrid-lb__box (the gallery: photo + thumbnails) and
+ * .shelfgrid-lb__caption. In the mosaic the big tiles' photos fill the two rows they span (the image is
+ * absolutely placed, so its own size can't stretch the rows).
+ */
+
+/* ---- Tile ---------------------------------------------------------------- */
+.shelfgrid-lb { gap: 0; }
+/* Photo box at its own size, so the buttons on it stay on the photo when a taller neighbour
+   stretches the row (extra space goes under the caption). Big mosaic tiles grow to fill. */
+.shelfgrid-lb__box { flex-direction: column; flex: none; min-height: 0; }
+.shelfgrid-lb__photo { position: relative; flex: none; min-height: 0; }
+.shelfgrid-product-lookbook .shelfgrid-kc__media img { transition: opacity .3s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+
+/* Heart (always) and quick view (hover / focus; always on touch) top right. */
+.shelfgrid-lb__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-lb .shelfgrid-kc__qv { opacity: 0; transform: translateY(-4px); }
+.shelfgrid-lb:hover .shelfgrid-kc__qv,
+.shelfgrid-lb:focus-within .shelfgrid-kc__qv { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-lb .shelfgrid-kc__qv { opacity: 1; transform: none; }
+}
+/* Tooltips open to the left of the buttons on the photo's right edge. */
+@media (hover: hover) {
+	.shelfgrid-lb__icons .shelfgrid-kc__icon[data-tip]::after,
+	.shelfgrid-lb .shelfgrid-kc__cart--round[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-lb__icons .shelfgrid-kc__icon[data-tip]:hover::after,
+	.shelfgrid-lb .shelfgrid-kc__cart--round[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Quick add "+" on the photo, always visible. */
+.shelfgrid-lb .shelfgrid-kc__cart--round { position: absolute; z-index: 3; }
+
+/* Thumbnails: how many photos there are, and a way to pick one. */
+.shelfgrid-lb__thumbs { flex: none; overflow-x: auto; scrollbar-width: none; }
+.shelfgrid-lb__thumbs::-webkit-scrollbar { display: none; }
+.shelfgrid-lb .shelfgrid-lb__thumb { flex: none; margin: 0; padding: 0; overflow: hidden; border: 0; cursor: pointer; transition: opacity .2s, box-shadow .2s; }
+.shelfgrid-lb .shelfgrid-lb__thumb:not(.is-active) { box-shadow: none; }
+.shelfgrid-product-lookbook .shelfgrid-lb .shelfgrid-lb__thumb:hover,
+.shelfgrid-product-lookbook .shelfgrid-lb .shelfgrid-lb__thumb:focus,
+.shelfgrid-product-lookbook .shelfgrid-lb .shelfgrid-lb__thumb.is-active { opacity: 1; }
+.shelfgrid-lb__thumb img { display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; }
+
+/* One-line caption: name and price. */
+.shelfgrid-lb__caption { align-items: baseline; justify-content: space-between; }
+.shelfgrid-lb .shelfgrid-kc__title { min-width: 0; }
+.shelfgrid-lb .shelfgrid-kc__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.shelfgrid-lb .shelfgrid-kc__price { display: block; flex: none; white-space: nowrap; }
+
+/* ---- Story tile ---------------------------------------------------------- */
+.shelfgrid-lb-story { position: relative; overflow: hidden; isolation: isolate; }
+.shelfgrid-lb-story__img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shelfgrid-lb-story.has-image::before { content: ""; position: absolute; z-index: -1; inset: 0; }
+.shelfgrid-lb-story__body { flex-direction: column; justify-content: flex-end; width: 100%; }
+.shelfgrid-lb-story__title,
+.shelfgrid-lb-story__text { margin: 0; }
+.shelfgrid-lb-story__title { color: inherit; }
+.shelfgrid-lb-story .shelfgrid-lb-story__link { align-items: center; align-self: flex-start; text-decoration: none; transition: gap .2s; }
+
+/* ---- Mosaic: rhythm of five, one big tile (2 × 2) alternating left / right ---------- */
+.shelfgrid-lb-mosaic { display: grid; grid-auto-flow: row dense; }
+.shelfgrid-lb-mosaic > .is-big { grid-row: span 2; grid-column: span 2; }
+.shelfgrid-lb-mosaic > .is-big-r { grid-column: -3 / -1; }
+/* The big photo fills its two rows; when nothing else sizes those rows (a big tile alone across
+   two columns) it is at least square: 100cqw is the tile's own width (the card is a container). */
+.shelfgrid-lb-mosaic > .is-big .shelfgrid-kc__media { position: relative; height: 100%; min-height: 100cqw; aspect-ratio: auto; }
+.shelfgrid-lb-mosaic > .is-big .shelfgrid-kc__media .shelfgrid-kc__img { position: absolute; inset: 0; }
+.shelfgrid-lb-mosaic > .is-big .shelfgrid-lb__box,
+.shelfgrid-lb-mosaic > .is-big .shelfgrid-lb__photo { flex: 1 1 auto; }
+
+/* ---- Masonry: columns; each photo keeps its proportions (inline aspect-ratio) ------- */
+.shelfgrid-lb-masonry > * { height: auto; break-inside: avoid; }
+
+/* ---- Filmstrip: tall photos in a scrolling, snapping row -------------------------- */
+.shelfgrid-lb-film {
+	display: flex; overflow-x: auto;
+	scroll-snap-type: x mandatory; scroll-padding-inline: 0; overscroll-behavior-x: contain; scrollbar-width: thin;
+}
+.shelfgrid-lb-film > * { height: auto; scroll-snap-align: start; }

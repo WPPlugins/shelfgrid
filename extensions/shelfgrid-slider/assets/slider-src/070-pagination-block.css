@@ -1,0 +1,133 @@
+/* ------------------------------------------------------------------ */
+/* Slider Pagination block. The --shelfgrid-ps-np-* variables stay:  */
+/* the style presets here and in other sections (squares, circles,     */
+/* track, tabs, ring, pill, fraction-bar) and saved Custom CSS read    */
+/* them. Type, the active dot scale, the numbers style and the number  */
+/* spacing are Style-tab control defaults written per block            */
+/* (blocks/pagination/block.php); no rule here may set a value a       */
+/* control owns.                                                       */
+/* ------------------------------------------------------------------ */
+
+:where(.shelfgrid-ps-nav-pagination) {
+	--shelfgrid-ps-np-size: 10px;
+	--shelfgrid-ps-np-gap: 12px;
+}
+.shelfgrid-ps-nav-pag__list {
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: var(--shelfgrid-ps-align, center);
+	gap: var(--shelfgrid-ps-np-gap);
+	min-height: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__list { flex-direction: column; }
+.shelfgrid-ps-nav-pag__list li {
+	display: inline-flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-ps-nav-pag__item {
+	display: block;
+	width: var(--shelfgrid-ps-np-size);
+	height: var(--shelfgrid-ps-np-size);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--shelfgrid-ps-np-color, color-mix(in srgb, currentColor 40%, transparent));
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.3s ease, width 0.3s ease, transform 0.3s ease, color 0.3s ease;
+}
+.shelfgrid-ps-nav-pag__item.is-active {
+	background: var(--shelfgrid-ps-np-active, currentColor);
+}
+.shelfgrid-ps-nav-pag--lines .shelfgrid-ps-nav-pag__item {
+	width: calc(var(--shelfgrid-ps-np-size) * 2.6);
+	height: 3px;
+}
+.shelfgrid-ps-nav-pag--lines .shelfgrid-ps-nav-pag__item.is-active {
+	width: calc(var(--shelfgrid-ps-np-size) * 5.2);
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: auto;
+	height: auto;
+	border-radius: 0;
+	background: none;
+	color: var(--shelfgrid-ps-np-color, color-mix(in srgb, currentColor 55%, transparent));
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item.is-active {
+	background: none;
+	color: var(--shelfgrid-ps-np-active, currentColor);
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -2px;
+	background: currentColor;
+	transform: scaleX(0);
+	transition: transform 0.3s ease;
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item.is-active::after { transform: scaleX(1); }
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item { transition: transform 0.3s ease, color 0.3s ease; }
+.shelfgrid-ps-nav-pag__num,
+.shelfgrid-ps-nav-pag__fraction {
+	font-variant-numeric: tabular-nums;
+}
+.shelfgrid-ps-nav-pag__fraction {
+	align-items: baseline;
+	color: var(--shelfgrid-ps-np-active, currentColor);
+}
+.shelfgrid-ps-nav-pag__sep,
+.shelfgrid-ps-nav-pag__total { color: var(--shelfgrid-ps-np-color, color-mix(in srgb, currentColor 55%, transparent)); }
+.shelfgrid-ps-nav-pag__line {
+	align-self: center;
+	width: calc(var(--shelfgrid-ps-np-size) * 4);
+	height: 1px;
+	background: currentColor;
+	opacity: 0.6;
+}
+
+/* Counter (Mount): 01 �� 05 */
+.shelfgrid-ps-nav-pag__counter {
+	align-items: center;
+	color: var(--shelfgrid-ps-np-active, currentColor);
+}
+.shelfgrid-ps-nav-pag--counter .shelfgrid-ps-nav-pag__list {
+	gap: 0;
+}
+.shelfgrid-ps-nav-pag__stack {
+	display: inline-grid;
+	overflow: hidden;
+}
+.shelfgrid-ps-nav-pag__digit {
+	grid-area: 1 / 1;
+	opacity: 0;
+	transform: translateY(17px);
+	/* Leaving: fade out first, then drop back below without being seen. */
+	transition: opacity 0.35s ease, transform 0s linear 0.35s;
+}
+.shelfgrid-ps-nav-pag__digit.is-active {
+	opacity: 1;
+	transform: none;
+	transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shelfgrid-ps-nav-pag__counter .shelfgrid-ps-nav-pag__line {
+	width: calc(var(--shelfgrid-ps-np-size, 10px) * 4);
+	opacity: 1;
+}
+.shelfgrid-ps-nav-pag__counter .shelfgrid-ps-nav-pag__total {
+	color: var(--shelfgrid-ps-np-active, currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-nav-pag__digit, .shelfgrid-ps-nav-pag__digit.is-active { transition: none; transform: none; }
+}
+

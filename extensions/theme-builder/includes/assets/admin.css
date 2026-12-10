@@ -1,0 +1,42 @@
+/* Theme Builder admin: Display Conditions column + conditions popup. */
+.shelfgrid-tb-conds-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.shelfgrid-tb-cond { display: inline-block; margin: 0 4px 0 0; padding: 2px 8px; border-radius: 4px; background: #f0f6fc; font-size: 12px; }
+.shelfgrid-tb-cond.is-exclude { background: #fcf0f1; color: #b32d2e; }
+.shelfgrid-tb-edit { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-left: 4px; padding: 0; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; color: #2271b1; cursor: pointer; }
+.shelfgrid-tb-edit:hover, .shelfgrid-tb-edit:focus { border-color: #2271b1; background: #f0f6fc; }
+.shelfgrid-tb-edit:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+.shelfgrid-tb-edit svg { display: block; }
+.shelfgrid-tb-badge { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #f0f0f1; color: #50575e; font-size: 11px; }
+.shelfgrid-tb-badge.is-on { background: #edfaef; color: #00752a; }
+
+/* display:flex only while open: an author display rule would override the UA's dialog:not([open]) { display: none }. */
+.shelfgrid-tb-dialog[open] { display: flex; flex-direction: column; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: #fff; color: #1d2327; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+.shelfgrid-tb-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.shelfgrid-tb-dialog-head, .shelfgrid-tb-dialog-foot { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 12px 20px; }
+.shelfgrid-tb-dialog-head { border-bottom: 1px solid #dcdcde; }
+.shelfgrid-tb-dialog-head h2 { flex: 1; margin: 0; font-size: 16px; }
+.shelfgrid-tb-dialog-close { width: 30px; height: 30px; padding: 0; border: 0; background: none; color: #646970; font-size: 22px; line-height: 1; cursor: pointer; }
+.shelfgrid-tb-dialog-close:hover { color: #1d2327; }
+.shelfgrid-tb-dialog-body { flex: 1 1 auto; min-height: 0; padding: 16px 20px; overflow-y: auto; }
+.shelfgrid-tb-dialog-name { margin: 0 0 12px !important; }
+.shelfgrid-tb-dialog-foot { justify-content: flex-end; border-top: 1px solid #dcdcde; }
+.shelfgrid-tb-dialog-msg { flex: 1; color: #b32d2e; }
+
+.shelfgrid-tb-field { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.shelfgrid-tb-field .description { flex-basis: 100%; }
+.shelfgrid-tb-row { display: grid; grid-template-columns: 110px minmax(180px, 260px) 1fr 32px; gap: 8px; align-items: start; margin-bottom: 8px; padding: 10px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
+.shelfgrid-tb-row select { width: 100%; max-width: none; }
+.shelfgrid-tb-incl.is-include { border-color: #00a32a; color: #00752a; }
+.shelfgrid-tb-incl.is-exclude { border-color: #d63638; color: #b32d2e; }
+.shelfgrid-tb-picker { position: relative; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 30px; padding: 2px 4px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; }
+.shelfgrid-tb-picker input[type="search"] { flex: 1 1 140px; min-width: 120px; border: 0 !important; box-shadow: none !important; background: transparent; }
+.shelfgrid-tb-chips { display: contents; }
+.shelfgrid-tb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border-radius: 999px; background: #f0f0f1; font-size: 12px; }
+.shelfgrid-tb-chip button { padding: 0 4px; border: 0; background: none; color: #757575; font-size: 15px; line-height: 1; cursor: pointer; }
+.shelfgrid-tb-results { position: fixed; z-index: 10; max-height: 220px; margin: 0; padding: 4px 0; overflow-y: auto; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .12); list-style: none; }
+.shelfgrid-tb-results li { margin: 0; padding: 6px 10px; cursor: pointer; }
+.shelfgrid-tb-results li:hover { background: #f0f6fc; }
+.shelfgrid-tb-results li.is-empty { color: #757575; cursor: default; }
+.shelfgrid-tb-remove { width: 30px; height: 30px; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; color: #b32d2e; font-size: 18px; line-height: 1; cursor: pointer; }
+.shelfgrid-tb-add { margin-top: 4px !important; }
+@media (max-width: 782px) { .shelfgrid-tb-row { grid-template-columns: 1fr; } }

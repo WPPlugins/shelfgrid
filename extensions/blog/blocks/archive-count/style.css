@@ -1,0 +1,33 @@
+/*
+ * Archive Count: layout only. Type, colours, the gap and the divider come from
+ * the block's Style controls; defaults sit under :where() so they lose to them.
+ * Alignment is text-align on .sgb-ac (both layouts).
+ */
+
+.sgb-ac-num,
+.sgb-ac-label {
+	display: block;
+}
+
+.sgb-ac-num {
+	line-height: 1.1;
+}
+
+:where(.sgb-ac-num) {
+	font-size: 40px;
+	font-weight: 700;
+}
+
+:where(.sgb-ac--stack .sgb-ac-label) {
+	margin-top: 2px;
+}
+
+/* Beside: number and label share a baseline. */
+.sgb-ac--inline .sgb-ac-num,
+.sgb-ac--inline .sgb-ac-label {
+	display: inline;
+}
+
+:where(.sgb-ac--inline .sgb-ac-label) {
+	margin-left: 6px;
+}

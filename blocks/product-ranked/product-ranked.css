@@ -1,0 +1,24 @@
+/*
+ * Product Ranked: behaviour and structure only. Every colour, size and spacing of the chart is a
+ * Style tab control default in block.php (written per block into the post CSS). Don't add a
+ * look here: give it a control with a default. No rule here may set a value a control owns (a
+ * stronger rule would beat the user's setting); tablets and phones use the controls' tablet /
+ * mobile values.
+ */
+
+/* CSS columns, not the grid: a chart reads down (1–5, then 6–10), not across. */
+.shelfgrid-product-ranked .shelfgrid-kc-list { display: block; columns: var(--shelfgrid-cols); }
+.shelfgrid-product-ranked .shelfgrid-kc-list > .shelfgrid-ranked { break-inside: avoid; }
+
+.shelfgrid-ranked { height: auto; transition: background-color .2s; }
+.shelfgrid-ranked__row { align-items: center; }
+.shelfgrid-ranked__no { text-align: center; font-variant-numeric: tabular-nums; }
+
+.shelfgrid-ranked__info { flex-direction: column; align-items: flex-start; min-width: 0; }
+.shelfgrid-ranked__sub { flex-wrap: wrap; align-items: center; }
+.shelfgrid-ranked__sub > * + *::before { content: "·"; }
+
+/* Price over the buttons; inline price, so a range stays on one line. */
+.shelfgrid-ranked__end { flex-direction: column; align-items: flex-end; }
+.shelfgrid-ranked .shelfgrid-kc__price { display: block; text-align: right; white-space: nowrap; }
+.shelfgrid-ranked .shelfgrid-kc__price del { display: block; }

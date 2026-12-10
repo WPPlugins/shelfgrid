@@ -1,0 +1,55 @@
+/*
+ * Nested Elements module — editor only.
+ * The repeater panel reuses the core .shelfgrid-bc-repeater-* styles; this file adds
+ * the nested extras and a neutral canvas for items. Widget stylesheets (Tabs,
+ * Accordion …) decide how items are laid out, e.g. hide .is-nested-inactive.
+ */
+
+/* Panel: the row whose item is active in the canvas */
+.shelfgrid-bc-nested-repeater .shelfgrid-bc-repeater-item.is-active .shelfgrid-bc-repeater-index {
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+}
+.shelfgrid-bc-nested-repeater .shelfgrid-bc-repeater-item.is-dragging {
+	opacity: 0.4;
+}
+.shelfgrid-bc-nested-repeater .shelfgrid-bc-repeater-head[draggable="true"] {
+	cursor: grab;
+}
+
+/* Canvas: items stack by default; the active one is outlined. */
+.editor-styles-wrapper .shelfgrid-nested > .shelfgrid-nested-item {
+	min-height: 48px;
+}
+.editor-styles-wrapper .shelfgrid-nested > .shelfgrid-nested-item.is-nested-active {
+	outline: 1px dashed rgba(56, 88, 233, 0.45);
+	outline-offset: -1px;
+}
+/* Empty item: the same small round + as an empty container (container/assets/editor.css). */
+.editor-styles-wrapper .shelfgrid-nested-item > .block-list-appender .block-editor-inserter {
+	display: flex;
+	justify-content: center;
+	margin: 10px auto;
+}
+.editor-styles-wrapper .shelfgrid-nested-item > .block-list-appender .block-editor-inserter .block-editor-button-block-appender {
+	width: 28px;
+	height: 28px;
+	min-width: 0;
+	padding: 0;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #1e1e1e;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.editor-styles-wrapper .shelfgrid-nested-item > .block-list-appender .block-editor-inserter .block-editor-button-block-appender svg {
+	width: 18px;
+	height: 18px;
+}
+.editor-styles-wrapper .shelfgrid-nested-item > .block-list-appender .block-editor-inserter .block-editor-button-block-appender:hover,
+.editor-styles-wrapper .shelfgrid-nested-item > .block-list-appender .block-editor-inserter .block-editor-button-block-appender:focus-visible {
+	color: #fff;
+	background: var(--wp-admin-theme-color, #3858e9);
+}

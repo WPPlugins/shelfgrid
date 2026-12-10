@@ -1,0 +1,286 @@
+/*
+ * ShelfGrid Mega Menu.
+ *
+ * Desktop: one backdrop under the header changes height from panel to panel, and the panels
+ * slide sideways in the direction the pointer moved. Restyle by overriding the custom
+ * properties on .shelfgrid-mm-nav. All motion comes from the durations and easings below.
+ */
+
+.shelfgrid-mm-nav {
+	--shelfgrid-mm-bg: #ffffff;
+	--shelfgrid-mm-muted: #68655f;
+	--shelfgrid-mm-hover: #f6f5f1;
+	--shelfgrid-mm-active: #f2edfc;
+	--shelfgrid-mm-travel: 0.75rem;
+	--shelfgrid-mm-quiet: 150ms;
+	--shelfgrid-mm-ease-quiet: cubic-bezier(0.25, 0.1, 0.25, 1);
+	--shelfgrid-mm-duration: 280ms;
+	--shelfgrid-mm-ease: cubic-bezier(0.22, 1, 0.28, 1);
+	--shelfgrid-mm-stagger: 55ms;
+}
+
+.shelfgrid-mm-nav .shelfgrid-mm {
+	position: relative;
+}
+
+.shelfgrid-mm-nav [hidden] {
+	display: none !important;
+}
+
+/* The header (or other anchor) a panel hangs from, marked by the script: above the page content. */
+.shelfgrid-mm-host {
+	z-index: 100;
+}
+
+/* While a panel slides in or out it overhangs the viewport by --shelfgrid-mm-travel; clipping the
+   page horizontally stops the scrollbar flashing. clip, not hidden: hidden would turn the page
+   into a scroll container and break position: sticky inside it. */
+html.shelfgrid-mm-page {
+	overflow-x: clip;
+}
+
+/* ---------- Trigger: the link and its chevron in one pill ---------- */
+
+.shelfgrid-mm__trigger {
+	align-items: center;
+	border-radius: 999px;
+	transition: background-color var(--shelfgrid-mm-quiet) var(--shelfgrid-mm-ease-quiet);
+}
+
+.shelfgrid-mm-nav li.shelfgrid-mm > .shelfgrid-mm__trigger > a {
+	padding-right: 0.25em;
+}
+
+.shelfgrid-mm-nav li.shelfgrid-mm:not(.is-open) > .shelfgrid-mm__trigger:hover {
+	background-color: var(--shelfgrid-mm-hover);
+}
+
+.shelfgrid-mm-nav li.shelfgrid-mm.is-open > .shelfgrid-mm__trigger {
+	background-color: var(--shelfgrid-mm-active);
+}
+
+.shelfgrid-mm-nav .shelfgrid-mm__toggle {
+	position: relative;
+	align-items: center;
+	justify-content: center;
+	width: 1.5em;
+	height: 1.5em;
+	margin: 0 0.5em 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: var(--shelfgrid-mm-muted);
+	font: inherit;
+	line-height: 1;
+	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+.shelfgrid-mm-nav .shelfgrid-mm__toggle:hover,
+.shelfgrid-mm-nav .shelfgrid-mm__toggle:focus {
+	background: none;
+	color: var(--shelfgrid-mm-muted);
+}
+
+.shelfgrid-mm-nav .shelfgrid-mm__toggle:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
+
+.shelfgrid-mm__chevron {
+	display: block;
+	flex-shrink: 0;
+	transition: transform var(--shelfgrid-mm-quiet) var(--shelfgrid-mm-ease-quiet);
+}
+
+.shelfgrid-mm.is-open > .shelfgrid-mm__trigger .shelfgrid-mm__chevron {
+	transform: rotate(180deg);
+}
+
+/* ---------- Panel ---------- */
+
+/* The page content sits straight inside the panel, edge to edge, with no padding, border,
+   background or shadow of its own: the container block inside brings those. */
+.shelfgrid-mm__panel {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	width: 100%;
+	z-index: 1000;
+	box-sizing: border-box;
+	text-align: left;
+}
+
+.shelfgrid-mm__panel > :first-child {
+	margin-top: 0;
+}
+
+.shelfgrid-mm__panel > :last-child {
+	margin-bottom: 0;
+}
+
+.shelfgrid-mm__status {
+	margin: 0;
+	padding: 24px 32px;
+	color: var(--shelfgrid-mm-muted);
+	font-size: 0.875rem;
+}
+
+.shelfgrid-mm__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* The backdrop is added by the script, one per menu: a plain surface that changes height from panel
+   to panel so the switch reads as one surface. It is hidden below the desktop breakpoint. */
+.shelfgrid-mm__backdrop {
+	display: none;
+}
+
+@media (min-width: 1024px) {
+	/* Covers the gap between the trigger and the bottom of the header, so the pointer can travel down to the panel. */
+	.shelfgrid-mm__trigger {
+		position: relative;
+	}
+
+	.shelfgrid-mm.is-open > .shelfgrid-mm__trigger::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 100%;
+		height: var(--shelfgrid-mm-bridge, 0px);
+	}
+
+	/* It is an <li> in the theme's menu, so theme rules for menu items (often position: relative) are overruled. */
+	.shelfgrid-mm-nav > .shelfgrid-mm__backdrop {
+		display: block;
+		position: absolute !important;
+		top: 100%;
+		left: 0;
+		width: 100%;
+		height: var(--shelfgrid-mm-height, 0px);
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0;
+		list-style: none;
+		z-index: 999;
+		box-sizing: border-box;
+		pointer-events: none;
+		background: var(--shelfgrid-mm-bg);
+		opacity: 0;
+		transform: translateY(calc(var(--shelfgrid-mm-travel) * -0.5));
+		transition-property: height, opacity, transform, left, width;
+		transition-duration: var(--shelfgrid-mm-duration);
+		transition-timing-function: var(--shelfgrid-mm-ease);
+	}
+
+	.shelfgrid-mm-nav[data-shelfgrid-mm-state="open"] > .shelfgrid-mm__backdrop {
+		opacity: 1;
+		transform: none;
+	}
+
+	.shelfgrid-mm-nav[data-shelfgrid-mm-state="closing"] > .shelfgrid-mm__backdrop {
+		transition-duration: var(--shelfgrid-mm-quiet);
+		transition-timing-function: var(--shelfgrid-mm-ease-quiet);
+	}
+
+	/* Opening from closed: no height animation, only the fade and the drop. */
+	.shelfgrid-mm-nav[data-shelfgrid-mm-snap] > .shelfgrid-mm__backdrop {
+		transition-property: opacity, transform;
+	}
+
+	/* A panel taller than the backdrop is clipped to it while the backdrop catches up. */
+	.shelfgrid-mm__panel {
+		max-height: var(--shelfgrid-mm-room, none);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		clip-path: inset(0 0 max(0px, calc(100% - var(--shelfgrid-mm-height, 100%))) 0);
+		transition-property: opacity, transform, clip-path;
+		transition-duration: var(--shelfgrid-mm-duration);
+		transition-timing-function: var(--shelfgrid-mm-ease);
+	}
+
+	.shelfgrid-mm__panel[data-panel="enter"] {
+		opacity: 0;
+		transform: translate3d(
+			calc(var(--shelfgrid-mm-dir, 0) * var(--shelfgrid-mm-travel)),
+			calc(var(--shelfgrid-mm-rise, 1) * var(--shelfgrid-mm-travel) * -0.5),
+			0
+		);
+		transition: none;
+	}
+
+	.shelfgrid-mm__panel[data-panel="leave"] {
+		opacity: 0;
+		transform: translate3d(calc(var(--shelfgrid-mm-dir, 0) * var(--shelfgrid-mm-travel) * -1), 0, 0);
+		transition-duration: var(--shelfgrid-mm-quiet);
+		transition-timing-function: var(--shelfgrid-mm-ease-quiet);
+		pointer-events: none;
+	}
+
+	/* With more than one block in the panel, the last one (often a feature card) arrives a beat later. */
+	.shelfgrid-mm__panel > :last-child:not(:first-child) {
+		transition-property: opacity, transform;
+		transition-duration: var(--shelfgrid-mm-duration);
+		transition-timing-function: var(--shelfgrid-mm-ease);
+		transition-delay: var(--shelfgrid-mm-stagger);
+	}
+
+	.shelfgrid-mm__panel[data-panel="enter"] > :last-child:not(:first-child) {
+		opacity: 0;
+		transform: translateY(calc(var(--shelfgrid-mm-travel) * 0.5));
+		transition: none;
+	}
+}
+
+/* ---------- Small screens: the panel becomes an in-flow accordion ---------- */
+
+@media (max-width: 1023.98px) {
+	/* Capped so a long panel scrolls inside the menu instead of pushing everything below it off screen. */
+	.shelfgrid-mm__panel {
+		position: static;
+		width: auto;
+		max-height: var(--shelfgrid-mm-accordion-max, 60vh);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+}
+
+/* ---------- Scrollbar (desktop panels taller than the viewport, and the small-screen accordion) ---------- */
+
+.shelfgrid-mm__panel {
+	scrollbar-width: thin;
+	scrollbar-color: var(--shelfgrid-mm-muted) transparent;
+}
+
+.shelfgrid-mm__panel::-webkit-scrollbar {
+	width: 8px;
+}
+
+.shelfgrid-mm__panel::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.shelfgrid-mm__panel::-webkit-scrollbar-thumb {
+	background: var(--shelfgrid-mm-muted);
+	border: 2px solid transparent;
+	border-radius: 8px;
+	background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-mm-nav * {
+		transition-duration: 0.01ms !important;
+		transition-delay: 0s !important;
+	}
+}

@@ -1,0 +1,89 @@
+/* ------------------------------------------------------------------ */
+/* Pagination (structure; dot / line size, spacing, side padding,      */
+/* colours, number padding + type and the fraction look are Prime      */
+/* Slider control defaults)                                            */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-prime-slider .splide__pagination {
+	position: absolute;
+	z-index: 5;
+	left: 0;
+	right: 0;
+	bottom: var(--shelfgrid-ps-pag-offset);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	pointer-events: none;
+}
+.shelfgrid-prime-slider .splide__pagination li {
+	display: inline-flex;
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+	list-style: none;
+	pointer-events: auto;
+}
+.shelfgrid-prime-slider .splide__pagination__page {
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	cursor: pointer;
+	opacity: 1;
+	transition: background-color 0.3s ease, transform 0.3s ease, width 0.3s ease;
+}
+.shelfgrid-prime-slider .splide__pagination__page.is-active {
+	transform: scale(1.35);
+}
+.shelfgrid-ps--pag-lines .splide__pagination__page.is-active {
+	transform: none;
+}
+.shelfgrid-ps--pag-numbers .splide__pagination__page {
+	width: auto;
+	height: auto;
+	border-radius: 0;
+	background: none;
+	border-bottom-style: solid;
+	border-bottom-color: transparent;
+}
+.shelfgrid-ps--pag-numbers .splide__pagination__page.is-active {
+	background: none;
+	border-bottom-color: currentColor;
+	transform: none;
+}
+
+.shelfgrid-ps--pagpos-bottom-left .splide__pagination { justify-content: flex-start; padding-left: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--pagpos-bottom-right .splide__pagination { justify-content: flex-end; padding-right: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--pagpos-right .splide__pagination,
+.shelfgrid-ps--pagpos-left .splide__pagination {
+	top: 50%;
+	bottom: auto;
+	left: auto;
+	right: var(--shelfgrid-ps-pag-offset);
+	flex-direction: column;
+	padding: 0;
+	transform: translateY(-50%);
+}
+.shelfgrid-ps--pagpos-left .splide__pagination { left: var(--shelfgrid-ps-pag-offset); right: auto; }
+
+/* Fraction */
+.shelfgrid-ps-fraction {
+	position: absolute;
+	z-index: 5;
+	bottom: var(--shelfgrid-ps-pag-offset);
+	left: 50%;
+	transform: translateX(-50%);
+	align-items: baseline;
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+.shelfgrid-ps-fraction__current { line-height: 1; }
+.shelfgrid-ps--pagpos-bottom-left .shelfgrid-ps-fraction { left: var(--shelfgrid-ps-arrow-offset); transform: none; }
+.shelfgrid-ps--pagpos-bottom-right .shelfgrid-ps-fraction { left: auto; right: var(--shelfgrid-ps-arrow-offset); transform: none; }
+.shelfgrid-ps--pagpos-right .shelfgrid-ps-fraction { left: auto; right: var(--shelfgrid-ps-pag-offset); top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; align-items: center; }
+.shelfgrid-ps--pagpos-left .shelfgrid-ps-fraction { left: var(--shelfgrid-ps-pag-offset); top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; align-items: center; }
+

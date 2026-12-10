@@ -1,0 +1,49 @@
+/* ------------------------------------------------------------------ */
+/* Coverflow (Omatic) + extra line options + arrow options              */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps--coverflow .splide__track { perspective: 1200px; }
+.shelfgrid-ps--coverflow .splide__list,
+.shelfgrid-ps--coverflow .splide__slide { transform-style: preserve-3d; }
+/* The slide must not flatten 3D: no clipping or isolation on it; the track clips. */
+.shelfgrid-ps--coverflow .shelfgrid-prime-slide {
+	overflow: visible;
+	isolation: auto;
+	transform-style: preserve-3d;
+}
+/* Whole-slide coverflow (Swiper look): the card itself turns. */
+.shelfgrid-ps--coverflow .shelfgrid-ps-cf-whole {
+	transform-origin: center center;
+	backface-visibility: visible;
+	will-change: transform;
+}
+.shelfgrid-ps--coverflow .shelfgrid-ps-cf-whole > :is(.shelfgrid-ps-bg, .shelfgrid-ps-overlay) { backface-visibility: visible; }
+/* Coverflow shadows (Swiper slideShadows), inside the slide background. */
+.shelfgrid-ps-cf-shadow {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	opacity: 0;
+}
+.shelfgrid-ps-cf-shadow--l { background: linear-gradient(to left, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)); }
+.shelfgrid-ps-cf-shadow--r { background: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)); }
+.shelfgrid-ps--coverflow .shelfgrid-prime-slide > :is(.shelfgrid-ps-bg, .shelfgrid-ps-overlay) {
+	transform-origin: center center;
+	backface-visibility: hidden;
+	will-change: transform;
+}
+
+/* Heading "line after" and Text "line above" are the Accent Line controls of those blocks. */
+
+/* Slider Arrows: next first, spin hover */
+.shelfgrid-ps-nav-arrows--next-first-yes .shelfgrid-ps-nav-arrows__inner { flex-direction: row-reverse; }
+.shelfgrid-ps-nav-arrows--next-first-yes.shelfgrid-ps-nav-arrows--column .shelfgrid-ps-nav-arrows__inner { flex-direction: column-reverse; }
+.shelfgrid-ps-nav-arrows--fx-spin .shelfgrid-ps-nav-arrow svg { transition: transform 0.3s ease; }
+.shelfgrid-ps-nav-arrows--fx-spin .shelfgrid-ps-nav-arrow--prev:hover svg,
+.shelfgrid-ps-nav-arrows--fx-spin .shelfgrid-ps-nav-arrow--next:hover svg { transform: rotate(360deg); }
+.shelfgrid-ps-nav-arrows--fx- .shelfgrid-ps-nav-arrow--prev:hover svg,
+.shelfgrid-ps-nav-arrows--fx- .shelfgrid-ps-nav-arrow--next:hover svg { transform: none; }
+/* An absolute layer never runs wider than its slide (zero specificity: its own Max Width wins). */
+:where(.shelfgrid-ps-pos-absolute) { max-width: calc(100% - 32px); }
+

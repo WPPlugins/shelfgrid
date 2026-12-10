@@ -1,0 +1,14 @@
+/*
+ * Account Navigation: behaviour and structure only. Sizes, colours, fonts, spacing, the layout
+ * per device and the current item's look are Style tab control defaults in block.php.
+ */
+.shelfgrid-account-nav .shelfgrid-account-nav__list { display: flex; margin: 0; list-style: none; scrollbar-width: thin; }
+.shelfgrid-account-nav .shelfgrid-account-nav__item { flex: 0 0 auto; margin: 0; padding: 0; }
+.shelfgrid-account-nav .shelfgrid-account-nav__item::before { content: none; }
+.shelfgrid-account-nav .shelfgrid-account-nav__link { align-items: center; white-space: nowrap; text-decoration: none; transition: color .2s, background-color .2s; }
+.shelfgrid-account-nav .shelfgrid-account-nav__icon { flex: none; }
+.shelfgrid-account-nav .shelfgrid-account-nav__icon svg { width: 1em; height: 1em; }
+.shelfgrid-account-nav .shelfgrid-account-nav__link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-nav .shelfgrid-account-nav__link { transition: none; }
+}

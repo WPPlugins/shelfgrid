@@ -1,0 +1,52 @@
+/* ShelfGrid ShelfGrid Slider — frontend (also loaded in the editor canvas). */
+
+/*
+ * Sections 005–040 (slider core): behaviour and structure only. Every colour, size and spacing of
+ * the slider's own arrows, pagination and progress bar is a Style tab control default of the
+ * ShelfGrid Slider block (written per block into the post CSS); no rule here may set a value a
+ * control owns.
+ *
+ * --shelfgrid-ps-* variables are kept on purpose: each carries a value one block's control
+ * writes on its own wrapper down to rules for OTHER elements, which a control's selector can't reach
+ * without repeating itself per skin:
+ *   - slider → its arrows / pagination / embed variants (arrow-size, arrow-offset, pag-offset,
+ *     card-w, plx), including calc() combinations of two controls;
+ *   - slide and slide items → every layer inside (text, accent, align, content-w);
+ *   - Slider Pagination / Buttons blocks → the skins in 070–155 (np-*, btn-*);
+ *   - slide → Ken Burns / progress skins (kb-*), plus JS-set runtime values (np-n, sx, sy, kb-x0…).
+ * The defaults below apply only where no control has written a value.
+ */
+:where(.shelfgrid-prime-slider) {
+	--shelfgrid-ps-text: #fff;
+	--shelfgrid-ps-accent: #ffb547;
+	--shelfgrid-ps-arrow-size: 52px;
+	--shelfgrid-ps-arrow-offset: 24px;
+	--shelfgrid-ps-pag-offset: 28px;
+}
+.shelfgrid-prime-slider {
+	position: relative;
+	box-sizing: border-box;
+}
+.shelfgrid-prime-slider *,
+.shelfgrid-prime-slider *::before,
+.shelfgrid-prime-slider *::after {
+	box-sizing: border-box;
+}
+
+/* Splide root. splide-core hides an uninitialised slider; show the first slide instead. */
+.shelfgrid-ps-splide {
+	position: relative;
+	visibility: visible;
+}
+.shelfgrid-ps-splide:not(.is-initialized) .splide__list {
+	display: flex;
+}
+.shelfgrid-ps-splide:not(.is-initialized) .splide__slide {
+	width: 100%;
+	flex: 0 0 100%;
+}
+.shelfgrid-prime-slider .splide__slide {
+	display: flex;
+	height: auto;
+}
+

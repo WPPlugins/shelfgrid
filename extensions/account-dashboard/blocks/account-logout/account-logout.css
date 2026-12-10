@@ -1,0 +1,10 @@
+/*
+ * Account Logout: structure only. Alignment, spacing, text and button looks are Style tab
+ * control defaults in block.php.
+ */
+.shelfgrid-account-logout .shelfgrid-acc-logout { flex-wrap: wrap; align-items: center; }
+.shelfgrid-account-logout .shelfgrid-acc-logout__button { align-items: center; text-decoration: none; cursor: pointer; transition: color .2s, background-color .2s, border-color .2s; }
+.shelfgrid-account-logout .shelfgrid-acc-logout__button svg { display: block; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-logout .shelfgrid-acc-logout__button { transition: none; }
+}

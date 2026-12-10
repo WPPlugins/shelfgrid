@@ -1,0 +1,118 @@
+/*
+ * Product Search (Blonwe header search): behaviour and structure only. Every colour, size,
+ * spacing, font and shadow of the bar, the panel and the result rows is a Style tab control
+ * default in block.php, written per block into the post CSS. Don't add a look here: give it a
+ * control with a default. No rule here may set a value a control owns (a stronger rule would beat
+ * the user's setting); narrow screens use the controls' tablet / mobile values. Form parts use two
+ * classes to beat themes' global input / button resets.
+ */
+
+.shelfgrid-product-search *,
+.shelfgrid-product-search *::before,
+.shelfgrid-product-search *::after { box-sizing: border-box; }
+.shelfgrid-ps { position: relative; }
+.shelfgrid-ps.is-open { z-index: 1000; }
+.shelfgrid-ps .screen-reader-text { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; border: 0; }
+.shelfgrid-ps__form { position: relative; margin: 0; }
+
+/* ---- Page dim + card round the bar (Dim Page While Searching) ------------ */
+.shelfgrid-ps.has-overlay::before {
+	content: ""; position: fixed; inset: 0; z-index: -1;
+	opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s;
+}
+.shelfgrid-ps.has-overlay .shelfgrid-ps__form::before {
+	content: ""; position: absolute; inset: -8px;
+	opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s;
+}
+.shelfgrid-ps.has-overlay.is-open::before,
+.shelfgrid-ps.has-overlay.is-open .shelfgrid-ps__form::before { opacity: 1; visibility: visible; }
+
+/* ---- Bar --------------------------------------------------------------- */
+.shelfgrid-ps__bar { position: relative; align-items: stretch; }
+
+/* Category picker: a native select laid transparently over its label, a hairline on its right. */
+.shelfgrid-ps__cat { position: relative; flex: none; align-items: center; margin: 0; cursor: pointer; }
+.shelfgrid-ps__cat::after { content: ""; position: absolute; top: 12px; right: 0; bottom: 12px; width: 1px; }
+.shelfgrid-ps__cat-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelfgrid-ps__cat svg { flex: none; }
+/* 16px keeps phones from zooming in on the (invisible) select. */
+.shelfgrid-product-search .shelfgrid-ps__select {
+	position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+	opacity: 0; cursor: pointer; font-size: 16px; appearance: none; -webkit-appearance: none;
+}
+/* Open list: where supported (Chrome 135+) the list is a styleable popover; its padding, colours,
+   radius and shadow are Category Picker / Results Panel controls. Other browsers keep the native
+   list. The popover sits in the top layer, so the select's opacity: 0 does not hide it. */
+@supports (appearance: base-select) {
+	.shelfgrid-product-search .shelfgrid-ps__select,
+	.shelfgrid-product-search .shelfgrid-ps__select::picker(select) { appearance: base-select; }
+	.shelfgrid-product-search .shelfgrid-ps__select::picker(select) {
+		margin-top: 8px; border-width: 1px; border-style: solid; font-size: 14px;
+		position-area: block-end span-inline-end; inline-size: max-content; min-inline-size: 180px; max-block-size: min(60vh, 420px);
+	}
+	.shelfgrid-product-search .shelfgrid-ps__select option { cursor: pointer; }
+	.shelfgrid-product-search .shelfgrid-ps__select option::checkmark { display: none; }
+}
+.shelfgrid-ps__cat:has(.shelfgrid-ps__select:focus-visible) { outline: 2px solid currentColor; outline-offset: -6px; border-radius: 6px; }
+
+.shelfgrid-product-search .shelfgrid-ps__input {
+	flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; border: 0; border-radius: 0;
+	background: transparent; box-shadow: none; outline: 0; -webkit-appearance: none; appearance: none;
+}
+.shelfgrid-product-search .shelfgrid-ps__input::placeholder { opacity: 1; font-weight: 400; }
+.shelfgrid-product-search .shelfgrid-ps__input::-webkit-search-cancel-button { cursor: pointer; }
+
+.shelfgrid-product-search .shelfgrid-ps__submit,
+.shelfgrid-product-search .shelfgrid-ps__submit:hover,
+.shelfgrid-product-search .shelfgrid-ps__submit:focus {
+	position: relative; display: flex; flex: none; align-items: center; justify-content: center;
+	height: 100%; margin: 0; border: 0; box-shadow: none; cursor: pointer;
+}
+.shelfgrid-product-search .shelfgrid-ps__submit:focus-visible { outline: 2px solid; outline-offset: -5px; }
+.shelfgrid-ps__submit svg { transition: opacity .15s; }
+/* Loading: the icon becomes a spinner. */
+.shelfgrid-ps.is-loading .shelfgrid-ps__submit svg { opacity: 0; }
+.shelfgrid-ps.is-loading .shelfgrid-ps__submit::after {
+	content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+	border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: shelfgrid-ps-spin .7s linear infinite;
+}
+.shelfgrid-ps.is-loading .shelfgrid-ps__submit:has(.shelfgrid-ps__submit-text)::after { left: 22px; }
+@keyframes shelfgrid-ps-spin { to { transform: rotate(360deg); } }
+
+/* ---- Panel ------------------------------------------------------------ */
+.shelfgrid-ps__panel { position: absolute; top: calc(100% + 8px); right: 0; left: 0; z-index: 2; border-width: 1px; border-style: solid; }
+/* Must beat any display value a control or theme gives the panel, or a closed panel stays on screen. */
+.shelfgrid-ps .shelfgrid-ps__panel[hidden] { display: none !important; }
+/* Dim mode: the panel continues the card round the bar. */
+.shelfgrid-ps.has-overlay .shelfgrid-ps__panel { right: -8px; left: -8px; border-width: 0; }
+
+.shelfgrid-ps mark { padding: 0; background: transparent; color: inherit; font-weight: 700; }
+
+.shelfgrid-ps__main { min-width: 0; max-height: min(70vh, 560px); overflow-y: auto; transition: opacity .15s; }
+.shelfgrid-ps.is-loading .shelfgrid-ps__main { opacity: .55; }
+.shelfgrid-product-search .shelfgrid-ps__list { flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-product-search .shelfgrid-ps-item { margin: 0; padding: 0; transition: background-color .1s; }
+.shelfgrid-product-search .shelfgrid-ps-item__link { align-items: center; color: inherit; text-decoration: none; }
+.shelfgrid-ps-item__thumb { flex: none; aspect-ratio: 1 / 1; overflow: hidden; }
+.shelfgrid-product-search .shelfgrid-ps-item__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: contain; }
+.shelfgrid-ps-item__body { flex-direction: column; gap: 2px; min-width: 0; }
+.shelfgrid-ps-item__price { flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.shelfgrid-ps-item__price del { opacity: .8; }
+.shelfgrid-ps-item__price ins { text-decoration: none; }
+.shelfgrid-ps-item__price .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); }
+.shelfgrid-ps-item__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; }
+
+.shelfgrid-ps__status { margin: 0; padding: 18px 8px; text-align: center; }
+.shelfgrid-ps__status:empty,
+.shelfgrid-ps__status[hidden] { display: none; }
+.shelfgrid-product-search .shelfgrid-ps__all { display: block; margin: 10px 0 0; border-top-width: 1px; border-top-style: solid; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+.shelfgrid-ps__all[hidden] { display: none !important; }
+
+/* Editor preview: the form doesn't submit. */
+.block-editor-block-list__block .shelfgrid-product-search .shelfgrid-ps__form { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps.has-overlay::before,
+	.shelfgrid-ps.has-overlay .shelfgrid-ps__form::before { transition: none; }
+	.shelfgrid-ps.is-loading .shelfgrid-ps__submit::after { animation-duration: 2s; }
+}

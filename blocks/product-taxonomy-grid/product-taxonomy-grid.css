@@ -1,0 +1,68 @@
+/*
+ * Product Taxonomy Grid: behaviour and structure only. Every colour, size, spacing and font of
+ * the cells (and the columns, gap, line colour and arrow look) is a Style tab control default in
+ * block.php, written per block into the post CSS. Don't add a look here: give it a control with
+ * a default. No rule here may set a value a control owns (a stronger rule would beat the user's
+ * setting); narrow screens use the controls' tablet / mobile values. Loaded after
+ * assets/carousel.css.
+ */
+
+.shelfgrid-product-taxonomy-grid *,
+.shelfgrid-product-taxonomy-grid *::before,
+.shelfgrid-product-taxonomy-grid *::after { box-sizing: border-box; }
+
+/* ---- Cells ------------------------------------------------------------ */
+.shelfgrid-product-taxonomy-grid .shelfgrid-ptg { position: relative; display: block; height: 100%; color: inherit; text-decoration: none; transition: background-color .25s; }
+
+/* Shared hairlines (Minimog): the grid / carousel track draws the outer frame, each cell its
+   right and bottom lines; the frame covers the cells' outer edges. Cells > Line Color colours them. */
+.shelfgrid-product-taxonomy-grid .shelfgrid-grid,
+.shelfgrid-product-taxonomy-grid .splide__track { position: relative; }
+.shelfgrid-ptg--lines-shared .shelfgrid-grid { overflow: hidden; }
+.shelfgrid-ptg--lines-shared .shelfgrid-grid::before,
+.shelfgrid-ptg--lines-shared .splide__track::before {
+	content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid; border-radius: inherit; pointer-events: none;
+}
+.shelfgrid-ptg--lines-shared .shelfgrid-ptg::before {
+	content: ""; position: absolute; inset: 0; border: 0 solid; border-width: 0 1px 1px 0; pointer-events: none;
+}
+.shelfgrid-ptg--lines-cards .shelfgrid-ptg { border: 1px solid; }
+
+/* Round photo; the inner span carries the zoom so the circle and the picture move separately. */
+.shelfgrid-ptg__thumb {
+	position: relative; vertical-align: top; max-width: 100%;
+	aspect-ratio: 1 / 1; overflow: hidden; transform: translateZ(0);
+	transition: transform .64s cubic-bezier(.15, .75, .5, 1);
+}
+.shelfgrid-ptg__img { display: block; width: 100%; height: 100%; transition: transform .64s cubic-bezier(.15, .75, .5, 1); }
+.shelfgrid-product-taxonomy-grid .shelfgrid-ptg__img img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
+
+.shelfgrid-ptg__name { display: block; transition: color .25s cubic-bezier(.645, .045, .355, 1); }
+.shelfgrid-ptg__count { display: block; }
+
+/* Hover (pointer devices): Minimog "scaling up style 02" grows the circle while the picture,
+   pre-zoomed, settles back to its natural size. Image > Hover Effect picks the class. */
+@media (hover: hover) {
+	.shelfgrid-ptg--hover-grow .shelfgrid-ptg__img { transform: scale(1.13); }
+	.shelfgrid-ptg--hover-grow .shelfgrid-ptg:hover .shelfgrid-ptg__thumb,
+	.shelfgrid-ptg--hover-grow .shelfgrid-ptg:focus-visible .shelfgrid-ptg__thumb { transform: scale(1.2) translateZ(0); }
+	.shelfgrid-ptg--hover-grow .shelfgrid-ptg:hover .shelfgrid-ptg__img,
+	.shelfgrid-ptg--hover-grow .shelfgrid-ptg:focus-visible .shelfgrid-ptg__img { transform: none; }
+	.shelfgrid-ptg--hover-zoom .shelfgrid-ptg:hover .shelfgrid-ptg__img,
+	.shelfgrid-ptg--hover-zoom .shelfgrid-ptg:focus-visible .shelfgrid-ptg__img { transform: scale(1.12); }
+}
+.shelfgrid-product-taxonomy-grid .shelfgrid-ptg:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+/* ---- Carousel --------------------------------------------------------- */
+.shelfgrid-product-taxonomy-grid .splide__slide { height: auto; }
+
+/* Editor notice when no term matches. */
+.shelfgrid-ptg-empty { margin: 0; padding: 16px; border: 1px dashed #c3c4c7; color: #50575e; font-size: 13px; }
+
+/* Editor preview: links don't navigate. */
+.block-editor-block-list__block .shelfgrid-product-taxonomy-grid a { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ptg__thumb,
+	.shelfgrid-ptg__img { transition: none; }
+}

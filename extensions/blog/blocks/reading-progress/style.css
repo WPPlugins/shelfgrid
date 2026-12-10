@@ -1,0 +1,40 @@
+/*
+ * Reading Progress: the fixed track and its bar. Height and colours come
+ * from the block's Style controls.
+ */
+
+.sgb-rp {
+	position: fixed;
+	left: 0;
+	right: 0;
+	pointer-events: none;
+}
+
+.sgb-rp.is-top {
+	top: 0;
+}
+
+/* Under the WordPress toolbar when it shows. */
+.admin-bar .sgb-rp.is-top {
+	top: var(--wp-admin--admin-bar--height, 32px);
+}
+
+.sgb-rp.is-bottom {
+	bottom: 0;
+}
+
+.sgb-rp-bar {
+	display: block;
+	width: 0;
+	height: 100%;
+}
+
+/* Editor: in the flow, a third full. */
+.sgb-rp.is-preview {
+	position: relative;
+	top: auto;
+}
+
+.sgb-rp.is-preview .sgb-rp-bar {
+	width: 33%;
+}

@@ -1,0 +1,35 @@
+/*
+ * Account Add Payment Method: structure only. Colours, fonts, spacing and the button look are
+ * Style tab control defaults in block.php. Selectors go through WooCommerce's ids
+ * (#add_payment_method #payment) plus a class, so they clear its own box, list padding, purple
+ * payment box and its arrow, and the floated button.
+ */
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method { margin: 0; padding: 0; border: 0; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods { display: grid; margin: 0; padding: 0; border: 0; list-style: none; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods::before,
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods::after,
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods > li::before,
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods > li::after { display: none; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; margin: 0; padding: 0; line-height: 1.4; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods > li > input.input-radio { float: none; vertical-align: middle; cursor: pointer; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods > li > label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; cursor: pointer; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__name { margin-right: auto; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods > li > label img { float: none; width: auto; margin: 0; padding: 0; vertical-align: middle; box-shadow: none; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment div.payment_box { grid-column: 1 / -1; box-sizing: border-box; width: 100%; margin: 0; border-radius: 0; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment div.payment_box::before { display: none; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment div.payment_box p:last-child { margin-bottom: 0; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment div.payment_box fieldset { margin: 0; padding: 0; border: 0; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment div.payment_box .form-row label { display: block; margin-bottom: 6px; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment div.payment_box .form-row .input-text { width: 100%; box-sizing: border-box; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment div.form-row { padding: 0; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment .shelfgrid-acc-addpm__actions { margin-bottom: 0; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment #place_order { float: none; display: inline-block; max-width: 100%; border: 0; cursor: pointer; transition: color .2s, background-color .2s; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__empty { margin: 0; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__back { margin-bottom: 0; }
+.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__back a { text-decoration: none; transition: color .2s; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment ul.payment_methods > li,
+	.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__form#add_payment_method #payment #place_order,
+	.shelfgrid-account-add-payment-method .shelfgrid-acc-addpm__back a { transition: none; }
+}

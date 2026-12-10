@@ -1,0 +1,48 @@
+/*
+ * Product Pop: behaviour and structure only. Every colour, size, spacing, shadow and tilt of the
+ * pop look (the card palette included) is a Style tab control default in block.php (written per
+ * block into the post CSS). Don't add a look here: give it a control with a default. No rule here
+ * may set a value a control owns (a stronger rule would beat the user's setting); narrow screens
+ * use the controls' tablet / mobile values.
+ */
+
+/* Card: springs up on hover (Hover Lift / Hover Shadow). */
+.shelfgrid-pop { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), box-shadow .35s; }
+
+/* The product floats out of its frame and tilts on hover. */
+.shelfgrid-pop__top { position: relative; }
+.shelfgrid-product-pop .shelfgrid-kc__media { overflow: visible; }
+.shelfgrid-product-pop .shelfgrid-kc__media img { transition: opacity .45s ease, transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+
+/* Heart (always) and quick view chip (hover / focus, always on touch) in the top-right corner. */
+.shelfgrid-pop__corner { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-pop .shelfgrid-pop__corner .shelfgrid-kc__qv { opacity: 0; transform: scale(.6); transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1), color .2s; }
+.shelfgrid-pop:hover .shelfgrid-pop__corner .shelfgrid-kc__qv,
+.shelfgrid-pop:focus-within .shelfgrid-pop__corner .shelfgrid-kc__qv { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-pop .shelfgrid-pop__corner .shelfgrid-kc__qv { opacity: 1; transform: none; }
+}
+/* Tooltips open to the left of the corner icons. */
+@media (hover: hover) {
+	.shelfgrid-pop .shelfgrid-pop__corner .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-pop .shelfgrid-pop__corner .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Text column: rating row, then price + button pushed to the bottom. */
+.shelfgrid-pop__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-pop__meta { align-items: center; justify-content: space-between; }
+.shelfgrid-pop__foot { align-items: center; justify-content: space-between; margin-top: auto; }
+/* Price: the old price stacked above the new one. */
+.shelfgrid-pop .shelfgrid-kc__price { flex-direction: column; }
+.shelfgrid-pop .shelfgrid-kc__price ins { order: 2; }
+.shelfgrid-pop .shelfgrid-kc__price del { order: 1; }
+
+/* Round "+" add to cart: spins on hover, presses in when clicked, ticks when added. */
+.shelfgrid-pop .shelfgrid-kc__cart--round svg { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.shelfgrid-pop .shelfgrid-kc__cart--round:hover .shelfgrid-kc__i-cart { transform: rotate(90deg); }
+.shelfgrid-pop .shelfgrid-kc__cart--round:active { transform: translateY(3px); }
+
+/* Narrow cards: the rating and the colour dots may wrap. */
+@container kc (max-width: 240px) {
+	.shelfgrid-pop__meta { flex-wrap: wrap; }
+}

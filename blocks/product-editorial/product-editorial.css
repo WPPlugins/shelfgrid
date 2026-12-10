@@ -1,0 +1,45 @@
+/*
+ * Product Editorial: behaviour and structure only. Every colour, size, spacing, blur and font of
+ * the magazine look is a Style tab control default in block.php (written per block into the post
+ * CSS). Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values.
+ *
+ * Kept here: the photo filling the card, the shade and text layered on it, the hover / focus
+ * reveal of the icons and of the Add to cart bar, the tooltips' side, motion timing.
+ */
+
+.shelfgrid-edit { overflow: hidden; isolation: isolate; }
+.shelfgrid-edit .shelfgrid-kc__media { height: 100%; }
+.shelfgrid-edit__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .35s; }
+
+/* Frosted round buttons, top right: revealed on hover / focus, always on touch screens. */
+.shelfgrid-edit__icons { position: absolute; z-index: 3; display: flex; flex-direction: column; }
+.shelfgrid-edit .shelfgrid-edit__icons .shelfgrid-kc__icon { opacity: 0; transform: translateX(10px); }
+.shelfgrid-edit .shelfgrid-edit__icons .shelfgrid-kc__icon:nth-child(2) { transition-delay: .05s; }
+.shelfgrid-edit .shelfgrid-edit__icons .shelfgrid-kc__wish.is-active,
+.shelfgrid-edit:hover .shelfgrid-edit__icons .shelfgrid-kc__icon,
+.shelfgrid-edit:focus-within .shelfgrid-edit__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-edit .shelfgrid-edit__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+/* Tooltips to the left of the column. */
+@media (hover: hover) {
+	.shelfgrid-edit .shelfgrid-edit__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-edit .shelfgrid-edit__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Text on the photo, at the bottom; only its links take the pointer. */
+.shelfgrid-edit__overlay { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; pointer-events: none; }
+.shelfgrid-edit__overlay a,
+.shelfgrid-edit__overlay .shelfgrid-kc__cart { pointer-events: auto; }
+.shelfgrid-edit__line { display: flex; align-items: center; justify-content: space-between; }
+
+/* Glass add to cart bar: opens under the price on hover / focus, always on touch screens.
+   Closed, it takes no room (its Space Above control applies once it is open). */
+.shelfgrid-edit__cart { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .35s cubic-bezier(.2, .8, .2, 1), opacity .3s, margin .35s; }
+.shelfgrid-edit__cart > * { overflow: hidden; }
+@media (hover: hover) {
+	.shelfgrid-product-editorial .shelfgrid-edit:not(:hover):not(:focus-within) .shelfgrid-edit__cart { grid-template-rows: 0fr; opacity: 0; margin-top: 0; }
+}
+.shelfgrid-edit .shelfgrid-edit__cart .shelfgrid-kc__cart { display: flex; align-items: center; justify-content: center; width: 100%; margin: 0; transition: background-color .2s, color .2s, border-color .2s; }

@@ -1,0 +1,58 @@
+/*
+ * Product Glow: behaviour and structure only. Every colour, size, spacing and shadow of the dark
+ * look (and the glow colours and size) is a Style tab control default in block.php (written per
+ * block into the post CSS). Don't add a look here: give it a control with a default. No rule
+ * here may set a value a control owns (a stronger rule would beat the user's setting); narrow
+ * screens use the controls' tablet / mobile values.
+ *
+ * assets/js/pointer-fx.js sets --px / --py (pointer position, relative to each card) on every
+ * card in .shelfgrid-glow__scope. ::before is the edge light (a ring cut out with a mask, its
+ * width the ::before padding), ::after the fill spotlight behind the content (the card
+ * isolates, so z-index -1 sits above its background).
+ */
+
+.shelfgrid-glow { isolation: isolate; }
+/* Edge light: follows the pointer across every card in the scope. */
+.shelfgrid-glow::before {
+	content: ""; position: absolute; z-index: 4; inset: -1px; border-radius: inherit; pointer-events: none;
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	opacity: 0; transition: opacity .35s;
+}
+/* Fill spotlight: the hovered card only. */
+.shelfgrid-glow::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.shelfgrid-glow__scope:hover .shelfgrid-glow::before,
+.shelfgrid-glow:hover::after,
+.shelfgrid-glow:focus-within::before { opacity: 1; }
+/* Touch screens: a still light along the top edge. */
+@media (hover: none) {
+	.shelfgrid-glow::before { opacity: .55; }
+}
+
+.shelfgrid-glow__top { position: relative; }
+
+/* Icon stack (wishlist / quick view): slides in on hover / focus, always on touch screens.
+   Tooltips open to the left. */
+.shelfgrid-glow__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-glow .shelfgrid-glow__icons .shelfgrid-kc__icon { opacity: 0; transform: translateX(6px); }
+.shelfgrid-glow .shelfgrid-glow__icons .shelfgrid-kc__icon + .shelfgrid-kc__icon { transition-delay: .04s; }
+.shelfgrid-glow .shelfgrid-glow__icons .shelfgrid-kc__wish.is-active,
+.shelfgrid-glow:hover .shelfgrid-glow__icons .shelfgrid-kc__icon,
+.shelfgrid-glow:focus-within .shelfgrid-glow__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-glow .shelfgrid-glow__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+@media (hover: hover) {
+	.shelfgrid-glow .shelfgrid-glow__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-glow .shelfgrid-glow__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Text: a column that fills the card, price row pushed to the bottom. */
+.shelfgrid-glow__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-glow__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 16px; }
+.shelfgrid-glow__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+
+/* Add to cart pill: no theme border; motion. */
+.shelfgrid-glow .shelfgrid-kc__cart--pill { border: 0; transition: box-shadow .25s, background-color .2s, transform .2s; }
+.shelfgrid-glow .shelfgrid-kc__cart--pill:active { transform: scale(.96); }

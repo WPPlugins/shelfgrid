@@ -1,0 +1,36 @@
+/* ------------------------------------------------------------------ */
+/* Ken Burns                                                           */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-prime-slide[class*="shelfgrid-ps-kb--"] > .shelfgrid-ps-bg {
+	will-change: transform;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--zoom-in > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--zoom-in > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-zoom-in var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--zoom-out > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--zoom-out > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-zoom-out var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--pan-left > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--pan-left > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-pan-left var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--pan-right > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--pan-right > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-pan-right var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--pan-up > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--pan-up > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-pan-up var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+@keyframes shelfgrid-ps-kb-zoom-in { from { transform: scale(1); } to { transform: scale(1.18); } }
+@keyframes shelfgrid-ps-kb-zoom-out { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes shelfgrid-ps-kb-pan-left { from { transform: scale(1.15) translateX(4%); } to { transform: scale(1.15) translateX(-4%); } }
+@keyframes shelfgrid-ps-kb-pan-right { from { transform: scale(1.15) translateX(-4%); } to { transform: scale(1.15) translateX(4%); } }
+@keyframes shelfgrid-ps-kb-pan-up { from { transform: scale(1.15) translateY(4%); } to { transform: scale(1.15) translateY(-4%); } }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-prime-slide > .shelfgrid-ps-bg { animation: none !important; }
+}
+

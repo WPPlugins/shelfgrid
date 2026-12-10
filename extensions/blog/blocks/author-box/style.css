@@ -1,0 +1,124 @@
+/**
+ * News Element — Author Box block. Structure only: sizes, colours and
+ * type come from the block's controls; the card comes from the Advanced tab
+ * or the container.
+ */
+
+/* Photo beside the name (row) or above it (column, follows Alignment). */
+.sgb-ab-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.sgb-ab--column .sgb-ab-head {
+	display: block;
+}
+
+.sgb-ab-photo {
+	flex: 0 0 auto;
+	display: block;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+/* Stacked: inline so the block's Alignment places the photo as well. */
+.sgb-ab--column .sgb-ab-photo {
+	display: inline-block;
+	margin-bottom: 12px;
+}
+
+.sgb-ab-id {
+	min-width: 0;
+}
+
+.sgb-ab-name,
+.sgb-ab-role {
+	display: block;
+}
+
+:where(.sgb-ab) a.sgb-ab-name {
+	color: inherit;
+	text-decoration: none;
+}
+
+.sgb-ab-bio,
+.sgb-ab-loc {
+	margin: 12px 0 0;
+}
+
+/* Inline so the block's Alignment places the row like the text around it. */
+.sgb-ab-loc {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.sgb-ab-loc svg {
+	flex: 0 0 auto;
+}
+
+/* Photo beside all the text (side): the name, role, bio and location share
+   the column next to the photo; on narrow screens the column wraps under it. */
+.sgb-ab--side .sgb-ab-head {
+	flex-wrap: wrap;
+}
+
+.sgb-ab--side .sgb-ab-id {
+	flex: 1 1 320px;
+}
+
+.sgb-ab--side .sgb-ab-bio:first-child {
+	margin-top: 0;
+}
+
+/* Location under the name and role (Location position). */
+.sgb-ab-id .sgb-ab-loc {
+	display: flex;
+}
+
+.sgb-ab-headline {
+	margin: 16px 0 0;
+}
+
+:where(.sgb-ab) > .sgb-ab-headline:first-child {
+	margin-top: 0;
+}
+
+
+/* Contact button and social links share one wrapping row. */
+.sgb-ab-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	row-gap: 12px;
+}
+
+.sgb-ab-cta {
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+	transition: color .2s, background-color .2s, border-color .2s;
+}
+
+.sgb-ab-cta svg,
+.sgb-ab-soc svg {
+	flex: 0 0 auto;
+	fill: currentColor;
+}
+
+.sgb-ab-soc {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.sgb-ab-soc a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	color: inherit;
+	transition: color .2s, background-color .2s, border-color .2s;
+}

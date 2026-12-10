@@ -1,0 +1,77 @@
+/*
+ * Product Blueprint: behaviour and structure only. Every colour, size, spacing and line of the
+ * technical-drawing look is a Style tab control default in block.php (written per block into the
+ * post CSS). Don't add a look here: give it a control with a default. No rule here may set a value
+ * a control owns (a stronger rule would beat the user's setting).
+ *
+ * Kept here: the line-art effect (the photo in greyscale, inverted and "screen"-blended onto the
+ * sheet, so a product shot on a light background turns into light lines), the hover draw of the
+ * outline and the crop marks, the photo developing on hover, positioning and motion.
+ */
+
+/* ---- The sheet: hover outline drawn round it (each side from a different corner) ---- */
+.shelfgrid-blueprint::after {
+	content: ""; position: absolute; z-index: 5; inset: -1px; pointer-events: none;
+	background-position: left top, right top, right bottom, left bottom; background-repeat: no-repeat;
+	transition: background-size .55s cubic-bezier(.6, 0, .3, 1);
+}
+
+/* Title block: figure number and reference, spread apart. */
+.shelfgrid-blueprint__head { display: flex; justify-content: space-between; }
+
+/* ---- Drawing: line art inside crop marks; the photo develops on hover -- */
+.shelfgrid-blueprint__top { position: relative; }
+/* No isolation or z-index on the photo link: the line art blends ("screen") with the sheet's grid behind it. */
+.shelfgrid-blueprint .shelfgrid-kc__img { filter: grayscale(1) invert(1) contrast(1.5) brightness(1.05); mix-blend-mode: screen; }
+.shelfgrid-blueprint .shelfgrid-kc__media .shelfgrid-blueprint__photo {
+	position: absolute; z-index: 1; inset: 0;
+	opacity: 0; transform: scale(.96); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+@media (hover: hover) {
+	.shelfgrid-blueprint:hover .shelfgrid-kc__media .shelfgrid-blueprint__photo,
+	.shelfgrid-blueprint:focus-within .shelfgrid-kc__media .shelfgrid-blueprint__photo { opacity: 1; transform: none; }
+}
+/* Touch screens: no hover, so the real photo shows (the sheet stays a blueprint). */
+@media (hover: none) {
+	.shelfgrid-blueprint .shelfgrid-kc__media .shelfgrid-blueprint__photo { opacity: 1; transform: none; }
+}
+/* Crop marks: eight 1px strokes at the four corners; they reach out on hover. */
+.shelfgrid-blueprint__marks {
+	position: absolute; z-index: 2; pointer-events: none;
+	background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom; background-repeat: no-repeat;
+	transition: inset .45s cubic-bezier(.2, .8, .2, 1), background-size .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Badges above the drawing. */
+.shelfgrid-blueprint .shelfgrid-kc__badges { z-index: 3; }
+
+/* Icon stack: tooltips open to the left. */
+.shelfgrid-blueprint__icons { position: absolute; z-index: 3; flex-direction: column; }
+@media (hover: hover) {
+	.shelfgrid-blueprint .shelfgrid-blueprint__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-blueprint .shelfgrid-blueprint__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Dimension line: |<———  20 × 15 × 4 cm · 0.4 kg  ———>| (the end ticks are part of the glyph). */
+.shelfgrid-blueprint__dims { align-items: center; white-space: nowrap; }
+.shelfgrid-blueprint__dim-text { overflow: hidden; text-overflow: ellipsis; }
+.shelfgrid-blueprint__rule { position: relative; flex: 1 1 auto; min-width: 12px; height: 1px; }
+.shelfgrid-blueprint__rule::before { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; }
+.shelfgrid-blueprint__rule:first-child::before { left: 0; }
+.shelfgrid-blueprint__rule:last-child::before { right: 0; }
+
+/* ---- Body: a column that fills the card, footer row at the bottom ------ */
+.shelfgrid-blueprint__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-blueprint .shelfgrid-kc__cat::before { content: "// "; }
+.shelfgrid-blueprint__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: auto; }
+
+/* Add to cart: an outlined text button, no theme button look. */
+.shelfgrid-blueprint .shelfgrid-kc__cart--pill { display: inline-flex; align-items: center; margin: 0; white-space: nowrap; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-blueprint .shelfgrid-kc__cart.shelfgrid-kc__cart--pill { display: inline-flex; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-blueprint::after,
+	.shelfgrid-blueprint__marks,
+	.shelfgrid-blueprint .shelfgrid-kc__media .shelfgrid-blueprint__photo { transition: none; }
+}

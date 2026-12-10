@@ -1,0 +1,21 @@
+/*
+ * Editor canvas for a panel post. Panels render edge to edge on the front end, so the editor's
+ * root container drops the theme's content width (theme.json contentSize / wideSize).
+ *
+ * Core prints `.block-editor-block-list__layout.is-root-container > :where(…) { max-width }`
+ * after this file at (0,2,0), so these selectors are one class heavier.
+ */
+
+.editor-styles-wrapper .block-editor-block-list__layout.is-root-container > * {
+	max-width: none;
+}
+
+/* ShelfGrid Containers keep their own Width control; Boxed vs Full width comes from the container. */
+.editor-styles-wrapper .block-editor-block-list__layout.is-root-container > .shelfgrid-econ--parent {
+	max-width: min(100%, var(--width, 100%));
+}
+
+.editor-styles-wrapper .is-root-container {
+	padding-left: 0;
+	padding-right: 0;
+}

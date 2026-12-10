@@ -1,0 +1,28 @@
+/*
+ * Account Downloads: structure only. The grid columns per device, colours, fonts and spacing are
+ * Style tab control defaults in block.php.
+ */
+.shelfgrid-account-downloads .shelfgrid-account-dl__card { min-width: 0; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__row { align-items: center; row-gap: 6px; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__product { grid-area: product; flex-direction: column; gap: 2px; min-width: 0; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__name { text-decoration: none; overflow-wrap: anywhere; transition: color .2s; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__file { font-size: .85em; overflow-wrap: anywhere; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__remaining { grid-area: remaining; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__expires { grid-area: expires; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__action { grid-area: action; justify-content: flex-end; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__button { align-items: center; white-space: nowrap; text-decoration: none; transition: color .2s, background-color .2s; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__button svg { width: 1em; height: 1em; flex: none; }
+/* The small "Downloads left:" / "Expires:" labels only show when the row has no column titles above it (Compact). */
+.shelfgrid-account-downloads .shelfgrid-account-dl__label { font-size: .85em; }
+@media (min-width: 768px) {
+	.shelfgrid-account-downloads .shelfgrid-account-dl__row--head ~ .shelfgrid-account-dl__row .shelfgrid-account-dl__label { display: none; }
+}
+
+.shelfgrid-account-downloads .shelfgrid-account-dl__empty { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__empty-text { margin: 0; }
+.shelfgrid-account-downloads .shelfgrid-account-dl__shop { text-decoration: none; transition: color .2s, background-color .2s; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-downloads .shelfgrid-account-dl__name,
+	.shelfgrid-account-downloads .shelfgrid-account-dl__button,
+	.shelfgrid-account-downloads .shelfgrid-account-dl__shop { transition: none; }
+}

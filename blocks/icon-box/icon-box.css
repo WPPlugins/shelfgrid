@@ -1,0 +1,29 @@
+/*
+ * Icon Box: behaviour and structure only. Position, alignment, sizes, colours, spacing and fonts
+ * are Style tab control defaults in block.php (written per block into the post CSS). Don't add a
+ * look here: give it a control with a default.
+ */
+.shelfgrid-icon-box .shelfgrid-icon-box__inner { color: inherit; text-decoration: none; }
+.shelfgrid-icon-box .shelfgrid-icon-box__media { line-height: 0; flex-shrink: 0; } /* no text strut under the icon */
+.shelfgrid-icon-box .shelfgrid-icon-box__icon {
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	text-decoration: none;
+	transition: color .3s, background-color .3s, border-color .3s, transform .3s;
+}
+.shelfgrid-icon-box .shelfgrid-icon-box__icon > * { transition: transform .3s; }
+.shelfgrid-icon-box .shelfgrid-icon-box__icon svg,
+.shelfgrid-icon-box .shelfgrid-icon-box__icon img { display: block; max-width: 100%; }
+.shelfgrid-icon-box .shelfgrid-icon-box__content { flex-direction: column; flex-grow: 1; min-width: 0; }
+.shelfgrid-icon-box .shelfgrid-icon-box__title { transition: color .3s; }
+.shelfgrid-icon-box .shelfgrid-icon-box__title a { color: inherit; text-decoration: none; }
+.shelfgrid-icon-box .shelfgrid-icon-box__text { margin: 0; }
+.shelfgrid-icon-box .shelfgrid-icon-box__link { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-icon-box .shelfgrid-icon-box__icon,
+	.shelfgrid-icon-box .shelfgrid-icon-box__icon > * { transition: none; }
+}
+
+/* "After page load": a soft panel in the image's reserved box until lazy-frame.js sets its src. */
+.shelfgrid-icon-box img.shelfgrid-lazy-frame { background-color: #f0f0f1; }

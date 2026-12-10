@@ -1,0 +1,23 @@
+/*
+ * Account Dashboard: structure only. Sizes, colours, fonts, spacing, columns and the status badge
+ * colours are Style tab control defaults in block.php.
+ */
+.shelfgrid-account-dashboard { display: flex; flex-direction: column; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__card { min-width: 0; }
+.shelfgrid-account-dashboard h3 { margin: 0; }
+
+.shelfgrid-account-dashboard .shelfgrid-account-dash__profile { align-items: center; flex-wrap: wrap; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__avatar { display: block; flex: none; object-fit: cover; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__who { flex: 1 1 200px; min-width: 0; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__email { overflow-wrap: anywhere; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__edit,
+.shelfgrid-account-dashboard .shelfgrid-account-dash__all,
+.shelfgrid-account-dashboard .shelfgrid-account-dash__shop { text-decoration: none; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__edit:hover,
+.shelfgrid-account-dashboard .shelfgrid-account-dash__all:hover,
+.shelfgrid-account-dashboard .shelfgrid-account-dash__shop:hover { text-decoration: underline; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__stat { flex-direction: column-reverse; gap: 4px; }
+
+.shelfgrid-account-dashboard .shelfgrid-account-dash__orders-head { align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.shelfgrid-account-dashboard .shelfgrid-account-dash__empty { margin: 8px 0 0; }
+/* Order rows: assets/css/account-orders.css (shared with Account Orders). */

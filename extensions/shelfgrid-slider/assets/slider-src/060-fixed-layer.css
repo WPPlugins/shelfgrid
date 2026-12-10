@@ -1,0 +1,29 @@
+/* ------------------------------------------------------------------ */
+/* Fixed-over-slider layer: blocks with Advanced � Position � Fixed     */
+/* Over Slider are lifted out of slide 1 into this layer on load.       */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-fixed-layer {
+	position: absolute;
+	z-index: 6;
+	inset: 0;
+	pointer-events: none;
+	/* Same content edge as the slides when the slider has a Boxed Content Width (see 010-slide.css;
+	   the layer carries slide 1's class, so its side padding values are here too). */
+	--shelfgrid-ps-box-gutter: calc((100% - var(--shelfgrid-ps-box, 100%)) / 2);
+	--shelfgrid-ps-abs-ms: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-l, 0px), var(--shelfgrid-ps-box-gutter)));
+	--shelfgrid-ps-abs-me: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-r, 0px), var(--shelfgrid-ps-box-gutter)));
+}
+.shelfgrid-ps-fixed-layer > * {
+	pointer-events: auto;
+	color: var(--shelfgrid-ps-text);
+}
+/* Quick Placement presets of Slider Social also work in the fixed layer. */
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social:not(.shelfgrid-ps-social--at-flow) { position: absolute; width: auto; max-width: none; margin: 0; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-left { left: var(--shelfgrid-ps-soc-offset); top: 50%; translate: 0 -50%; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-right { right: var(--shelfgrid-ps-soc-offset); top: 50%; translate: 0 -50%; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-bottom-left { left: var(--shelfgrid-ps-soc-offset); bottom: var(--shelfgrid-ps-soc-offset); }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-bottom-right { right: var(--shelfgrid-ps-soc-offset); bottom: var(--shelfgrid-ps-soc-offset); }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-bottom-center { left: 50%; bottom: var(--shelfgrid-ps-soc-offset); translate: -50% 0; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-top-right { right: var(--shelfgrid-ps-soc-offset); top: var(--shelfgrid-ps-soc-offset); }
+

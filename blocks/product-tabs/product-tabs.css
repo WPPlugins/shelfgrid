@@ -1,0 +1,56 @@
+/*
+ * Product Tabs: behaviour and structure only. Every colour, size, spacing and font of the Vineta
+ * look is a Style tab control default in block.php (written per block into the post CSS). Don't
+ * add a look here: give it a control with a default. No rule here may set a value a control owns
+ * (a stronger rule would beat the user's setting); narrow screens use the controls' tablet /
+ * mobile values.
+ */
+
+/* ---- Tab bar: title + tabs. Tabs Position (prefix class) stacks them; phones always do -------- */
+.shelfgrid-product-tabs .shelfgrid-ptabs__head { align-items: center; }
+.shelfgrid-ptabs__nav { flex-wrap: wrap; align-items: center; }
+.shelfgrid-product-tabs .shelfgrid-ptabs__nav .shelfgrid-ptabs__tab,
+.shelfgrid-product-tabs .shelfgrid-ptabs__nav .shelfgrid-ptabs__tab:hover,
+.shelfgrid-product-tabs .shelfgrid-ptabs__nav .shelfgrid-ptabs__tab:focus {
+	position: relative; display: inline-block; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-decoration: none; cursor: pointer; transition: color .2s;
+}
+/* Underline (Tab Bar > Underline writes its content): grows from the left on the chosen / hovered tab. */
+.shelfgrid-ptabs__tab::after { position: absolute; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .3s; }
+.shelfgrid-ptabs__tab.is-active::after,
+.shelfgrid-ptabs__tab:hover::after { transform: scaleX(1); transform-origin: left; }
+.shelfgrid-ptabs--below .shelfgrid-ptabs__head { flex-direction: column; align-items: flex-start; }
+.shelfgrid-ptabs--center .shelfgrid-ptabs__head { flex-direction: column; align-items: center; text-align: center; }
+.shelfgrid-ptabs--center .shelfgrid-ptabs__nav { justify-content: center; }
+@media (max-width: 767px) {
+	.shelfgrid-product-tabs .shelfgrid-ptabs__head { flex-direction: column; align-items: flex-start; }
+	.shelfgrid-ptabs--center .shelfgrid-ptabs__head { align-items: center; }
+	.shelfgrid-ptabs__nav { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+	.shelfgrid-ptabs__nav .shelfgrid-ptabs__tab { white-space: nowrap; }
+}
+
+/* Panels: the chosen one fades in (product-tabs.js swaps them). */
+.shelfgrid-ptabs__pane[hidden] { display: none; }
+.shelfgrid-ptabs__pane.is-in { animation: shelfgrid-ptabs-in .4s ease both; }
+@keyframes shelfgrid-ptabs-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .shelfgrid-ptabs__pane.is-in { animation: none; } }
+
+/* ---- Card ---- */
+.shelfgrid-ptabs__top { position: relative; }
+.shelfgrid-product-tabs .shelfgrid-kc__media img { transition: opacity .45s ease; }
+
+/* Round actions rising over the photo bottom (always shown on touch screens). */
+.shelfgrid-ptabs__actions { position: absolute; z-index: 4; right: 0; left: 0; justify-content: center; }
+.shelfgrid-product-tabs .shelfgrid-ptabs__actions .shelfgrid-ptabs__cmp { padding: 0; font-size: 0; }
+@media (hover: hover) {
+	.shelfgrid-ptabs__actions .shelfgrid-kc__icon { opacity: 0; transform: translateY(14px); }
+	.shelfgrid-ptabs__actions .shelfgrid-kc__icon:nth-child(2) { transition-delay: .04s; }
+	.shelfgrid-ptabs__actions .shelfgrid-kc__icon:nth-child(3) { transition-delay: .08s; }
+	.shelfgrid-ptabs__card:hover .shelfgrid-ptabs__actions .shelfgrid-kc__icon,
+	.shelfgrid-ptabs__card:focus-within .shelfgrid-ptabs__actions .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+/* Text column and the full-width pill button (no bag icon, no theme button look). */
+.shelfgrid-product-tabs .shelfgrid-ptabs__body .shelfgrid-kc__cart,
+.shelfgrid-product-tabs .shelfgrid-ptabs__body .shelfgrid-kc__cart:focus {
+	display: inline-flex; align-items: center; justify-content: center; width: 100%; border: 0; box-shadow: none; transition: background-color .25s, color .25s;
+}
+.shelfgrid-product-tabs .shelfgrid-ptabs__body .shelfgrid-kc__cart .shelfgrid-kc__i-cart { display: none; }

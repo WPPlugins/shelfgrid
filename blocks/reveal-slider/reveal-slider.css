@@ -1,0 +1,70 @@
+/*
+ * Reveal Slider (wpopal Soxa "soxa-imgbox" style-2): behaviour and structure only. Every colour,
+ * size and spacing (panel height, lines, padding, text colour, photo shade, blur, fade) is a Style
+ * tab control default in block.php (written per block into the post CSS). Don't add a look here:
+ * give it a control with a default. No rule here may set a value a control owns.
+ * The active panel (reveal-slider.js) fades in its photo, with a blurred shade at its foot. Panel
+ * text = the nested item's blocks, pushed into a top group and a bottom group by the "Bottom Group
+ * Starts At Block" control.
+ */
+.shelfgrid-reveal-slider .shelfgrid-reveal__slide {
+	position: relative;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+/* Photo of the active panel */
+.shelfgrid-reveal-slider .shelfgrid-reveal__media {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+.shelfgrid-reveal-slider .shelfgrid-reveal__media::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	z-index: 1;
+	width: 100%;
+	-webkit-mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, .8), transparent 100%);
+	mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, .8), transparent 100%);
+}
+.shelfgrid-reveal-slider .shelfgrid-reveal__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+.shelfgrid-reveal-slider .shelfgrid-reveal__slide.is-active .shelfgrid-reveal__media,
+.shelfgrid-reveal-slider .shelfgrid-reveal__slide:hover .shelfgrid-reveal__media,
+.shelfgrid-reveal-slider .shelfgrid-reveal__slide:focus-within .shelfgrid-reveal__media { opacity: 1; }
+
+/* Panel text: the nested item, over the photo, as a column (top group / bottom group). */
+.shelfgrid-reveal-slider .shelfgrid-reveal__slide > .shelfgrid-nested-item {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	width: 100%;
+	box-sizing: border-box;
+	background: none;
+}
+/* Bottom group: block N (data-push, "Bottom Group Starts At Block") and the ones after it sit at the foot. */
+.shelfgrid-reveal__splide[data-push="1"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(1),
+.shelfgrid-reveal__splide[data-push="2"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(2),
+.shelfgrid-reveal__splide[data-push="3"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(3),
+.shelfgrid-reveal__splide[data-push="4"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(4),
+.shelfgrid-reveal__splide[data-push="5"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(5),
+.shelfgrid-reveal__splide[data-push="6"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(6),
+.shelfgrid-reveal__splide[data-push="7"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(7),
+.shelfgrid-reveal__splide[data-push="8"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(8),
+.shelfgrid-reveal__splide[data-push="9"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(9),
+.shelfgrid-reveal__splide[data-push="10"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(10),
+.shelfgrid-reveal__splide[data-push="11"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(11),
+.shelfgrid-reveal__splide[data-push="12"] .shelfgrid-reveal__slide > .shelfgrid-nested-item > :nth-child(12) { margin-top: auto; }
+/* Blocks inside a panel take its text colour (Text Color control) unless they set their own. */
+:where(.shelfgrid-reveal-slider .shelfgrid-reveal__slide > .shelfgrid-nested-item) :where(h1, h2, h3, h4, h5, h6, p) { color: inherit; }
+
+/* One class stronger than the Photo Fade control's rule. */
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-gb.shelfgrid-reveal-slider .shelfgrid-reveal__media { transition: none; }
+}

@@ -1,0 +1,84 @@
+/*
+ * Post Comments: layout only — the message full width, then name / email /
+ * website side by side. Sizes, colours and type come from the block's
+ * Style controls.
+ */
+
+.sgb-pcm {
+	display: flex;
+	flex-direction: column;
+}
+
+.sgb-pcm-heading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sgb-pcm-ico {
+	width: 1em;
+	height: 1em;
+	flex: 0 0 auto;
+}
+
+.sgb-pcm .comment-list,
+.sgb-pcm .comment-list .children {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sgb-pcm .comment-list .children {
+	padding-left: 32px;
+}
+
+.sgb-pcm .comment-author {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.sgb-pcm .comment-author .avatar {
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.sgb-pcm .comment-author .says {
+	display: none;
+}
+
+.sgb-pcm .comment-form {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.sgb-pcm .comment-form > p {
+	flex: 1 1 100%;
+	margin: 0;
+}
+
+.sgb-pcm .comment-form > .comment-form-author,
+.sgb-pcm .comment-form > .comment-form-email,
+.sgb-pcm .comment-form > .comment-form-url {
+	flex: 1 1 160px;
+}
+
+:where(.sgb-pcm .comment-form) input[type="text"],
+:where(.sgb-pcm .comment-form) input[type="email"],
+:where(.sgb-pcm .comment-form) input[type="url"],
+:where(.sgb-pcm .comment-form) textarea {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	font: inherit;
+}
+
+:where(.sgb-pcm .comment-form) textarea {
+	resize: vertical;
+}
+
+:where(.sgb-pcm .comment-form .submit) {
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+}

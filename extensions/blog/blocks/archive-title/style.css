@@ -1,0 +1,10 @@
+/*
+ * Archive Title: spacing resets only. Type, colours and the accent bar come
+ * from the block's Style controls.
+ */
+
+.sgb-at-count,
+.sgb-at-desc,
+.sgb-at-desc p {
+	margin: 0;
+}

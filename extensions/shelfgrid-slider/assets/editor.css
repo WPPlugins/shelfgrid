@@ -1,0 +1,272 @@
+/* ShelfGrid ShelfGrid Slider — editor (canvas + sidebar). */
+
+/* Canvas: one slide at a time */
+.editor-styles-wrapper .shelfgrid-nested--prime-slider > .shelfgrid-prime-slide.is-nested-inactive {
+	display: none !important;
+}
+.editor-styles-wrapper .shelfgrid-nested--prime-slider > .shelfgrid-prime-slide.is-nested-active {
+	outline: none;
+}
+/* Classic themes cap every block at 840px with auto margins (html :where(.wp-block)). */
+.editor-styles-wrapper .shelfgrid-nested--prime-slider > .shelfgrid-prime-slide {
+	max-width: none;
+	margin: 0;
+}
+.editor-styles-wrapper .shelfgrid-nested--prime-slider {
+	overflow: hidden;
+}
+
+/* Slide switcher bar */
+.shelfgrid-ps-ed-bar {
+	position: absolute;
+	z-index: 20;
+	top: 10px;
+	left: 10px;
+	right: 10px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	border-radius: 10px;
+	background: rgba(17, 20, 28, 0.72);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	color: #fff;
+	font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	opacity: 0;
+	transform: translateY(-4px);
+	transition: opacity 0.2s ease, transform 0.2s ease;
+	pointer-events: none;
+}
+.shelfgrid-nested--prime-slider:hover > .shelfgrid-ps-ed-bar,
+.shelfgrid-nested--prime-slider.is-selected > .shelfgrid-ps-ed-bar,
+.shelfgrid-nested--prime-slider.has-child-selected > .shelfgrid-ps-ed-bar {
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+}
+.shelfgrid-ps-ed-bar__label {
+	margin-right: 4px;
+	opacity: 0.7;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-size: 10px;
+}
+.shelfgrid-ps-ed-bar button {
+	min-width: 26px;
+	height: 26px;
+	margin: 0;
+	padding: 0 8px;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	border-radius: 7px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.shelfgrid-ps-ed-bar button:hover {
+	border-color: #fff;
+}
+.shelfgrid-ps-ed-bar__pill.is-active {
+	background: #fff;
+	border-color: #fff;
+	color: #111;
+}
+.shelfgrid-ps-ed-bar__add {
+	font-size: 16px !important;
+}
+.shelfgrid-ps-ed-bar__spacer {
+	flex: 1;
+}
+.shelfgrid-ps-ed-bar__play {
+	background: var(--wp-admin-theme-color, #3858e9) !important;
+	border-color: transparent !important;
+}
+
+/* Animated-layer badge */
+.editor-styles-wrapper .shelfgrid-prime-slide [data-shelfgrid-layer] {
+	position: relative;
+}
+.editor-styles-wrapper .shelfgrid-prime-slide [data-shelfgrid-layer].is-selected::after,
+.editor-styles-wrapper .shelfgrid-prime-slide [data-shelfgrid-layer]:hover::after {
+	content: "\25B6\00a0" attr(data-shelfgrid-layer);
+	position: absolute;
+	z-index: 30;
+	top: -22px;
+	right: 0;
+	padding: 3px 7px;
+	border-radius: 5px;
+	background: #3858e9;
+	color: #fff;
+	font: 600 10px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* Empty slide */
+.editor-styles-wrapper .shelfgrid-prime-slide > .block-list-appender {
+	position: relative;
+	z-index: 3;
+}
+
+/* Sidebar ---------------------------------------------------------- */
+.shelfgrid-ps-help {
+	margin: 8px 0 0;
+	color: #757575;
+	font-size: 12px;
+	line-height: 1.5;
+}
+.shelfgrid-ps-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin: 12px 0;
+}
+.shelfgrid-ps-grid--3 {
+	grid-template-columns: 1fr 1fr 1fr;
+}
+.shelfgrid-ps-layer-panel .components-base-control + .components-base-control,
+.shelfgrid-ps-seq__auto .components-base-control {
+	margin-top: 12px;
+}
+.shelfgrid-ps-grid > .components-base-control,
+.shelfgrid-ps-layer-panel .shelfgrid-ps-grid > .components-base-control + .components-base-control {
+	margin-top: 0 !important;
+}
+.shelfgrid-ps-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 14px;
+}
+
+.shelfgrid-ps-seq__list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 12px;
+}
+.shelfgrid-ps-seq__head,
+.shelfgrid-ps-seq__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 58px 58px;
+	gap: 4px;
+	align-items: center;
+}
+.shelfgrid-ps-seq__head {
+	padding: 0 2px 4px;
+	color: #757575;
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+.shelfgrid-ps-seq__row {
+	padding: 3px 2px 3px calc(2px + var(--depth, 0) * 10px);
+	border-radius: 4px;
+}
+.shelfgrid-ps-seq__row.is-animated {
+	background: rgba(56, 88, 233, 0.06);
+}
+/* Name on its own line, then Entrance / Delay / Duration. */
+.shelfgrid-ps-seq__head span:first-child {
+	display: none;
+}
+.shelfgrid-ps-seq__name {
+	grid-column: 1 / -1;
+	flex-direction: row !important;
+	gap: 6px;
+	align-items: baseline;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 2px 0;
+	border: 0;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+}
+.shelfgrid-ps-seq__name b,
+.shelfgrid-ps-seq__name small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.shelfgrid-ps-seq__name b {
+	font-weight: 600;
+}
+.shelfgrid-ps-seq__name small {
+	color: #757575;
+}
+.shelfgrid-ps-seq__row select,
+.shelfgrid-ps-seq__row input {
+	width: 100%;
+	min-width: 0;
+	height: 26px;
+	min-height: 26px;
+	padding: 0 4px;
+	font-size: 11px;
+	line-height: 24px;
+}
+.shelfgrid-ps-seq__auto {
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid #e0e0e0;
+}
+.shelfgrid-ps-seq__title {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+/* Pinned Slider Social in the canvas: pin the block wrapper (the SSR output sits inside it). */
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-social:not(.shelfgrid-ps-social--at-flow)) {
+	position: absolute !important;
+	z-index: 4 !important;
+	width: auto !important;
+	max-width: none !important;
+	margin: 0 !important;
+}
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-social--at-left) { left: 32px; top: 50%; translate: 0 -50%; }
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-social--at-right) { right: 32px; top: 50%; translate: 0 -50%; }
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-social--at-bottom-left) { left: 32px; bottom: 32px; }
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-social--at-bottom-right) { right: 32px; bottom: 32px; }
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-social--at-bottom-center) { left: 50%; bottom: 32px; translate: -50% 0; }
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-social--at-top-right) { right: 32px; top: 32px; }
+
+/* Advanced � Position = Absolute: the SSR element inside the block wrapper must
+   position against the slide, so the wrapper drops out of the way. */
+.editor-styles-wrapper .shelfgrid-prime-slide > .wp-block:has(.shelfgrid-ps-pos-absolute) {
+	position: static !important;
+	width: 0 !important;
+	height: 0 !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+}
+
+/* Hero Grow Slider canvas: same item bar as the ShelfGrid Slider. */
+.editor-styles-wrapper .shelfgrid-nested--ps-hero {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--shelfgrid-phs-radius, 12px);
+}
+.shelfgrid-nested--ps-hero:hover > .shelfgrid-ps-ed-bar,
+.shelfgrid-nested--ps-hero.is-selected > .shelfgrid-ps-ed-bar,
+.shelfgrid-nested--ps-hero.has-child-selected > .shelfgrid-ps-ed-bar {
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+}
+.editor-styles-wrapper .shelfgrid-ps-hero-item > .block-list-appender {
+	position: relative;
+	z-index: 3;
+}
+
+/* Arch Slider canvas: same item bar. */
+.shelfgrid-nested--ps-arch:hover > .shelfgrid-ps-ed-bar,
+.shelfgrid-nested--ps-arch.is-selected > .shelfgrid-ps-ed-bar,
+.shelfgrid-nested--ps-arch.has-child-selected > .shelfgrid-ps-ed-bar { opacity: 1; transform: none; pointer-events: auto; }
+.editor-styles-wrapper .shelfgrid-ps-arch-item > .block-list-appender { position: relative; z-index: 3; }

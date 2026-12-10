@@ -1,0 +1,2397 @@
+/* =====================================================================
+   ShelfGrid Block Controls — inspector skin (from News Element Controls) ("soft field", 2026-11-11)
+
+   Fields are filled, not outlined; every segmented choice is a soft track
+   with a raised white thumb; one accent colour marks what is active,
+   focused or changed. Colours, radii and shadows all come from the tokens
+   below. Popovers and modals render outside the sidebar, so they are in
+   the same token block.
+   ===================================================================== */
+.shelfgrid-bc-inspector,
+.shelfgrid-bc-panel-tabs,
+.shelfgrid-bc-modal.components-modal__frame,
+.shelfgrid-bc-iconlib.components-modal__frame,
+.shelfgrid-bc-group-popover,
+.shelfgrid-bc-flyout,
+.shelfgrid-bc-color-popover,
+.shelfgrid-bc-globals-popover {
+	--bc-text: #171a21;
+	--bc-muted: #6b7280;
+	--bc-faint: #a3a9b5;
+	--bc-line: #e8eaef;
+	--bc-line-strong: #d6dae1;
+	--bc-bg: #fff;
+	--bc-bg-soft: #f3f4f7;
+	--bc-bg-hover: #eaecf1;
+	--bc-accent: #4f46e5;
+	--bc-accent-soft: color-mix(in srgb, var(--bc-accent) 9%, transparent);
+	--bc-accent-ring: color-mix(in srgb, var(--bc-accent) 24%, transparent);
+	--bc-danger: #d92d20;
+	--bc-radius: 6px;
+	--bc-radius-lg: 10px;
+	--bc-font: 12px;
+	/* Raised thumb (active tab / segment) and floating panel (popover, menu). */
+	--bc-raise: 0 1px 2px rgba(16, 24, 40, 0.14), 0 0 0 0.5px rgba(16, 24, 40, 0.08);
+	--bc-float: 0 0 0 1px rgba(16, 24, 40, 0.07), 0 14px 36px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.06);
+	/* Core components inside (range slider, toggle, focus rings, primary buttons) follow the accent. */
+	--wp-admin-theme-color: var(--bc-accent);
+	--wp-admin-theme-color--rgb: 79, 70, 229;
+	--wp-admin-theme-color-darker-10: color-mix(in srgb, var(--bc-accent) 88%, #000);
+	--wp-admin-theme-color-darker-20: color-mix(in srgb, var(--bc-accent) 76%, #000);
+	--wp-components-color-accent: var(--bc-accent);
+	--wp-components-color-accent-darker-10: var(--wp-admin-theme-color-darker-10);
+	--wp-components-color-accent-darker-20: var(--wp-admin-theme-color-darker-20);
+}
+
+.shelfgrid-bc-icon {
+	display: inline-block;
+	vertical-align: middle;
+	flex: 0 0 auto;
+}
+/* Gutenberg sets `fill: currentColor` on every svg inside .components-button;
+   ours are stroke icons, so keep them hollow. */
+svg.shelfgrid-bc-icon,
+.components-button svg.shelfgrid-bc-icon,
+.shelfgrid-bc-icon--raw svg {
+	fill: none;
+	stroke: currentColor;
+}
+.shelfgrid-bc-icon--raw svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	fill: none !important; /* .block-editor-block-icon svg { fill: currentColor } otherwise wins */
+}
+/* Core draws its own underline with ::after on every TabPanel tab; we style our own. */
+.shelfgrid-bc-panel-tabs .components-tab-panel__tabs-item::after,
+.shelfgrid-bc-tabs .components-tab-panel__tabs-item::after {
+	display: none;
+}
+.shelfgrid-bc-tab-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	line-height: 1;
+}
+.shelfgrid-bc-block-icon svg {
+	width: 24px;
+	height: 24px;
+}
+
+/* ---------------------------------------------------------------------
+   Settings search (sticky row above the tabs)
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-search {
+	position: sticky;
+	top: 0;
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 48px;
+	padding: 0 22px;
+	background: var(--bc-bg);
+	color: var(--bc-faint);
+}
+/* The field itself: a soft pill drawn inside the sticky white row. */
+.shelfgrid-bc-search::before {
+	content: "";
+	position: absolute;
+	inset: 8px 12px;
+	z-index: -1;
+	border-radius: 8px;
+	background: var(--bc-bg-soft);
+	transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-search:hover::before {
+	background: var(--bc-bg-hover);
+}
+.shelfgrid-bc-search:focus-within::before,
+.shelfgrid-bc-search.is-active::before {
+	background: var(--bc-bg);
+	box-shadow: inset 0 0 0 1px var(--bc-accent), 0 0 0 3px var(--bc-accent-ring);
+}
+.shelfgrid-bc-search:focus-within,
+.shelfgrid-bc-search.is-active {
+	color: var(--bc-accent);
+}
+.shelfgrid-bc-inspector input.shelfgrid-bc-search-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 28px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--bc-text);
+	font-size: var(--bc-font);
+	-webkit-appearance: none;
+	appearance: none;
+}
+.shelfgrid-bc-inspector input.shelfgrid-bc-search-input:focus {
+	outline: none;
+	box-shadow: none;
+}
+.shelfgrid-bc-inspector input.shelfgrid-bc-search-input::-webkit-search-cancel-button {
+	-webkit-appearance: none;
+}
+.shelfgrid-bc-search-clear {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--bc-line);
+	color: var(--bc-muted);
+	cursor: pointer;
+}
+.shelfgrid-bc-search-clear:hover {
+	color: var(--bc-text);
+	background: var(--bc-line-strong);
+}
+.shelfgrid-bc-search-results {
+	padding: 4px 0 16px;
+}
+.shelfgrid-bc-search-section {
+	padding: 14px 16px 18px;
+	border-bottom: 1px solid var(--bc-line);
+}
+.shelfgrid-bc-search-crumb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 14px;
+	font-size: 11px;
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-search-crumb-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-weight: 600;
+	font-size: 10px;
+}
+.shelfgrid-bc-search-crumb-sep {
+	color: var(--bc-line-strong);
+}
+.shelfgrid-bc-search-crumb-section {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--bc-text);
+}
+.shelfgrid-bc-search-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 40px 16px;
+	text-align: center;
+	color: var(--bc-muted);
+	font-size: var(--bc-font);
+}
+.shelfgrid-bc-search-empty p {
+	margin: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Content / Style / Advanced
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-panel-tabs > .components-tab-panel__tabs {
+	position: sticky;
+	top: 48px; /* under the sidebar's own sticky Page / Block header */
+	z-index: 3;
+	gap: 2px;
+	padding: 3px 15px 13px;
+	background: var(--bc-bg);
+	border-bottom: 1px solid var(--bc-line);
+}
+/* Soft track behind the tabs; the active one is a raised white thumb. */
+.shelfgrid-bc-panel-tabs > .components-tab-panel__tabs::before {
+	content: "";
+	position: absolute;
+	inset: 0 12px 10px;
+	z-index: -1;
+	border-radius: 8px;
+	background: var(--bc-bg-soft);
+}
+.shelfgrid-bc-panel-tabs > .components-tab-panel__tabs .components-button {
+	flex: 1;
+	height: 30px !important; /* core sets 48px !important on TabPanel tabs */
+	padding: 0 6px;
+	justify-content: center;
+	font-size: var(--bc-font);
+	font-weight: 500;
+	color: var(--bc-muted);
+	border-radius: 6px;
+	box-shadow: none;
+	transition: color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-panel-tabs > .components-tab-panel__tabs .components-button:hover:not(.is-active) {
+	color: var(--bc-text);
+}
+.shelfgrid-bc-panel-tabs > .components-tab-panel__tabs .components-button.is-active {
+	color: var(--bc-accent);
+	font-weight: 600;
+	background: var(--bc-bg);
+	box-shadow: var(--bc-raise);
+}
+.shelfgrid-bc-panel-tabs > .components-tab-panel__tabs .components-button svg {
+	width: 14px;
+	height: 14px;
+}
+
+.shelfgrid-bc-inspector .shelfgrid-bc-section.components-panel__body {
+	border-color: var(--bc-line);
+}
+.shelfgrid-bc-section.components-panel__body > .components-panel__body-title:hover {
+	background: var(--bc-bg-soft);
+}
+.shelfgrid-bc-section.components-panel__body > .components-panel__body-title .components-button {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	color: var(--bc-text);
+}
+/* Dot on a tab whose sections hold non-default values. */
+.shelfgrid-bc-tab-title > span {
+	position: relative;
+}
+.shelfgrid-bc-tab-title.is-modified > span::after {
+	content: "";
+	position: absolute;
+	top: -3px;
+	right: -6px;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--bc-accent);
+}
+/* "3" badge on a section title = settings changed in it. */
+.shelfgrid-bc-section-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+.shelfgrid-bc-section-badge {
+	flex: 0 0 auto;
+	min-width: 16px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--bc-accent-soft);
+	color: var(--bc-accent);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 16px;
+	text-align: center;
+}
+.shelfgrid-bc-section-reset {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-top: 16px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--bc-muted);
+	font-size: 11px;
+	cursor: pointer;
+	transition: color 0.12s ease;
+}
+.shelfgrid-bc-section-reset:hover {
+	color: var(--bc-danger);
+}
+.shelfgrid-bc-section-reset:focus-visible {
+	outline: 2px solid var(--bc-accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   Field frame
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-field {
+	margin-bottom: 16px;
+}
+.shelfgrid-bc-field:last-child {
+	margin-bottom: 0;
+}
+.shelfgrid-bc-field.has-separator-before {
+	border-top: 1px solid var(--bc-line);
+	padding-top: 16px;
+}
+.shelfgrid-bc-field.has-separator-after {
+	border-bottom: 1px solid var(--bc-line);
+	padding-bottom: 16px;
+}
+
+.shelfgrid-bc-control-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 22px;
+	margin-bottom: 6px;
+}
+.shelfgrid-bc-control-label,
+.shelfgrid-bc-label-text {
+	font-size: var(--bc-font);
+	font-weight: 500;
+	color: var(--bc-text);
+	line-height: 1.3;
+}
+.shelfgrid-bc-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+}
+/* Value differs from the default: dot after the label, reset button on hover/focus. */
+.shelfgrid-bc-label-text.is-modified::after {
+	content: "";
+	display: inline-block;
+	width: 5px;
+	height: 5px;
+	margin-left: 5px;
+	border-radius: 50%;
+	background: var(--bc-accent);
+	vertical-align: middle;
+	position: relative;
+	top: -1px;
+}
+.shelfgrid-bc-reset {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--bc-muted);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+.shelfgrid-bc-field:hover .shelfgrid-bc-reset,
+.shelfgrid-bc-field:focus-within .shelfgrid-bc-reset,
+.shelfgrid-bc-reset:focus-visible {
+	opacity: 1;
+}
+/* A repeater's own hover must not light up the resets of the rows inside it. */
+.shelfgrid-bc-field--repeater:hover .shelfgrid-bc-repeater-item:not(:hover) .shelfgrid-bc-reset {
+	opacity: 0;
+}
+.shelfgrid-bc-reset:hover {
+	color: var(--bc-text);
+	background: var(--bc-bg-soft);
+}
+.shelfgrid-bc-reset:focus-visible {
+	outline: 2px solid var(--bc-accent);
+	outline-offset: 1px;
+}
+/* Device switch: dot = that device holds its own value. */
+.shelfgrid-bc-picker-toggle,
+.shelfgrid-bc-picker-item {
+	position: relative;
+}
+.shelfgrid-bc-devices .shelfgrid-bc-picker-toggle.has-mark::after,
+.shelfgrid-bc-devices .shelfgrid-bc-picker-item.has-mark::after {
+	content: "";
+	position: absolute;
+	top: -3px;
+	right: -4px;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--bc-accent);
+	box-shadow: 0 0 0 1.5px var(--bc-bg);
+}
+.shelfgrid-bc-help {
+	margin: 6px 0 0;
+	font-size: 11px;
+	line-height: 1.4;
+	color: var(--bc-muted);
+}
+
+.shelfgrid-bc-heading {
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color: var(--bc-muted);
+	padding-top: 4px;
+}
+.shelfgrid-bc-divider {
+	border: 0;
+	border-top: 1px solid var(--bc-line);
+	margin: 4px 0;
+}
+.shelfgrid-bc-raw {
+	font-size: 11px;
+	line-height: 1.5;
+	color: var(--bc-muted);
+	background: var(--bc-bg-soft);
+	border-left: 3px solid var(--bc-accent);
+	padding: 8px 10px;
+	border-radius: 0 var(--bc-radius) var(--bc-radius) 0;
+}
+.shelfgrid-bc-raw code {
+	font-size: 11px;
+}
+
+/* ---------------------------------------------------------------------
+   Icon buttons (device switch, repeater actions, link/unlink, gear)
+   ------------------------------------------------------------------ */
+.components-button.shelfgrid-bc-iconbtn {
+	width: 24px;
+	height: 24px;
+	min-width: 0;
+	padding: 0;
+	justify-content: center;
+	border-radius: var(--bc-radius);
+	color: var(--bc-muted);
+}
+.components-button.shelfgrid-bc-iconbtn:hover:not(:disabled) {
+	color: var(--bc-text);
+	background: var(--bc-bg-soft);
+}
+.components-button.shelfgrid-bc-iconbtn.is-pressed,
+.components-button.shelfgrid-bc-iconbtn.is-pressed:hover {
+	color: var(--bc-accent);
+	background: var(--bc-accent-soft);
+}
+.components-button.shelfgrid-bc-iconbtn.is-destructive:hover:not(:disabled) {
+	color: var(--bc-danger);
+	background: color-mix(in srgb, var(--bc-danger) 9%, transparent);
+}
+.components-button.shelfgrid-bc-iconbtn:disabled {
+	opacity: 0.35;
+}
+
+/* ---------------------------------------------------------------------
+   Picker (device switch + unit): current value only, list slides down
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-picker {
+	position: relative;
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+.shelfgrid-bc-devices {
+	margin-left: auto;
+}
+.shelfgrid-bc-picker-toggle,
+.shelfgrid-bc-picker-item {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--bc-muted);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.shelfgrid-bc-picker-toggle,
+.shelfgrid-bc-picker-item:hover,
+.shelfgrid-bc-picker-item.is-active {
+	color: var(--bc-text);
+}
+.shelfgrid-bc-picker-toggle:focus-visible,
+.shelfgrid-bc-picker-item:focus-visible {
+	outline: 2px solid var(--bc-accent);
+	outline-offset: 1px;
+}
+.shelfgrid-bc-picker-menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 0;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 7px;
+	background: var(--bc-bg);
+	border: 0;
+	border-radius: 8px;
+	box-shadow: var(--bc-float);
+	transform-origin: top center;
+	transform: translateY(-6px) scaleY(0.6);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: transform 0.18s ease, opacity 0.18s ease, visibility 0s linear 0.18s;
+}
+.shelfgrid-bc-devices .shelfgrid-bc-picker-menu {
+	left: 0;
+	right: auto;
+}
+.shelfgrid-bc-picker.is-open .shelfgrid-bc-picker-menu {
+	transform: translateY(0) scaleY(1);
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transition: transform 0.18s ease, opacity 0.18s ease, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-bc-picker-menu,
+	.shelfgrid-bc-picker.is-open .shelfgrid-bc-picker-menu {
+		transition: none;
+	}
+}
+
+/* ---------------------------------------------------------------------
+   Native inputs
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-input {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	font-size: 12.5px;
+	line-height: 1.4;
+	color: var(--bc-text);
+	background: var(--bc-bg-soft);
+	border: 1px solid transparent;
+	border-radius: var(--bc-radius);
+	padding: 6px 10px;
+	min-height: 32px;
+	box-shadow: none;
+	transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-input:hover {
+	background: var(--bc-bg-hover);
+}
+.shelfgrid-bc-input:focus {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+	outline: 2px solid transparent;
+}
+/* wp-admin forms.css gives input[type=text] 40px, white and a grey border (and wins on specificity):
+   restate the select look (32px filled field, no border, 6px corners) strongly enough to beat it. */
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) input.shelfgrid-bc-input,
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) textarea.shelfgrid-bc-input {
+	min-height: 32px;
+	margin: 0;
+	padding: 6px 12px;
+	font-size: 12.5px;
+	line-height: 18px;
+	color: var(--bc-text);
+	background: var(--bc-bg-soft);
+	border: 1px solid transparent;
+	border-radius: var(--bc-radius);
+	box-shadow: none;
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) input.shelfgrid-bc-input {
+	height: 32px;
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) input.shelfgrid-bc-input:hover,
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) textarea.shelfgrid-bc-input:hover {
+	background: var(--bc-bg-hover);
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) input.shelfgrid-bc-input:focus,
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) textarea.shelfgrid-bc-input:focus {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+	outline: 2px solid transparent;
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) textarea.shelfgrid-bc-textarea {
+	min-height: 72px;
+}
+.shelfgrid-bc-textarea {
+	resize: vertical;
+	min-height: 72px;
+}
+.shelfgrid-bc-code {
+	font-family: Menlo, Consolas, "Courier New", monospace;
+	font-size: 12px;
+	line-height: 1.5;
+	tab-size: 2;
+}
+
+/* Core SelectControl / NumberControl / ComboboxControl in the panel: the same filled field. */
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) .components-input-control__container {
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	transition: background 0.12s ease;
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) .components-input-control__container:hover {
+	background: var(--bc-bg-hover);
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) .components-input-control__container:focus-within {
+	background: var(--bc-bg);
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) .components-input-control__backdrop {
+	border-color: transparent !important;
+	border-radius: var(--bc-radius) !important;
+	box-shadow: none !important;
+	transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) .components-input-control__container:focus-within .components-input-control__backdrop {
+	border-color: var(--bc-accent) !important;
+	box-shadow: 0 0 0 3px var(--bc-accent-ring) !important;
+}
+:is(.shelfgrid-bc-inspector, .shelfgrid-bc-group-popover, .shelfgrid-bc-modal, .shelfgrid-bc-flyout) select.components-select-control__input {
+	height: 32px !important;
+	min-height: 32px !important;
+	font-size: 12.5px !important;
+	color: var(--bc-text);
+}
+
+/* ---------------------------------------------------------------------
+   Slider
+   ------------------------------------------------------------------ */
+/* Core's text "Reset" button → bare reset icon. */
+.shelfgrid-bc-slider .components-button.components-range-control__reset {
+	width: 16px;
+	min-width: 0;
+	height: 16px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--bc-muted);
+	font-size: 0;
+	overflow: hidden;
+}
+.shelfgrid-bc-slider .components-button.components-range-control__reset:hover:not(:disabled) {
+	background: none;
+	box-shadow: none;
+	color: var(--bc-text);
+}
+.shelfgrid-bc-slider .components-button.components-range-control__reset:disabled {
+	opacity: 0.35;
+}
+.shelfgrid-bc-slider .components-button.components-range-control__reset::before {
+	content: "";
+	display: block;
+	width: 14px;
+	height: 14px;
+	margin: auto;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7 M3 4v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7 M3 4v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.shelfgrid-bc-slider .components-range-control .components-base-control__field {
+	margin-bottom: 0;
+}
+/* Slider fills the left; number + reset sit tight on the right. */
+.shelfgrid-bc-slider .components-range-control__root {
+	gap: 6px;
+	/* Core gives the row a 40px min-height; the number box is 26px, so match it and keep the track close to its label. */
+	min-height: 26px;
+}
+.shelfgrid-bc-slider > .shelfgrid-bc-control-head {
+	margin-bottom: 2px;
+}
+.shelfgrid-bc-slider .components-range-control__wrapper {
+	flex: 1 1 auto;
+	margin: 0 6px 0 0;
+}
+.shelfgrid-bc-slider .components-range-control__number {
+	flex: 0 0 44px;
+	width: 44px;
+	margin: 0 !important;
+}
+.shelfgrid-bc-slider .components-range-control__number *,
+.shelfgrid-bc-slider .components-range-control__number input {
+	min-width: 0 !important;
+	max-width: 100%;
+}
+.shelfgrid-bc-slider .components-range-control__number input {
+	width: 100% !important;
+	height: 26px !important;
+	min-height: 26px !important;
+	padding: 0 6px !important;
+	border: 1px solid transparent !important;
+	border-radius: var(--bc-radius);
+	box-sizing: border-box;
+	text-align: right;
+}
+.shelfgrid-bc-slider .components-range-control__number input:focus {
+	border-color: var(--bc-accent) !important;
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+	outline: none;
+}
+.shelfgrid-bc-slider .components-range-control__root > :last-child:not(.components-range-control__number) {
+	flex: 0 0 auto;
+	margin: 0;
+}
+/* Decorative border/focus overlay behind the number input — aria-hidden and
+   not interactive, so hiding it doesn't affect the input's own focus/typing. */
+.shelfgrid-bc-slider .components-input-control__backdrop {
+	display: none;
+}
+/* Hide the number input's up/down spinner arrows. */
+.shelfgrid-bc-slider input[type='number']::-webkit-outer-spin-button,
+.shelfgrid-bc-slider input[type='number']::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+.shelfgrid-bc-slider input[type='number'] {
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+/* ---------------------------------------------------------------------
+   Dimensions — one bordered group, labels below, link at the end
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-dim-group {
+	display: flex;
+	align-items: stretch;
+	border: 1px solid transparent;
+	border-radius: var(--bc-radius);
+	overflow: hidden;
+	background: var(--bc-bg-soft);
+	transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-dim-group:focus-within {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+}
+.shelfgrid-bc-dim {
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	border-right: 1px solid rgba(16, 24, 40, 0.07);
+	min-width: 0;
+}
+.shelfgrid-bc-dim-input {
+	width: 100%;
+	height: 26px !important;
+	min-height: 0 !important;
+	border: 0 !important;
+	border-radius: 0;
+	background: transparent;
+	text-align: center;
+	font-size: 12px;
+	line-height: 1;
+	padding: 4px 2px 0 !important;
+	color: var(--bc-text);
+	box-shadow: none;
+	-moz-appearance: textfield;
+}
+.shelfgrid-bc-dim-input::-webkit-outer-spin-button,
+.shelfgrid-bc-dim-input::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+.shelfgrid-bc-dim-input:focus {
+	outline: none;
+	box-shadow: none;
+	background: var(--bc-accent-soft);
+}
+.shelfgrid-bc-dim-label {
+	font-size: 9px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	text-align: center;
+	color: var(--bc-muted);
+	padding-bottom: 3px;
+}
+.shelfgrid-bc-dim-group .shelfgrid-bc-dim-link.components-button {
+	width: 28px;
+	min-width: 0;
+	height: auto;
+	border-radius: 0;
+	background: transparent;
+}
+.shelfgrid-bc-dim-group .shelfgrid-bc-dim-link.components-button.is-pressed,
+.shelfgrid-bc-dim-group .shelfgrid-bc-dim-link.components-button.is-pressed:hover {
+	color: var(--bc-accent);
+	background: var(--bc-accent-soft);
+}
+.shelfgrid-bc-dim-group.is-linked .shelfgrid-bc-dim-input {
+	color: var(--bc-text);
+}
+
+/* ---------------------------------------------------------------------
+   Color
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-color-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.shelfgrid-bc-color-toggle {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 32px;
+	padding: 0 10px 0 5px;
+	border: 1px solid transparent;
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	cursor: pointer;
+	text-align: left;
+	transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-color-toggle:hover {
+	background: var(--bc-bg-hover);
+}
+.shelfgrid-bc-color-toggle.is-open {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+}
+.shelfgrid-bc-swatch {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	overflow: hidden;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+	background-color: #fff;
+	background-image: linear-gradient(45deg, #d8d8d8 25%, transparent 25%), linear-gradient(-45deg, #d8d8d8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d8d8d8 75%), linear-gradient(-45deg, transparent 75%, #d8d8d8 75%);
+	background-size: 8px 8px;
+	background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+	flex: 0 0 auto;
+}
+/* Colour control: label … [circle] [globe] on one row. */
+.shelfgrid-bc-color .shelfgrid-bc-control-head {
+	margin-bottom: 0;
+}
+.shelfgrid-bc-color-aside {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+}
+.shelfgrid-bc-color-circle {
+	display: inline-flex;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	cursor: pointer;
+}
+.shelfgrid-bc-color-circle .shelfgrid-bc-swatch {
+	width: 16px;
+	height: 16px;
+}
+.shelfgrid-bc-color-circle .shelfgrid-bc-swatch.is-empty::after {
+	width: 19px;
+}
+.shelfgrid-bc-color-circle:hover .shelfgrid-bc-swatch,
+.shelfgrid-bc-color-circle.is-open .shelfgrid-bc-swatch {
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--bc-bg), 0 0 0 3px var(--bc-accent);
+}
+.shelfgrid-bc-color-circle:focus-visible {
+	outline: 2px solid var(--bc-accent);
+	outline-offset: 2px;
+}
+.shelfgrid-bc-swatch-fill {
+	position: absolute;
+	inset: 0;
+}
+.shelfgrid-bc-swatch.is-empty::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 26px;
+	height: 1.5px;
+	background: var(--bc-danger);
+	transform: translate(-50%, -50%) rotate(-45deg);
+}
+.shelfgrid-bc-color-value {
+	font-family: Menlo, Consolas, monospace;
+	font-size: 11px;
+	color: var(--bc-text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.shelfgrid-bc-color-toggle .shelfgrid-bc-swatch.is-empty + .shelfgrid-bc-color-value {
+	font-family: inherit;
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-color-popover .components-popover__content {
+	padding: 14px;
+	min-width: 270px;
+	border: 0;
+	border-radius: var(--bc-radius-lg);
+	box-shadow: var(--bc-float);
+}
+.shelfgrid-bc-color-hint {
+	margin: 0 0 10px;
+	font-size: 11px;
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-color-toggle.is-global {
+	background: var(--bc-accent-soft);
+}
+.shelfgrid-bc-global-badge {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	font-size: 9px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--bc-accent);
+	background: #fff;
+	border: 1px solid var(--bc-accent);
+	border-radius: 999px;
+	padding: 1px 6px;
+	flex: 0 0 auto;
+}
+.components-button.shelfgrid-bc-iconbtn.shelfgrid-bc-globe.is-pressed,
+.components-button.shelfgrid-bc-iconbtn.shelfgrid-bc-globe.is-pressed:hover {
+	color: #fff;
+	background: var(--bc-accent);
+}
+
+/* Global lists (colours / typography presets) */
+.shelfgrid-bc-globals-popover .components-popover__content {
+	padding: 6px;
+	min-width: 260px;
+	border: 0;
+	border-radius: var(--bc-radius-lg);
+	box-shadow: var(--bc-float);
+}
+.shelfgrid-bc-globals {
+	display: grid;
+	gap: 2px;
+}
+.shelfgrid-bc-global-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: var(--bc-radius);
+	background: transparent;
+	cursor: pointer;
+	text-align: left;
+	color: var(--bc-text);
+}
+.shelfgrid-bc-global-item:hover {
+	background: var(--bc-bg-soft);
+}
+.shelfgrid-bc-global-item.is-active {
+	background: var(--bc-accent-soft);
+}
+.shelfgrid-bc-global-item .shelfgrid-bc-swatch {
+	width: 20px;
+	height: 20px;
+}
+.shelfgrid-bc-global-item > .shelfgrid-bc-icon:first-child {
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-global-title {
+	font-size: 12px;
+	font-weight: 500;
+	flex: 1;
+	white-space: nowrap;
+}
+.shelfgrid-bc-global-sub {
+	font-size: 10px;
+	color: var(--bc-muted);
+	font-family: Menlo, Consolas, monospace;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 110px;
+}
+.shelfgrid-bc-global-item .shelfgrid-bc-icon--check {
+	color: var(--bc-accent);
+}
+.shelfgrid-bc-typo-sample {
+	width: 28px;
+	height: 28px;
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 15px;
+	flex: 0 0 auto;
+}
+.shelfgrid-bc-typo-toggle {
+	width: 100%;
+	gap: 8px;
+}
+.shelfgrid-bc-typo-toggle > .shelfgrid-bc-icon:first-child {
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-typo-toggle .shelfgrid-bc-color-value {
+	font-family: inherit;
+	font-size: 12px;
+}
+.shelfgrid-bc-typo-toggle > .shelfgrid-bc-icon:last-child {
+	margin-left: 4px;
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-empty {
+	margin: 6px 8px;
+	font-size: 11px;
+	color: var(--bc-muted);
+}
+
+/* Inline group (Query) */
+.shelfgrid-bc-group-inline-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--bc-text);
+	padding-bottom: 8px;
+	margin-bottom: 14px;
+	border-bottom: 1px solid var(--bc-line);
+}
+.shelfgrid-bc-group-inline-head .shelfgrid-bc-group-label {
+	font-size: 11px;
+	font-weight: 600;
+}
+
+/* Modal group — trigger card in the sidebar */
+.shelfgrid-bc-modal-trigger {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid var(--bc-line);
+	border-radius: var(--bc-radius-lg);
+	background: var(--bc-bg);
+	cursor: pointer;
+	text-align: left;
+	color: var(--bc-text);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.shelfgrid-bc-modal-trigger:hover {
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+}
+.shelfgrid-bc-modal-trigger:focus-visible {
+	outline: 2px solid var(--bc-accent);
+	outline-offset: 2px;
+}
+.shelfgrid-bc-modal-trigger-icon {
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--bc-accent-soft);
+	color: var(--bc-accent);
+}
+.shelfgrid-bc-modal-trigger-body {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	gap: 8px;
+}
+.shelfgrid-bc-modal-trigger-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 12px;
+	font-weight: 600;
+}
+.shelfgrid-bc-modal-trigger-edit {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--bc-accent);
+}
+.shelfgrid-bc-modal-trigger-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+.shelfgrid-bc-summary-chip {
+	font-size: 10.5px;
+	line-height: 18px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: var(--bc-bg-soft);
+	color: var(--bc-muted);
+	border: 1px solid var(--bc-line);
+	white-space: nowrap;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.shelfgrid-bc-summary-chip.is-strong {
+	background: var(--bc-accent);
+	border-color: var(--bc-accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+/* Modal group — the dialog */
+.shelfgrid-bc-modal-overlay {
+	background: rgba(15, 23, 42, 0.55);
+	backdrop-filter: blur(2px);
+}
+.shelfgrid-bc-modal.components-modal__frame {
+	max-width: 820px;
+	width: calc(100% - 48px);
+	border-radius: 14px;
+	box-shadow: 0 30px 80px rgba(16, 24, 40, 0.35);
+	overflow: hidden;
+}
+.shelfgrid-bc-modal .components-modal__header {
+	height: 64px;
+	padding: 0 24px;
+	border-bottom: 1px solid var(--bc-line);
+	background: #fff;
+}
+.shelfgrid-bc-modal .components-modal__header-heading {
+	font-size: 16px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+}
+.shelfgrid-bc-modal-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+	background: var(--bc-accent-soft);
+	color: var(--bc-accent);
+}
+.shelfgrid-bc-modal .components-modal__content {
+	padding: 0;
+	margin-top: 64px;
+	background: var(--bc-bg-soft);
+}
+.shelfgrid-bc-modal-desc {
+	margin: 0;
+	padding: 14px 24px 0;
+	font-size: 12px;
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-modal-sections {
+	display: grid;
+	gap: 16px;
+	padding: 20px 24px 24px;
+}
+.shelfgrid-bc-modal-section {
+	background: #fff;
+	border: 1px solid var(--bc-line);
+	border-radius: 10px;
+	padding: 18px 20px 20px;
+}
+.shelfgrid-bc-modal-section-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 16px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--bc-text);
+}
+.shelfgrid-bc-modal-section-num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--bc-accent-soft);
+	color: var(--bc-accent);
+	font-size: 11px;
+	letter-spacing: 0;
+}
+.shelfgrid-bc-modal-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px 20px;
+}
+.shelfgrid-bc-modal-cell.is-full {
+	grid-column: 1 / -1;
+}
+.shelfgrid-bc-modal-cell .shelfgrid-bc-field {
+	margin-bottom: 0;
+}
+.shelfgrid-bc-modal-cell .shelfgrid-bc-control-label,
+.shelfgrid-bc-modal-cell .shelfgrid-bc-label-text {
+	font-size: 12px;
+}
+.shelfgrid-bc-modal-cell .shelfgrid-bc-switcher {
+	padding: 7px 12px;
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	margin-top: 22px;
+}
+.shelfgrid-bc-modal-cell .shelfgrid-bc-remote-list {
+	max-height: 200px;
+}
+.shelfgrid-bc-modal-footer {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 24px;
+	background: #fff;
+	border-top: 1px solid var(--bc-line);
+}
+.shelfgrid-bc-modal-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-modal-actions {
+	display: inline-flex;
+	gap: 6px;
+}
+@media (max-width: 660px) {
+	.shelfgrid-bc-modal-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Remote select (REST-populated) */
+.shelfgrid-bc-remote-box {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	/* No frame of its own: chips sit above, the search input carries the only border. */
+	padding: 0;
+	border: 0;
+	background: none;
+}
+.shelfgrid-bc-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 100%;
+	background: var(--bc-bg-soft);
+	border: 1px solid var(--bc-line);
+	border-radius: 999px;
+	padding: 2px 4px 2px 8px;
+	font-size: 11px;
+	color: var(--bc-text);
+}
+.shelfgrid-bc-chip-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 180px;
+}
+.shelfgrid-bc-chip-x {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--bc-muted);
+	cursor: pointer;
+	padding: 0;
+}
+.shelfgrid-bc-chip-x:hover {
+	background: #fff;
+	color: var(--bc-danger);
+}
+.shelfgrid-bc-remote-input-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex: 1 1 90px;
+	min-width: 90px;
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-remote-input-wrap {
+	flex-basis: 100%;
+}
+.shelfgrid-bc-remote .shelfgrid-bc-remote-input,
+input.shelfgrid-bc-remote-input {
+	flex: 1;
+	width: 100%;
+	min-width: 0;
+	min-height: 32px;
+	margin: 0;
+	padding: 0 10px;
+	border: 1px solid transparent;
+	border-radius: var(--bc-radius);
+	font-size: 12.5px;
+	background: var(--bc-bg-soft);
+	box-shadow: none;
+	transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+input.shelfgrid-bc-remote-input:hover {
+	background: var(--bc-bg-hover);
+}
+input.shelfgrid-bc-remote-input:focus {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+	outline: none;
+}
+.shelfgrid-bc-remote-list {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: calc(100% + 6px);
+	z-index: 30;
+	max-height: 240px;
+	overflow: auto;
+	padding: 4px;
+	background: var(--bc-bg);
+	border: 0;
+	border-radius: 8px;
+	box-shadow: var(--bc-float);
+	display: grid;
+	gap: 1px;
+}
+.shelfgrid-bc-remote-list .shelfgrid-bc-global-sub {
+	max-width: 80px;
+}
+
+/* Font combobox */
+.shelfgrid-bc-font .components-combobox-control__suggestions-container {
+	border-color: transparent;
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+/* The text input inside is white by default; let the field fill show through. */
+.shelfgrid-bc-font .components-combobox-control__suggestions-container input.components-combobox-control__input {
+	background: transparent !important;
+}
+.shelfgrid-bc-font .components-combobox-control__suggestions-container:focus-within {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+}
+.shelfgrid-bc-font .components-form-token-field__suggestions-list {
+	max-height: 220px;
+}
+
+/* ---------------------------------------------------------------------
+   Choose — segmented icon group
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-segmented {
+	display: inline-flex;
+	gap: 2px;
+	padding: 2px;
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+}
+/* 'wrap' => true: a long CHOOSE (many layouts) wraps onto more rows instead of running past the panel. */
+.shelfgrid-bc-segmented.is-wrap {
+	flex-wrap: wrap;
+	max-width: 100%;
+}
+.shelfgrid-bc-segmented .components-button.shelfgrid-bc-segment {
+	height: 28px;
+	min-width: 34px;
+	padding: 0 8px;
+	border-radius: 4px;
+	color: var(--bc-muted);
+	justify-content: center;
+	transition: color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.shelfgrid-bc-segmented .components-button.shelfgrid-bc-segment:hover:not(.is-active) {
+	color: var(--bc-text);
+	background: var(--bc-bg-hover);
+}
+.shelfgrid-bc-segmented .components-button.shelfgrid-bc-segment.is-active {
+	color: var(--bc-accent);
+	background: var(--bc-bg);
+	box-shadow: var(--bc-raise);
+}
+
+/* 'inline' => true on NUMBER: a compact input on the label row, right-aligned. */
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-control-head {
+	margin-bottom: 0;
+}
+/* Same box as the slider's number input (.shelfgrid-bc-slider). */
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline {
+	flex: 0 0 52px;
+	width: 52px;
+	margin: 0 0 0 auto !important;
+}
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline * {
+	min-width: 0 !important;
+	max-width: 100%;
+}
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline .components-input-control__container {
+	min-height: 0;
+}
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline .components-input-control__backdrop {
+	display: none;
+}
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline input.components-input-control__input {
+	width: 100% !important;
+	height: 26px !important;
+	min-height: 26px !important;
+	padding: 0 6px !important;
+	border: 1px solid transparent !important;
+	border-radius: var(--bc-radius);
+	box-sizing: border-box;
+	font-size: 12.5px;
+	text-align: right;
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline input.components-input-control__input:focus {
+	border-color: var(--bc-accent) !important;
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+	outline: none;
+}
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline input::-webkit-outer-spin-button,
+.shelfgrid-bc-number.is-inline .shelfgrid-bc-number-inline input::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+/* 'inline' => true: CHOOSE buttons sit on the label row, right-aligned and compact. */
+.shelfgrid-bc-choose.is-inline .shelfgrid-bc-control-head {
+	margin-bottom: 0;
+}
+.shelfgrid-bc-choose.is-inline .shelfgrid-bc-segmented {
+	flex: 0 0 auto;
+	margin-left: auto;
+}
+.shelfgrid-bc-choose.is-inline .shelfgrid-bc-segmented .components-button.shelfgrid-bc-segment {
+	height: 22px;
+	min-width: 28px;
+	padding: 0 5px;
+}
+
+/* ---------------------------------------------------------------------
+   Switcher — pill toggle on the label row
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-switch-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 22px;
+}
+.shelfgrid-bc-switch {
+	position: relative;
+	cursor: pointer;
+	width: 34px;
+	height: 18px;
+	border-radius: 999px;
+	background: var(--bc-line-strong);
+	transition: background 0.15s ease;
+	flex: 0 0 auto;
+}
+.shelfgrid-bc-switch input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+.shelfgrid-bc-switch-knob {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+	transition: transform 0.15s ease;
+	pointer-events: none;
+}
+.shelfgrid-bc-switch.is-on {
+	background: var(--bc-accent);
+}
+.shelfgrid-bc-switch.is-on .shelfgrid-bc-switch-knob {
+	transform: translateX(16px);
+}
+.shelfgrid-bc-switch input:focus-visible + .shelfgrid-bc-switch-knob {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--bc-accent);
+}
+
+/* ---------------------------------------------------------------------
+   URL
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-url-options {
+	padding: 12px 14px;
+	min-width: 210px;
+	display: grid;
+	gap: 10px;
+}
+.shelfgrid-bc-url-flags {
+	display: block;
+	margin-top: 4px;
+	font-size: 10px;
+	color: var(--bc-muted);
+}
+
+/* ---------------------------------------------------------------------
+   Media
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-media-empty {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 18px 10px;
+	border: 1px dashed var(--bc-line-strong);
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	color: var(--bc-muted);
+	font-size: var(--bc-font);
+	cursor: pointer;
+	transition: border-color 0.12s ease, color 0.12s ease;
+}
+.shelfgrid-bc-media-empty:hover {
+	border-color: var(--bc-accent);
+	color: var(--bc-accent);
+}
+.shelfgrid-bc-media-preview {
+	position: relative;
+	border-radius: var(--bc-radius);
+	overflow: hidden;
+	border: 1px solid var(--bc-line);
+	cursor: pointer;
+	line-height: 0;
+}
+.shelfgrid-bc-media-preview img {
+	width: 100%;
+	max-height: 150px;
+	object-fit: cover;
+	display: block;
+}
+.shelfgrid-bc-media-overlay {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+.shelfgrid-bc-media-preview:hover .shelfgrid-bc-media-overlay {
+	opacity: 1;
+}
+.shelfgrid-bc-media-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 2px;
+	margin-top: 4px;
+}
+
+.shelfgrid-bc-gallery-thumbs {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+	cursor: pointer;
+}
+.shelfgrid-bc-gallery-thumbs img {
+	width: 100%;
+	aspect-ratio: 1;
+	object-fit: cover;
+	display: block;
+	border-radius: 2px;
+	border: 1px solid var(--bc-line);
+}
+.shelfgrid-bc-gallery .shelfgrid-bc-media-actions {
+	align-items: center;
+}
+.shelfgrid-bc-gallery-count {
+	margin-right: auto;
+	font-size: 11px;
+	color: var(--bc-muted);
+}
+
+/* ---------------------------------------------------------------------
+   Shadow
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-shadow-fields {
+	margin-top: 10px;
+	padding: 12px;
+	border: 1px solid var(--bc-line);
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg);
+	display: grid;
+	gap: 12px;
+}
+
+/* ---------------------------------------------------------------------
+   Group (typography / border / shadow / background) — pencil row
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-group-head {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 32px;
+	padding: 0 4px 0 10px;
+	border: 1px solid transparent;
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	cursor: pointer;
+	text-align: left;
+	color: var(--bc-text);
+	transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-group-head:hover {
+	background: var(--bc-bg-hover);
+}
+.shelfgrid-bc-group-icon {
+	color: var(--bc-muted);
+	display: inline-flex;
+}
+.shelfgrid-bc-group-label {
+	flex: 1;
+	font-size: var(--bc-font);
+	font-weight: 500;
+}
+.shelfgrid-bc-group-pencil {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 4px;
+	color: var(--bc-muted);
+	background: transparent;
+	transition: background 0.12s ease, color 0.12s ease;
+}
+.shelfgrid-bc-group-head:hover .shelfgrid-bc-group-pencil {
+	color: var(--bc-text);
+}
+.shelfgrid-bc-group.components-dropdown {
+	display: block;
+}
+.shelfgrid-bc-group.is-open .shelfgrid-bc-group-head {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+}
+.shelfgrid-bc-group.is-open .shelfgrid-bc-group-pencil {
+	background: var(--bc-accent-soft);
+	color: var(--bc-accent);
+}
+/* Floating panel (same frame as the global colour/typography popovers).
+   It renders outside .shelfgrid-bc-panel-tabs; its tokens come from the block at the top. */
+
+.shelfgrid-bc-group-popover .components-popover__content {
+	padding: 0;
+	width: 280px;
+	max-height: min(70vh, 640px);
+	overflow-y: auto;
+	border: 0;
+	border-radius: var(--bc-radius-lg);
+	box-shadow: var(--bc-float);
+}
+.shelfgrid-bc-group-body {
+	padding: 14px;
+	background: var(--bc-bg);
+}
+.shelfgrid-bc-group-popover-title {
+	margin: -14px -14px 14px;
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--bc-line);
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--bc-text);
+	position: sticky;
+	top: 0;
+	background: var(--bc-bg);
+	z-index: 1;
+}
+
+/* ---------------------------------------------------------------------
+   Normal / Hover tabs (start_controls_tabs) — segmented control, same look
+   as the News Element variant tabs.
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-tabs .components-tab-panel__tabs {
+	display: flex;
+	justify-content: flex-start;
+	gap: 2px;
+	margin: 0 0 10px;
+	padding: 2px;
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+}
+.shelfgrid-bc-tabs .components-tab-panel__tabs .components-button {
+	flex: 1 1 0;
+	height: 26px !important; /* core sets 48px !important on TabPanel tabs */
+	padding: 0 8px;
+	justify-content: center;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--bc-muted);
+	font-size: 12px;
+	font-weight: 500;
+	box-shadow: none;
+}
+.shelfgrid-bc-tabs .components-tab-panel__tabs .components-button:hover {
+	background: var(--bc-bg-hover);
+	color: var(--bc-text);
+}
+.shelfgrid-bc-tabs .components-tab-panel__tabs .components-button.is-active,
+.shelfgrid-bc-tabs .components-tab-panel__tabs .components-button[aria-selected="true"] {
+	background: var(--bc-bg);
+	color: var(--bc-accent);
+	font-weight: 600;
+	box-shadow: var(--bc-raise);
+}
+.shelfgrid-bc-tabs .components-tab-panel__tabs .components-button:focus:not(:disabled) {
+	box-shadow: var(--bc-raise);
+}
+.shelfgrid-bc-tabs .components-tab-panel__tabs .components-button:not(.is-active):focus:not(:disabled) {
+	box-shadow: none;
+}
+.shelfgrid-bc-tabs .components-tab-panel__tabs .components-button:focus-visible {
+	outline: 2px solid var(--bc-accent);
+	outline-offset: 1px;
+}
+
+/* ---------------------------------------------------------------------
+   Repeater
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-count {
+	font-size: 10px;
+	font-weight: 600;
+	color: var(--bc-muted);
+	background: var(--bc-bg-soft);
+	border-radius: 999px;
+	padding: 1px 7px;
+}
+.shelfgrid-bc-repeater-item {
+	border: 1px solid var(--bc-line);
+	border-radius: 8px;
+	margin-bottom: 6px;
+	background: var(--bc-bg);
+	transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-repeater-item:hover {
+	border-color: var(--bc-line-strong);
+}
+.shelfgrid-bc-repeater-item.is-open {
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+}
+.shelfgrid-bc-repeater-head {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding-right: 4px;
+	min-height: 36px;
+}
+.shelfgrid-bc-repeater-grip {
+	display: inline-flex;
+	color: var(--bc-faint);
+	padding-left: 4px;
+}
+.shelfgrid-bc-repeater-title {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	background: none;
+	border: 0;
+	padding: 6px 4px;
+	cursor: pointer;
+	font-size: var(--bc-font);
+	font-weight: 500;
+	color: var(--bc-text);
+	text-align: left;
+}
+.shelfgrid-bc-repeater-index {
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--bc-bg-soft);
+	color: var(--bc-muted);
+	font-size: 10px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.shelfgrid-bc-repeater-name {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.shelfgrid-bc-repeater-title .shelfgrid-bc-icon {
+	color: var(--bc-muted);
+}
+.shelfgrid-bc-repeater-actions {
+	display: inline-flex;
+	gap: 0;
+	opacity: 0.45;
+	transition: opacity 0.12s ease;
+}
+.shelfgrid-bc-repeater-item:hover .shelfgrid-bc-repeater-actions,
+.shelfgrid-bc-repeater-item.is-open .shelfgrid-bc-repeater-actions,
+.shelfgrid-bc-repeater-actions:focus-within {
+	opacity: 1;
+}
+.shelfgrid-bc-repeater-actions .shelfgrid-bc-iconbtn {
+	width: 22px;
+	height: 22px;
+}
+.shelfgrid-bc-repeater-body {
+	padding: 14px 12px 12px;
+	border-top: 1px solid var(--bc-line);
+	background: var(--bc-bg);
+	border-radius: 0 0 8px 8px;
+}
+.shelfgrid-bc-repeater-add {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 32px;
+	margin-top: 4px;
+	border: 1px dashed var(--bc-line-strong);
+	border-radius: 8px;
+	background: transparent;
+	color: var(--bc-muted);
+	font-size: var(--bc-font);
+	font-weight: 500;
+	cursor: pointer;
+	transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+.shelfgrid-bc-repeater-add:hover {
+	border-color: var(--bc-accent);
+	color: var(--bc-accent);
+	background: var(--bc-accent-soft);
+}
+
+/* ---------------------------------------------------------------------
+   Canvas
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-editor-wrap {
+	position: relative;
+}
+
+/* =====================================================================
+   Alert, visual choice, popover toggle (ported from the container)
+   ===================================================================== */
+.shelfgrid-bc-alert {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	font-size: 11px;
+	line-height: 1.5;
+	padding: 8px 10px;
+	border-radius: var(--bc-radius);
+	background: var(--bc-accent-soft);
+	color: color-mix(in srgb, var(--bc-accent) 62%, #000);
+}
+.shelfgrid-bc-alert.is-warning {
+	background: #fff7ed;
+	color: #9a3412;
+}
+.shelfgrid-bc-alert strong {
+	display: block;
+}
+.shelfgrid-bc-alert svg {
+	flex: 0 0 auto;
+	margin-top: 1px;
+}
+.shelfgrid-bc-visual-grid {
+	display: grid;
+	gap: 6px;
+}
+.shelfgrid-bc-visual-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 4px;
+	background: var(--bc-bg-soft);
+	border: 1px solid transparent;
+	border-radius: var(--bc-radius);
+	cursor: pointer;
+	font-size: 10px;
+	color: var(--bc-muted);
+	transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.shelfgrid-bc-visual-item:hover {
+	background: var(--bc-bg-hover);
+}
+.shelfgrid-bc-visual-item.is-active {
+	background: var(--bc-bg);
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+	color: var(--bc-text);
+}
+.shelfgrid-bc-visual-item img {
+	width: 100%;
+	height: 28px;
+	object-fit: fill;
+	background: var(--bc-accent-ring);
+	border-radius: 2px;
+}
+.shelfgrid-bc-visual-none {
+	height: 28px;
+	display: flex;
+	align-items: center;
+	font-weight: 600;
+}
+.shelfgrid-bc-visual-title {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+.shelfgrid-bc-popover {
+	margin-bottom: 14px;
+}
+.shelfgrid-bc-popover.is-on .shelfgrid-bc-field--popover_toggle {
+	margin-bottom: 8px;
+}
+.shelfgrid-bc-popover-body {
+	padding: 4px 0 0 12px;
+	margin-bottom: 4px;
+	border-left: 2px solid var(--bc-accent-ring);
+}
+.shelfgrid-bc-popover-body .shelfgrid-bc-field {
+	margin-bottom: 14px;
+}
+.shelfgrid-bc-select-native {
+	width: 100%;
+}
+
+/* 'inline' => true on SELECT: a compact select on the label row, right-aligned. */
+.shelfgrid-bc-select.is-inline .shelfgrid-bc-control-head {
+	margin-bottom: 0;
+}
+.shelfgrid-bc-select.is-inline .components-base-control,
+.shelfgrid-bc-select.is-inline .components-input-control {
+	flex: 0 0 auto;
+	width: auto;
+	min-width: 90px;
+	margin: 0 0 0 auto !important;
+}
+
+/* ---------------------------------------------------------------------
+   ICONS control: preview + actions; library modal (Bootstrap Icons).
+   --------------------------------------------------------------------- */
+.shelfgrid-bc-icons-box {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.shelfgrid-bc-icons-preview {
+	flex: 0 0 56px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	padding: 0;
+	border: 1px dashed var(--bc-line-strong);
+	border-radius: var(--bc-radius);
+	background: var(--bc-bg-soft);
+	color: var(--bc-text);
+	cursor: pointer;
+}
+.shelfgrid-bc-icons-preview:hover {
+	border-color: var(--bc-accent);
+}
+.shelfgrid-bc-icons-preview img {
+	max-width: 32px;
+	max-height: 32px;
+}
+.shelfgrid-bc-icons-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+/* Icon Library popup: see the end of this file. */
+
+/* ---------------------------------------------------------------------
+   Icon Library popup (Elementor-style): library sidebar | search + grid | Insert footer.
+   --------------------------------------------------------------------- */
+.shelfgrid-bc-iconlib-overlay {
+	background: rgba(15, 23, 42, 0.55);
+	backdrop-filter: blur(2px);
+}
+.shelfgrid-bc-iconlib.components-modal__frame {
+	--il-accent: var(--bc-accent);
+	--il-line: #e6e8ec;
+	--il-soft: #f6f7f9;
+	--il-text: #1e1e1e;
+	--il-muted: #6b7280;
+	width: min(1120px, 94vw);
+	max-width: none;
+	height: min(760px, 88vh);
+	max-height: none;
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+.shelfgrid-bc-iconlib .components-modal__content {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 0;
+	margin-top: 0;
+	overflow: hidden;
+}
+.shelfgrid-bc-iconlib .components-modal__content > div:not(.components-modal__header) {
+	display: contents;
+}
+.shelfgrid-bc-iconlib .components-modal__header {
+	position: relative;
+	flex: 0 0 auto;
+	height: 64px;
+	padding: 0 20px;
+	border-bottom: 1px solid var(--il-line);
+}
+.shelfgrid-bc-iconlib .components-modal__header-heading {
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+.shelfgrid-bc-iconlib-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin-right: 4px;
+	border-radius: 8px;
+	background: var(--il-accent);
+	color: #fff;
+}
+.shelfgrid-bc-iconlib-body {
+	display: flex;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+/* Sidebar: All Icons + one tab per library */
+.shelfgrid-bc-iconlib-sidebar {
+	flex: 0 0 236px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 16px 12px;
+	border-right: 1px solid var(--il-line);
+	background: var(--il-soft);
+	overflow-y: auto;
+}
+.shelfgrid-bc-iconlib-tab {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--il-text);
+	font-size: 13px;
+	text-align: left;
+	cursor: pointer;
+	transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.shelfgrid-bc-iconlib-tab:hover {
+	background: #eceef2;
+}
+.shelfgrid-bc-iconlib-tab.is-active {
+	background: #fff;
+	color: var(--il-accent);
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), inset 3px 0 0 var(--il-accent);
+}
+.shelfgrid-bc-iconlib-tab-icon {
+	display: inline-flex;
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+}
+.shelfgrid-bc-iconlib-tab-icon svg {
+	width: 18px;
+	height: 18px;
+}
+.shelfgrid-bc-iconlib-tab-label {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.shelfgrid-bc-iconlib-tab-count {
+	flex: 0 0 auto;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: #e3e6eb;
+	color: var(--il-muted);
+	font-size: 11px;
+	font-weight: 500;
+}
+.shelfgrid-bc-iconlib-tab.is-active .shelfgrid-bc-iconlib-tab-count {
+	background: color-mix(in srgb, var(--il-accent) 12%, #fff);
+	color: var(--il-accent);
+}
+
+/* Main: search + scrolling grid */
+.shelfgrid-bc-iconlib-main {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+.shelfgrid-bc-iconlib-search {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 10px;
+	margin: 16px 20px 4px;
+	padding: 0 14px;
+	height: 44px;
+	border: 1px solid var(--il-line);
+	border-radius: 10px;
+	background: #fff;
+	color: var(--il-muted);
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.shelfgrid-bc-iconlib-search:focus-within {
+	border-color: var(--il-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--il-accent) 18%, transparent);
+}
+.shelfgrid-bc-iconlib .shelfgrid-bc-iconlib-search input[type="search"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0 !important;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none !important;
+	color: var(--il-text);
+	font-size: 14px;
+	outline: none !important;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.shelfgrid-bc-iconlib .shelfgrid-bc-iconlib-search input[type="search"]::-webkit-search-cancel-button {
+	-webkit-appearance: none;
+}
+.shelfgrid-bc-iconlib-found {
+	flex: 0 0 auto;
+	font-size: 12px;
+}
+.shelfgrid-bc-iconlib-scroll {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 12px 20px 20px;
+	overflow-y: auto;
+}
+.shelfgrid-bc-iconlib-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+	gap: 10px;
+}
+.shelfgrid-bc-iconlib-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-width: 0;
+	aspect-ratio: 1;
+	padding: 12px 8px 10px;
+	border: 1px solid var(--il-line);
+	border-radius: 10px;
+	background: #fff;
+	color: var(--il-text);
+	cursor: pointer;
+	transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s, color 0.15s;
+}
+.shelfgrid-bc-iconlib-tile:hover {
+	border-color: #c9ced6;
+	box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+	transform: translateY(-1px);
+}
+.shelfgrid-bc-iconlib-tile:focus-visible {
+	outline: 2px solid var(--il-accent);
+	outline-offset: 1px;
+}
+.shelfgrid-bc-iconlib-tile.is-selected {
+	border-color: var(--il-accent);
+	background: color-mix(in srgb, var(--il-accent) 6%, #fff);
+	box-shadow: 0 0 0 1px var(--il-accent);
+	color: var(--il-accent);
+}
+.shelfgrid-bc-iconlib-tile.is-selected::after {
+	content: "";
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--il-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+.shelfgrid-bc-iconlib-tile-icon {
+	display: inline-flex;
+}
+.shelfgrid-bc-iconlib-tile-name {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--il-muted);
+	font-size: 11px;
+	line-height: 1.3;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.shelfgrid-bc-iconlib-tile.is-selected .shelfgrid-bc-iconlib-tile-name {
+	color: var(--il-accent);
+}
+.shelfgrid-bc-iconlib-more {
+	grid-column: 1 / -1;
+	justify-self: center;
+	margin-top: 6px;
+	padding: 9px 20px;
+	border: 1px solid var(--il-line);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--il-text);
+	font-size: 13px;
+	cursor: pointer;
+}
+.shelfgrid-bc-iconlib-more:hover {
+	border-color: var(--il-accent);
+	color: var(--il-accent);
+}
+.shelfgrid-bc-iconlib-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 100%;
+	min-height: 240px;
+	color: var(--il-muted);
+}
+
+/* Footer */
+.shelfgrid-bc-iconlib-footer {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 20px;
+	border-top: 1px solid var(--il-line);
+	background: #fff;
+}
+.shelfgrid-bc-iconlib-hint {
+	margin-right: auto;
+	color: var(--il-muted);
+	font-size: 12px;
+}
+.shelfgrid-bc-iconlib-footer .components-button.shelfgrid-bc-iconlib-insert {
+	min-width: 110px;
+	justify-content: center;
+	border-radius: 8px;
+}
+@media (max-width: 782px) {
+	.shelfgrid-bc-iconlib-sidebar { flex-basis: 64px; padding: 12px 8px; }
+	.shelfgrid-bc-iconlib-tab-label, .shelfgrid-bc-iconlib-tab-count { display: none; }
+	.shelfgrid-bc-iconlib-hint { display: none; }
+}
+
+/* ---------------------------------------------------------------------
+   Flyout group (display 'flyout'): the modal group's sections in a panel
+   docked to the left of the inspector instead of a centred dialog. One
+   column; head and footer stay put while the sections scroll.
+   ------------------------------------------------------------------ */
+.shelfgrid-bc-flyout .components-popover__content {
+	padding: 0;
+	width: 340px;
+	max-height: min(82vh, 760px);
+	overflow-y: auto;
+	border: 0;
+	border-radius: var(--bc-radius-lg);
+	box-shadow: var(--bc-float);
+	background: var(--bc-bg-soft);
+}
+.shelfgrid-bc-flyout-body { display: flex; flex-direction: column; min-height: 100%; }
+.shelfgrid-bc-flyout-head {
+	position: sticky; top: 0; z-index: 2;
+	display: flex; align-items: center; gap: 10px;
+	padding: 10px 10px 10px 14px;
+	border-bottom: 1px solid var(--bc-line);
+	background: var(--bc-bg);
+}
+.shelfgrid-bc-flyout-head .shelfgrid-bc-modal-icon { width: 26px; height: 26px; }
+.shelfgrid-bc-flyout-title { flex: 1 1 auto; font-size: 13px; font-weight: 600; color: var(--bc-text); }
+.shelfgrid-bc-flyout .shelfgrid-bc-modal-desc { margin: 12px 14px 0; }
+.shelfgrid-bc-flyout .shelfgrid-bc-modal-sections { padding: 12px; gap: 10px; }
+.shelfgrid-bc-flyout .shelfgrid-bc-modal-section { padding: 12px; }
+.shelfgrid-bc-flyout .shelfgrid-bc-modal-grid { grid-template-columns: 1fr; gap: 12px; }
+.shelfgrid-bc-flyout .shelfgrid-bc-modal-footer {
+	position: sticky; bottom: 0; z-index: 2; margin-top: auto;
+	padding: 10px 12px;
+	border-top: 1px solid var(--bc-line);
+	background: var(--bc-bg);
+}
+.shelfgrid-bc-flyout .shelfgrid-bc-modal-hint { display: none; }
+.shelfgrid-bc-flyout .shelfgrid-bc-modal-actions { margin-left: auto; }
+.shelfgrid-bc-modal-trigger.is-open {
+	border-color: var(--bc-accent);
+	box-shadow: 0 0 0 3px var(--bc-accent-ring);
+}
+
+/* Font control: Global fonts list (globe) — title without the group popover's negative margins. */

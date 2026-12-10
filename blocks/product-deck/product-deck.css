@@ -1,0 +1,60 @@
+/*
+ * Product Deck: behaviour and structure only. Every colour, size, spacing and shadow of the deck
+ * look, and how far the back cards fan out, is a Style tab control default in block.php (written
+ * per block into the post CSS). Don't add a look here: give it a control with a default. No rule
+ * here may set a value a control owns (a stronger rule would beat the user's setting).
+ *
+ * Kept here: the stack's layers and the resting tilt of the two back cards, the hover reveal of
+ * the icons, positioning and motion.
+ */
+
+/* Each card is its own stacking context, so the hovered card (z-index 2) and its fanned photos sit
+   above the neighbouring cards' layers instead of under them. */
+.shelfgrid-deck { isolation: isolate; }
+@media (hover: hover) {
+	.shelfgrid-deck:hover { z-index: 2; }
+}
+
+/* ---- The stack -------------------------------------------------------- */
+.shelfgrid-deck__stack { position: relative; }
+.shelfgrid-deck__top { position: relative; z-index: 3; transition: transform .55s cubic-bezier(.2, .8, .2, 1), box-shadow .55s; }
+.shelfgrid-deck__sheet { position: absolute; inset: 0; overflow: hidden; transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .4s; }
+.shelfgrid-deck__sheet img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: contain; }
+/* Resting deck: the back cards peek out at an angle (the hover fan-out is the Fan Out control). */
+.shelfgrid-deck__sheet--1 { z-index: 2; transform: translate(-5%, 3%) rotate(-5deg); }
+.shelfgrid-deck__sheet--2 { z-index: 1; transform: translate(5%, 4%) rotate(6deg); }
+.shelfgrid-deck__sheet:not(.has-photo) { opacity: .85; }
+
+/* Photo count chip. */
+.shelfgrid-deck__count { position: absolute; z-index: 3; align-items: center; pointer-events: none; }
+
+/* Icon stack: shows on hover / focus, always on touch screens; tooltips open to the left. */
+.shelfgrid-deck__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-deck .shelfgrid-deck__icons .shelfgrid-kc__icon { opacity: 0; transform: translateY(-6px); }
+.shelfgrid-deck .shelfgrid-deck__icons .shelfgrid-kc__icon:nth-child(2) { transition-delay: .05s; }
+.shelfgrid-deck:hover .shelfgrid-deck__icons .shelfgrid-kc__icon,
+.shelfgrid-deck:focus-within .shelfgrid-deck__icons .shelfgrid-kc__icon,
+.shelfgrid-deck .shelfgrid-deck__icons .shelfgrid-kc__wish.is-active { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-deck .shelfgrid-deck__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+@media (hover: hover) {
+	.shelfgrid-deck .shelfgrid-deck__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-deck .shelfgrid-deck__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* ---- Body: a column that fills the card, price row at the bottom ------ */
+.shelfgrid-deck__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-deck__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.shelfgrid-deck__meta:empty { display: none; }
+.shelfgrid-deck__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: auto; }
+
+/* Add to cart pill: no theme button look. */
+.shelfgrid-deck .shelfgrid-kc__cart--pill { display: inline-flex; align-items: center; margin: 0; border: 0; white-space: nowrap; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-deck .shelfgrid-kc__cart.shelfgrid-kc__cart--pill { display: inline-flex; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-deck__top,
+	.shelfgrid-deck__sheet { transition: none; }
+}

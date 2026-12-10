@@ -1,0 +1,44 @@
+/*
+ * Breadcrumb: layout only. Type, colours and gap come from the block's
+ * Style controls.
+ */
+
+.sgb-crumbs {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.sgb-crumb-list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: inherit;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	justify-content: inherit;
+}
+
+.sgb-crumb-list > li {
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+	margin: 0;
+}
+
+.sgb-crumbs a {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.sgb-crumb-home {
+	width: 1em;
+	height: 1em;
+}
+
+.sgb-crumb-current {
+	display: inline-block;
+}

@@ -1,0 +1,2575 @@
+/* ShelfGrid ShelfGrid Slider — frontend (also loaded in the editor canvas). */
+
+/*
+ * Sections 005–040 (slider core): behaviour and structure only. Every colour, size and spacing of
+ * the slider's own arrows, pagination and progress bar is a Style tab control default of the
+ * ShelfGrid Slider block (written per block into the post CSS); no rule here may set a value a
+ * control owns.
+ *
+ * --shelfgrid-ps-* variables are kept on purpose: each carries a value one block's control
+ * writes on its own wrapper down to rules for OTHER elements, which a control's selector can't reach
+ * without repeating itself per skin:
+ *   - slider → its arrows / pagination / embed variants (arrow-size, arrow-offset, pag-offset,
+ *     card-w, plx), including calc() combinations of two controls;
+ *   - slide and slide items → every layer inside (text, accent, align, content-w);
+ *   - Slider Pagination / Buttons blocks → the skins in 070–155 (np-*, btn-*);
+ *   - slide → Ken Burns / progress skins (kb-*), plus JS-set runtime values (np-n, sx, sy, kb-x0…).
+ * The defaults below apply only where no control has written a value.
+ */
+:where(.shelfgrid-prime-slider) {
+	--shelfgrid-ps-text: #fff;
+	--shelfgrid-ps-accent: #ffb547;
+	--shelfgrid-ps-arrow-size: 52px;
+	--shelfgrid-ps-arrow-offset: 24px;
+	--shelfgrid-ps-pag-offset: 28px;
+}
+.shelfgrid-prime-slider {
+	position: relative;
+	box-sizing: border-box;
+}
+.shelfgrid-prime-slider *,
+.shelfgrid-prime-slider *::before,
+.shelfgrid-prime-slider *::after {
+	box-sizing: border-box;
+}
+
+/* Splide root. splide-core hides an uninitialised slider; show the first slide instead. */
+.shelfgrid-ps-splide {
+	position: relative;
+	visibility: visible;
+}
+.shelfgrid-ps-splide:not(.is-initialized) .splide__list {
+	display: flex;
+}
+.shelfgrid-ps-splide:not(.is-initialized) .splide__slide {
+	width: 100%;
+	flex: 0 0 100%;
+}
+.shelfgrid-prime-slider .splide__slide {
+	display: flex;
+	height: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Slide                                                               */
+/* ------------------------------------------------------------------ */
+
+/* Content position, padding, layer gap, text align, height (slider), overlay opacity and the
+   background's size / position / repeat are ShelfGrid Slide / ShelfGrid Slider control defaults. */
+
+.shelfgrid-prime-slide {
+	--shelfgrid-ps-content-w: 760px;
+	--shelfgrid-ps-align: center;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	color: var(--shelfgrid-ps-text);
+	overflow: hidden;
+	isolation: isolate;
+	/* Boxed Content Width (slide or slider control): the space each side of the centred box.
+	   100% resolves where it is used (the slide's padding, a layer's margin), both = slide width.
+	   Without a box the fallback makes it 0, so padding is just the Padding control's value. */
+	--shelfgrid-ps-box-gutter: calc((100% - var(--shelfgrid-ps-box, 100%)) / 2);
+	/* Boxed only: absolute layers (Position control, class-layers.php) take these as inline
+	   margins, so their offsets count from the same content edge as the text (side padding, or
+	   the box gutter when wider). Unboxed slides multiply by 0 and keep offsets from the edge. */
+	--shelfgrid-ps-abs-ms: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-l, 0px), var(--shelfgrid-ps-box-gutter)));
+	--shelfgrid-ps-abs-me: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-r, 0px), var(--shelfgrid-ps-box-gutter)));
+}
+/* :where() keeps this at one class, so a layer's own Position / Width controls win. */
+.shelfgrid-prime-slide > :where(:not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link):not(style):not(.block-list-appender)) {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	max-width: min(100%, var(--shelfgrid-ps-content-w));
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+/* Fit layers (images, buttons, core blocks) keep their natural width. */
+.shelfgrid-prime-slide > :is(.shelfgrid-ps-image, .wp-block-image, .wp-block-buttons, figure, img, .wp-block-social-links) {
+	width: auto;
+}
+/* Zero specificity: beats theme heading colours by order, never a block's own Color control. */
+:where(.shelfgrid-prime-slide) :where(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption):where(:not(.has-text-color)) {
+	color: inherit;
+}
+.shelfgrid-prime-slide .wp-block-buttons {
+	justify-content: var(--shelfgrid-ps-align);
+}
+
+.shelfgrid-prime-slide > .shelfgrid-ps-bg,
+.shelfgrid-prime-slide > .shelfgrid-ps-overlay,
+.shelfgrid-prime-slide > .shelfgrid-ps-link {
+	position: absolute !important;
+	inset: 0;
+	margin: 0;
+	max-width: none;
+}
+.shelfgrid-prime-slide > .shelfgrid-ps-bg {
+	z-index: 0;
+	transform-origin: center;
+	overflow: hidden;
+}
+.shelfgrid-prime-slide > .shelfgrid-ps-overlay {
+	z-index: 1;
+	pointer-events: none;
+}
+.shelfgrid-prime-slide > .shelfgrid-ps-link {
+	z-index: 1;
+	display: block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layer blocks: Slider Heading / Text / Buttons / Image               */
+/* Behaviour and structure only. Every size, colour, font and spacing  */
+/* is a Style tab control default in the block's block.php (presets    */
+/* too), written per block into the post CSS. No rule here may set a   */
+/* value a control owns.                                               */
+/* ------------------------------------------------------------------ */
+
+/* Resets against theme heading / paragraph / link rules. */
+.shelfgrid-ps-heading__title,
+.shelfgrid-ps-text__body {
+	margin: 0;
+}
+.shelfgrid-ps-text__body a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.shelfgrid-ps-buttons__list {
+	flex-wrap: wrap;
+	align-items: center;
+	/* --shelfgrid-ps-align is the slide's alignment (shared variable). */
+	justify-content: var(--shelfgrid-ps-align, center);
+}
+.shelfgrid-ps-btn {
+	align-items: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.shelfgrid-ps-btn:hover,
+.shelfgrid-ps-btn:focus-visible {
+	transform: translateY(-2px);
+}
+/* Filled reads the shared --shelfgrid-ps-btn-* variables (the Expanding circle variant reads them too). */
+.shelfgrid-ps-btn--filled {
+	background: var(--shelfgrid-ps-btn-bg, var(--shelfgrid-ps-accent));
+	border-color: var(--shelfgrid-ps-btn-bg, var(--shelfgrid-ps-accent));
+	color: var(--shelfgrid-ps-btn-fg, #111);
+}
+.shelfgrid-ps-btn--filled:hover,
+.shelfgrid-ps-btn--filled:focus-visible {
+	color: var(--shelfgrid-ps-btn-fg-hover, var(--shelfgrid-ps-btn-fg, #111));
+}
+/* Outline and Text link take the slide text colour, not the theme link colour. */
+.shelfgrid-ps-btn--outline,
+.shelfgrid-ps-btn--text {
+	color: inherit;
+}
+.shelfgrid-ps-btn__icon {
+	line-height: 1;
+}
+.shelfgrid-ps-btn__icon svg {
+	display: block;
+	transition: transform 0.25s ease;
+}
+.shelfgrid-ps-btn:hover .shelfgrid-ps-btn__icon svg {
+	transform: translateX(3px);
+}
+
+.shelfgrid-ps-image {
+	max-width: 100%;
+	line-height: 0;
+}
+.shelfgrid-ps-image__img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+.shelfgrid-ps-image__inner a {
+	display: block;
+}
+.shelfgrid-ps-image--float-yes .shelfgrid-ps-image__inner {
+	animation: shelfgrid-ps-float 6s ease-in-out infinite;
+}
+@keyframes shelfgrid-ps-float {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(-14px); }
+}
+/* Editor-only placeholder for an image layer with no image. */
+.shelfgrid-ps-image__empty {
+	place-items: center;
+	width: 260px;
+	height: 180px;
+	border: 1px dashed currentColor;
+	border-radius: 12px;
+	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	line-height: 180px;
+	opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-image--float-yes .shelfgrid-ps-image__inner { animation: none; }
+}
+
+/* Split text units */
+.shelfgrid-ps-word {
+	white-space: nowrap;
+}
+.shelfgrid-ps-unit {
+	will-change: transform, opacity;
+}
+/* ------------------------------------------------------------------ */
+/* Layers: hidden until they animate (only when JS runs, no flash).    */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-js .shelfgrid-prime-slider .shelfgrid-layer,
+.shelfgrid-ps-js .shelfgrid-ps--auto-layers .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link) {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-prime-slider .shelfgrid-layer,
+	.shelfgrid-ps-js .shelfgrid-ps--auto-layers .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link) {
+		opacity: 1;
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Ken Burns                                                           */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-prime-slide[class*="shelfgrid-ps-kb--"] > .shelfgrid-ps-bg {
+	will-change: transform;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--zoom-in > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--zoom-in > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-zoom-in var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--zoom-out > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--zoom-out > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-zoom-out var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--pan-left > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--pan-left > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-pan-left var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--pan-right > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--pan-right > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-pan-right var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--pan-up > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--pan-up > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-pan-up var(--shelfgrid-ps-kb-dur, 12s) linear both;
+}
+@keyframes shelfgrid-ps-kb-zoom-in { from { transform: scale(1); } to { transform: scale(1.18); } }
+@keyframes shelfgrid-ps-kb-zoom-out { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes shelfgrid-ps-kb-pan-left { from { transform: scale(1.15) translateX(4%); } to { transform: scale(1.15) translateX(-4%); } }
+@keyframes shelfgrid-ps-kb-pan-right { from { transform: scale(1.15) translateX(-4%); } to { transform: scale(1.15) translateX(4%); } }
+@keyframes shelfgrid-ps-kb-pan-up { from { transform: scale(1.15) translateY(4%); } to { transform: scale(1.15) translateY(-4%); } }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-prime-slide > .shelfgrid-ps-bg { animation: none !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Arrows (structure; size, icon size, border, blur, radius by Shape   */
+/* and the Normal / Hover colours are ShelfGrid Slider control defaults)   */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 5;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--shelfgrid-ps-arrow-size);
+	height: var(--shelfgrid-ps-arrow-size);
+	margin: 0;
+	padding: 0;
+	border-style: solid;
+	cursor: pointer;
+	transform: translateY(-50%);
+	transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+	opacity: 1;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow svg {
+	fill: currentColor;
+	transform: none;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow svg[fill="none"] {
+	fill: none;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow--prev { left: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow--next { right: var(--shelfgrid-ps-arrow-offset); }
+
+/* Shape "Icon only": no button box (its colour controls are hidden). */
+.shelfgrid-ps--arrow-plain .shelfgrid-ps-arrows .splide__arrow {
+	border-color: transparent;
+	background: transparent;
+}
+
+/* Grouped arrow positions */
+.shelfgrid-ps--arrows-bottom-left .shelfgrid-ps-arrows,
+.shelfgrid-ps--arrows-bottom-center .shelfgrid-ps-arrows,
+.shelfgrid-ps--arrows-bottom-right .shelfgrid-ps-arrows,
+.shelfgrid-ps--arrows-right-stack .shelfgrid-ps-arrows {
+	position: absolute;
+	z-index: 5;
+	display: flex;
+}
+.shelfgrid-ps--arrows-bottom-left .shelfgrid-ps-arrows .splide__arrow,
+.shelfgrid-ps--arrows-bottom-center .shelfgrid-ps-arrows .splide__arrow,
+.shelfgrid-ps--arrows-bottom-right .shelfgrid-ps-arrows .splide__arrow,
+.shelfgrid-ps--arrows-right-stack .shelfgrid-ps-arrows .splide__arrow {
+	position: static;
+	transform: none;
+}
+.shelfgrid-ps--arrows-bottom-left .shelfgrid-ps-arrows { left: var(--shelfgrid-ps-arrow-offset); bottom: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--arrows-bottom-right .shelfgrid-ps-arrows { right: var(--shelfgrid-ps-arrow-offset); bottom: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--arrows-bottom-center .shelfgrid-ps-arrows { left: 50%; bottom: var(--shelfgrid-ps-arrow-offset); transform: translateX(-50%); }
+.shelfgrid-ps--arrows-right-stack .shelfgrid-ps-arrows { right: var(--shelfgrid-ps-arrow-offset); top: 50%; transform: translateY(-50%); flex-direction: column; }
+
+/* Vertical slider: prev on top, next at the bottom */
+.shelfgrid-ps--vertical.shelfgrid-ps--arrows-sides .shelfgrid-ps-arrows .splide__arrow { left: 50%; right: auto; transform: translateX(-50%) rotate(90deg); }
+.shelfgrid-ps--vertical.shelfgrid-ps--arrows-sides .shelfgrid-ps-arrows .splide__arrow--prev { top: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--vertical.shelfgrid-ps--arrows-sides .shelfgrid-ps-arrows .splide__arrow--next { top: auto; bottom: var(--shelfgrid-ps-arrow-offset); }
+
+/* ------------------------------------------------------------------ */
+/* Pagination (structure; dot / line size, spacing, side padding,      */
+/* colours, number padding + type and the fraction look are Prime      */
+/* Slider control defaults)                                            */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-prime-slider .splide__pagination {
+	position: absolute;
+	z-index: 5;
+	left: 0;
+	right: 0;
+	bottom: var(--shelfgrid-ps-pag-offset);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	pointer-events: none;
+}
+.shelfgrid-prime-slider .splide__pagination li {
+	display: inline-flex;
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+	list-style: none;
+	pointer-events: auto;
+}
+.shelfgrid-prime-slider .splide__pagination__page {
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	cursor: pointer;
+	opacity: 1;
+	transition: background-color 0.3s ease, transform 0.3s ease, width 0.3s ease;
+}
+.shelfgrid-prime-slider .splide__pagination__page.is-active {
+	transform: scale(1.35);
+}
+.shelfgrid-ps--pag-lines .splide__pagination__page.is-active {
+	transform: none;
+}
+.shelfgrid-ps--pag-numbers .splide__pagination__page {
+	width: auto;
+	height: auto;
+	border-radius: 0;
+	background: none;
+	border-bottom-style: solid;
+	border-bottom-color: transparent;
+}
+.shelfgrid-ps--pag-numbers .splide__pagination__page.is-active {
+	background: none;
+	border-bottom-color: currentColor;
+	transform: none;
+}
+
+.shelfgrid-ps--pagpos-bottom-left .splide__pagination { justify-content: flex-start; padding-left: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--pagpos-bottom-right .splide__pagination { justify-content: flex-end; padding-right: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--pagpos-right .splide__pagination,
+.shelfgrid-ps--pagpos-left .splide__pagination {
+	top: 50%;
+	bottom: auto;
+	left: auto;
+	right: var(--shelfgrid-ps-pag-offset);
+	flex-direction: column;
+	padding: 0;
+	transform: translateY(-50%);
+}
+.shelfgrid-ps--pagpos-left .splide__pagination { left: var(--shelfgrid-ps-pag-offset); right: auto; }
+
+/* Fraction */
+.shelfgrid-ps-fraction {
+	position: absolute;
+	z-index: 5;
+	bottom: var(--shelfgrid-ps-pag-offset);
+	left: 50%;
+	transform: translateX(-50%);
+	align-items: baseline;
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+.shelfgrid-ps-fraction__current { line-height: 1; }
+.shelfgrid-ps--pagpos-bottom-left .shelfgrid-ps-fraction { left: var(--shelfgrid-ps-arrow-offset); transform: none; }
+.shelfgrid-ps--pagpos-bottom-right .shelfgrid-ps-fraction { left: auto; right: var(--shelfgrid-ps-arrow-offset); transform: none; }
+.shelfgrid-ps--pagpos-right .shelfgrid-ps-fraction { left: auto; right: var(--shelfgrid-ps-pag-offset); top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; align-items: center; }
+.shelfgrid-ps--pagpos-left .shelfgrid-ps-fraction { left: var(--shelfgrid-ps-pag-offset); top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; align-items: center; }
+
+/* ------------------------------------------------------------------ */
+/* Progress (structure; height and colours are control defaults)       */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-progress {
+	position: absolute;
+	z-index: 6;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+}
+.shelfgrid-ps--progress-top .shelfgrid-ps-progress { top: 0; bottom: auto; }
+.shelfgrid-ps-progress__bar {
+	width: 0;
+	height: 100%;
+}
+/* ------------------------------------------------------------------ */
+/* Embed placeholder (editor)                                          */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-placeholder {
+	padding: 48px 24px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 8px;
+	background: #f6f7f7;
+	color: #50575e;
+	font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	text-align: center;
+}
+
+@media (max-width: 767px) {
+	:where(.shelfgrid-prime-slider) { --shelfgrid-ps-arrow-size: 42px; --shelfgrid-ps-arrow-offset: 12px; --shelfgrid-ps-pag-offset: 18px; }
+	.shelfgrid-ps--arrows-sides .shelfgrid-ps-arrows { display: none; }
+}
+
+/* Arrows and pagination on the same edge: keep them apart. */
+.shelfgrid-ps--arrows-right-stack.shelfgrid-ps--pagpos-right .splide__pagination,
+.shelfgrid-ps--arrows-right-stack.shelfgrid-ps--pagpos-right .shelfgrid-ps-fraction {
+	right: calc(var(--shelfgrid-ps-arrow-offset) + var(--shelfgrid-ps-arrow-size) + 20px);
+}
+.shelfgrid-ps--arrows-bottom-left.shelfgrid-ps--pagpos-bottom-left .splide__pagination,
+.shelfgrid-ps--arrows-bottom-left.shelfgrid-ps--pagpos-bottom-left .shelfgrid-ps-fraction {
+	padding-left: calc(var(--shelfgrid-ps-arrow-offset) * 2 + var(--shelfgrid-ps-arrow-size) * 2 + 10px);
+	left: 0;
+}
+.shelfgrid-ps--arrows-bottom-right.shelfgrid-ps--pagpos-bottom-right .splide__pagination,
+.shelfgrid-ps--arrows-bottom-right.shelfgrid-ps--pagpos-bottom-right .shelfgrid-ps-fraction {
+	padding-right: calc(var(--shelfgrid-ps-arrow-offset) * 2 + var(--shelfgrid-ps-arrow-size) * 2 + 10px);
+}
+.shelfgrid-ps--arrows-bottom-right.shelfgrid-ps--pagpos-bottom-right .shelfgrid-ps-fraction {
+	right: 0;
+	padding-right: calc(var(--shelfgrid-ps-arrow-offset) + var(--shelfgrid-ps-arrow-size) * 2 + 30px);
+}
+
+/* Splide hides pagination / arrows while it thinks slides fit (it misreads
+   vertical sliders); our PHP already drops them for a single slide. */
+.shelfgrid-prime-slider .shelfgrid-ps-splide:not(.is-overflow) .splide__pagination {
+	display: flex;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-splide:not(.is-overflow) .splide__arrows {
+	display: block;
+}
+.shelfgrid-ps--arrows-bottom-left .shelfgrid-ps-splide:not(.is-overflow) .splide__arrows,
+.shelfgrid-ps--arrows-bottom-center .shelfgrid-ps-splide:not(.is-overflow) .splide__arrows,
+.shelfgrid-ps--arrows-bottom-right .shelfgrid-ps-splide:not(.is-overflow) .splide__arrows,
+.shelfgrid-ps--arrows-right-stack .shelfgrid-ps-splide:not(.is-overflow) .splide__arrows {
+	display: flex;
+}
+/* ------------------------------------------------------------------ */
+/* Slider Social                                                       */
+/* Behaviour and structure only. Every size, colour, font and spacing  */
+/* is a Style tab control default in blocks/social/block.php, written  */
+/* per block into the post CSS. No rule here may set a value a control */
+/* owns. --shelfgrid-ps-soc-offset stays a variable: the Fixed Over    */
+/* Slider layer rules read it too.                                     */
+/* ------------------------------------------------------------------ */
+
+:where(.shelfgrid-ps-social) {
+	--shelfgrid-ps-soc-offset: 32px;
+}
+.shelfgrid-ps-social {
+	display: flex;
+	align-items: center;
+}
+.shelfgrid-ps-social__list {
+	flex-wrap: wrap;
+	align-items: center;
+	/* --shelfgrid-ps-align is the slide's alignment (shared variable). */
+	justify-content: var(--shelfgrid-ps-align, center);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-ps-social__item {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-ps-social__link {
+	position: relative;
+	align-items: center;
+	justify-content: center;
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.3s ease;
+}
+.shelfgrid-ps-social__icon {
+	line-height: 0;
+}
+.shelfgrid-ps-social__icon svg {
+	transition: transform 0.35s ease;
+}
+.shelfgrid-ps-social--hover-lift .shelfgrid-ps-social__link:hover { transform: translateY(-3px); }
+.shelfgrid-ps-social--hover-grow .shelfgrid-ps-social__link:hover svg { transform: scale(1.25); }
+.shelfgrid-ps-social--hover-spin .shelfgrid-ps-social__link:hover svg { transform: rotate(360deg); }
+
+/* Caption with a short line ("Follow us ——") */
+.shelfgrid-ps-social__caption {
+	align-items: center;
+	white-space: nowrap;
+}
+.shelfgrid-ps-social__caption::after {
+	content: "";
+}
+
+/* Tooltip */
+.shelfgrid-ps-social__link[data-tip]::after {
+	content: attr(data-tip);
+	position: absolute;
+	z-index: 3;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, 4px);
+	transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.shelfgrid-ps-social__link[data-tip]:hover::after,
+.shelfgrid-ps-social__link[data-tip]:focus-visible::after {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* Direction: auto = vertical on the side edges */
+.shelfgrid-ps-social--dir-column,
+.shelfgrid-ps-social--dir-auto.shelfgrid-ps-social--at-left,
+.shelfgrid-ps-social--dir-auto.shelfgrid-ps-social--at-right {
+	flex-direction: column;
+}
+.shelfgrid-ps-social--dir-column .shelfgrid-ps-social__list,
+.shelfgrid-ps-social--dir-auto.shelfgrid-ps-social--at-left .shelfgrid-ps-social__list,
+.shelfgrid-ps-social--dir-auto.shelfgrid-ps-social--at-right .shelfgrid-ps-social__list {
+	flex-direction: column;
+}
+/* Vertical caption reads bottom-to-top, line underneath */
+.shelfgrid-ps-social--at-left .shelfgrid-ps-social__caption,
+.shelfgrid-ps-social--at-right .shelfgrid-ps-social__caption,
+.shelfgrid-ps-social--dir-column .shelfgrid-ps-social__caption {
+	order: 2;
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+}
+/* Side tooltips open sideways */
+.shelfgrid-ps-social--at-left .shelfgrid-ps-social__link[data-tip]::after {
+	bottom: auto;
+	top: 50%;
+	left: calc(100% + 10px);
+	transform: translate(4px, -50%);
+}
+.shelfgrid-ps-social--at-left .shelfgrid-ps-social__link[data-tip]:hover::after { transform: translate(0, -50%); }
+.shelfgrid-ps-social--at-right .shelfgrid-ps-social__link[data-tip]::after {
+	bottom: auto;
+	top: 50%;
+	left: auto;
+	right: calc(100% + 10px);
+	transform: translate(-4px, -50%);
+}
+.shelfgrid-ps-social--at-right .shelfgrid-ps-social__link[data-tip]:hover::after { transform: translate(0, -50%); }
+
+/* Pinned to the slide edge (out of the layer flow) */
+.shelfgrid-prime-slide > .shelfgrid-ps-social:not(.shelfgrid-ps-social--at-flow) {
+	position: absolute !important;
+	z-index: 4 !important;
+	width: auto !important;
+	max-width: none !important;
+	margin: 0 !important;
+}
+.shelfgrid-prime-slide > .shelfgrid-ps-social--at-left { left: var(--shelfgrid-ps-soc-offset); top: 50%; translate: 0 -50%; }
+.shelfgrid-prime-slide > .shelfgrid-ps-social--at-right { right: var(--shelfgrid-ps-soc-offset); top: 50%; translate: 0 -50%; }
+.shelfgrid-prime-slide > .shelfgrid-ps-social--at-bottom-left { left: var(--shelfgrid-ps-soc-offset); bottom: var(--shelfgrid-ps-soc-offset); }
+.shelfgrid-prime-slide > .shelfgrid-ps-social--at-bottom-right { right: var(--shelfgrid-ps-soc-offset); bottom: var(--shelfgrid-ps-soc-offset); }
+.shelfgrid-prime-slide > .shelfgrid-ps-social--at-bottom-center { left: 50%; bottom: var(--shelfgrid-ps-soc-offset); translate: -50% 0; }
+.shelfgrid-prime-slide > .shelfgrid-ps-social--at-top-right { right: var(--shelfgrid-ps-soc-offset); top: var(--shelfgrid-ps-soc-offset); }
+/* ------------------------------------------------------------------ */
+/* Zoom effect + background parallax                                   */
+/* ------------------------------------------------------------------ */
+
+/* Frame: a border that closes in around the slide and opens again (width set by slider.js,
+   colour by the Frame / Backdrop Color control). */
+.shelfgrid-ps-frame {
+	position: absolute;
+	z-index: 4;
+	inset: 0;
+	border: 0 solid;
+	pointer-events: none;
+}
+/* Scale: the track shrinks over the backdrop colour (a control default). */
+.shelfgrid-ps--effect-scale .shelfgrid-ps-splide {
+	overflow: hidden;
+}
+.shelfgrid-ps--effect-scale .splide__track {
+	transform-origin: center;
+	will-change: transform;
+}
+/* Parallax: the background bleeds past the slide so the drift never shows an edge. */
+.shelfgrid-ps--bg-parallax .shelfgrid-prime-slide > .shelfgrid-ps-bg {
+	left: calc(-1 * var(--shelfgrid-ps-plx, 200px));
+	right: calc(-1 * var(--shelfgrid-ps-plx, 200px));
+}
+.shelfgrid-ps--bg-parallax.shelfgrid-ps--vertical .shelfgrid-prime-slide > .shelfgrid-ps-bg {
+	left: 0;
+	right: 0;
+	top: calc(-1 * var(--shelfgrid-ps-plx, 200px));
+	bottom: calc(-1 * var(--shelfgrid-ps-plx, 200px));
+}
+/* The vertical caption line (side bar / column) is the Social block's Vertical Line controls. */
+
+/* ------------------------------------------------------------------ */
+/* Fixed-over-slider layer: blocks with Advanced � Position � Fixed     */
+/* Over Slider are lifted out of slide 1 into this layer on load.       */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-fixed-layer {
+	position: absolute;
+	z-index: 6;
+	inset: 0;
+	pointer-events: none;
+	/* Same content edge as the slides when the slider has a Boxed Content Width (see 010-slide.css;
+	   the layer carries slide 1's class, so its side padding values are here too). */
+	--shelfgrid-ps-box-gutter: calc((100% - var(--shelfgrid-ps-box, 100%)) / 2);
+	--shelfgrid-ps-abs-ms: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-l, 0px), var(--shelfgrid-ps-box-gutter)));
+	--shelfgrid-ps-abs-me: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-r, 0px), var(--shelfgrid-ps-box-gutter)));
+}
+.shelfgrid-ps-fixed-layer > * {
+	pointer-events: auto;
+	color: var(--shelfgrid-ps-text);
+}
+/* Quick Placement presets of Slider Social also work in the fixed layer. */
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social:not(.shelfgrid-ps-social--at-flow) { position: absolute; width: auto; max-width: none; margin: 0; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-left { left: var(--shelfgrid-ps-soc-offset); top: 50%; translate: 0 -50%; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-right { right: var(--shelfgrid-ps-soc-offset); top: 50%; translate: 0 -50%; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-bottom-left { left: var(--shelfgrid-ps-soc-offset); bottom: var(--shelfgrid-ps-soc-offset); }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-bottom-right { right: var(--shelfgrid-ps-soc-offset); bottom: var(--shelfgrid-ps-soc-offset); }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-bottom-center { left: 50%; bottom: var(--shelfgrid-ps-soc-offset); translate: -50% 0; }
+.shelfgrid-ps-fixed-layer > .shelfgrid-ps-social--at-top-right { right: var(--shelfgrid-ps-soc-offset); top: var(--shelfgrid-ps-soc-offset); }
+
+/* ------------------------------------------------------------------ */
+/* Slider Arrows block: behaviour and structure only. Sizes, colours,  */
+/* spacing and the divider are Style-tab control defaults written per */
+/* block (blocks/arrows/block.php); no rule here may set a value a     */
+/* control owns. The shape presets (radius, "Icon only") stay here.   */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-nav-arrows__inner {
+	align-items: center;
+}
+.shelfgrid-ps-nav-arrows--column .shelfgrid-ps-nav-arrows__inner {
+	flex-direction: column;
+}
+.shelfgrid-ps-nav-arrow {
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	border-style: solid;
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+.shelfgrid-ps-nav-arrow svg {
+	transition: transform 0.25s ease;
+}
+.shelfgrid-ps-nav-arrow--prev:hover svg { transform: translateX(-2px); }
+.shelfgrid-ps-nav-arrow--next:hover svg { transform: translateX(2px); }
+.shelfgrid-ps-nav-arrow:disabled { cursor: default; }
+
+/* Shape presets */
+.shelfgrid-ps-nav-arrows .shelfgrid-ps-nav-arrow { border-radius: 50%; }
+.shelfgrid-ps-nav-arrows--shape-rounded .shelfgrid-ps-nav-arrow { border-radius: 10px; }
+.shelfgrid-ps-nav-arrows--shape-square .shelfgrid-ps-nav-arrow { border-radius: 0; }
+.shelfgrid-ps-nav-arrows--shape-plain .shelfgrid-ps-nav-arrow,
+.shelfgrid-ps-nav-arrows--shape-plain .shelfgrid-ps-nav-arrow:hover:not(:disabled) {
+	width: auto;
+	height: auto;
+	padding: 4px;
+	border-color: transparent;
+	background: transparent;
+}
+/* ------------------------------------------------------------------ */
+/* Slider Pagination block. The --shelfgrid-ps-np-* variables stay:  */
+/* the style presets here and in other sections (squares, circles,     */
+/* track, tabs, ring, pill, fraction-bar) and saved Custom CSS read    */
+/* them. Type, the active dot scale, the numbers style and the number  */
+/* spacing are Style-tab control defaults written per block            */
+/* (blocks/pagination/block.php); no rule here may set a value a       */
+/* control owns.                                                       */
+/* ------------------------------------------------------------------ */
+
+:where(.shelfgrid-ps-nav-pagination) {
+	--shelfgrid-ps-np-size: 10px;
+	--shelfgrid-ps-np-gap: 12px;
+}
+.shelfgrid-ps-nav-pag__list {
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: var(--shelfgrid-ps-align, center);
+	gap: var(--shelfgrid-ps-np-gap);
+	min-height: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__list { flex-direction: column; }
+.shelfgrid-ps-nav-pag__list li {
+	display: inline-flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-ps-nav-pag__item {
+	display: block;
+	width: var(--shelfgrid-ps-np-size);
+	height: var(--shelfgrid-ps-np-size);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--shelfgrid-ps-np-color, color-mix(in srgb, currentColor 40%, transparent));
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.3s ease, width 0.3s ease, transform 0.3s ease, color 0.3s ease;
+}
+.shelfgrid-ps-nav-pag__item.is-active {
+	background: var(--shelfgrid-ps-np-active, currentColor);
+}
+.shelfgrid-ps-nav-pag--lines .shelfgrid-ps-nav-pag__item {
+	width: calc(var(--shelfgrid-ps-np-size) * 2.6);
+	height: 3px;
+}
+.shelfgrid-ps-nav-pag--lines .shelfgrid-ps-nav-pag__item.is-active {
+	width: calc(var(--shelfgrid-ps-np-size) * 5.2);
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: auto;
+	height: auto;
+	border-radius: 0;
+	background: none;
+	color: var(--shelfgrid-ps-np-color, color-mix(in srgb, currentColor 55%, transparent));
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item.is-active {
+	background: none;
+	color: var(--shelfgrid-ps-np-active, currentColor);
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -2px;
+	background: currentColor;
+	transform: scaleX(0);
+	transition: transform 0.3s ease;
+}
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item.is-active::after { transform: scaleX(1); }
+.shelfgrid-ps-nav-pag--numbers .shelfgrid-ps-nav-pag__item { transition: transform 0.3s ease, color 0.3s ease; }
+.shelfgrid-ps-nav-pag__num,
+.shelfgrid-ps-nav-pag__fraction {
+	font-variant-numeric: tabular-nums;
+}
+.shelfgrid-ps-nav-pag__fraction {
+	align-items: baseline;
+	color: var(--shelfgrid-ps-np-active, currentColor);
+}
+.shelfgrid-ps-nav-pag__sep,
+.shelfgrid-ps-nav-pag__total { color: var(--shelfgrid-ps-np-color, color-mix(in srgb, currentColor 55%, transparent)); }
+.shelfgrid-ps-nav-pag__line {
+	align-self: center;
+	width: calc(var(--shelfgrid-ps-np-size) * 4);
+	height: 1px;
+	background: currentColor;
+	opacity: 0.6;
+}
+
+/* Counter (Mount): 01 �� 05 */
+.shelfgrid-ps-nav-pag__counter {
+	align-items: center;
+	color: var(--shelfgrid-ps-np-active, currentColor);
+}
+.shelfgrid-ps-nav-pag--counter .shelfgrid-ps-nav-pag__list {
+	gap: 0;
+}
+.shelfgrid-ps-nav-pag__stack {
+	display: inline-grid;
+	overflow: hidden;
+}
+.shelfgrid-ps-nav-pag__digit {
+	grid-area: 1 / 1;
+	opacity: 0;
+	transform: translateY(17px);
+	/* Leaving: fade out first, then drop back below without being seen. */
+	transition: opacity 0.35s ease, transform 0s linear 0.35s;
+}
+.shelfgrid-ps-nav-pag__digit.is-active {
+	opacity: 1;
+	transform: none;
+	transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shelfgrid-ps-nav-pag__counter .shelfgrid-ps-nav-pag__line {
+	width: calc(var(--shelfgrid-ps-np-size, 10px) * 4);
+	opacity: 1;
+}
+.shelfgrid-ps-nav-pag__counter .shelfgrid-ps-nav-pag__total {
+	color: var(--shelfgrid-ps-np-active, currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-nav-pag__digit, .shelfgrid-ps-nav-pag__digit.is-active { transition: none; transform: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Panorama 3D carousel                                                */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps--panorama .splide__track {
+	/* perspective: the Perspective control, scaled with the card width by slider.js */
+	/* Edge cards swing forward and grow taller than the track: clip sideways only. */
+	overflow: hidden;
+	overflow: clip visible;
+}
+.shelfgrid-ps--panorama .splide__list {
+	transform-style: preserve-3d;
+}
+.shelfgrid-ps--panorama .splide__slide {
+	transform-style: preserve-3d;
+}
+/* The slide inside each Splide item is what bends (the item itself stays flat for Splide's maths). */
+.shelfgrid-ps--panorama .splide__slide > .shelfgrid-prime-slide {
+	backface-visibility: hidden;
+	transform-origin: center center;
+	will-change: transform;
+}
+
+/* ------------------------------------------------------------------ */
+/* Active slide scale + inactive slides (Fiestar)                       */
+/* ------------------------------------------------------------------ */
+
+/* The slide inside the Splide item scales (the item stays flat for Splide's maths). */
+.shelfgrid-ps--active-scale .splide__slide > .shelfgrid-prime-slide {
+	transition: transform 0.4s cubic-bezier(0.645, 0.045, 0.355, 1), filter 0.4s ease;
+	transform-origin: center center;
+}
+.shelfgrid-ps--active-scale .splide__slide.is-active {
+	z-index: 2;
+}
+/* The grown card may rise above and below the track: clip sideways only. */
+.shelfgrid-ps--active-scale .splide__track {
+	overflow: hidden;
+	overflow: clip visible;
+}
+
+/* Inactive slides: overlay and layers only on the active slide. */
+.shelfgrid-ps--inactive-hide .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-grayscale .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-dim .shelfgrid-ps-overlay {
+	transition: opacity 0.5s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+.shelfgrid-ps--inactive-hide .splide__slide:not(.is-active) .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-grayscale .splide__slide:not(.is-active) .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-dim .splide__slide:not(.is-active) .shelfgrid-ps-overlay {
+	opacity: 0 !important;
+}
+.shelfgrid-ps-js .shelfgrid-ps--inactive-hide .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link),
+.shelfgrid-ps-js .shelfgrid-ps--inactive-layers .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link),
+.shelfgrid-ps-js .shelfgrid-ps--inactive-grayscale .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link),
+.shelfgrid-ps-js .shelfgrid-ps--inactive-dim .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link) {
+	visibility: hidden;
+}
+.shelfgrid-ps--inactive-grayscale .splide__slide > .shelfgrid-prime-slide,
+.shelfgrid-ps--inactive-dim .splide__slide > .shelfgrid-prime-slide {
+	transition: transform 0.4s cubic-bezier(0.645, 0.045, 0.355, 1), filter 0.4s ease;
+}
+.shelfgrid-ps--inactive-grayscale .splide__slide:not(.is-active) > .shelfgrid-prime-slide { filter: grayscale(1); }
+.shelfgrid-ps--inactive-dim .splide__slide:not(.is-active) > .shelfgrid-prime-slide { filter: brightness(0.55); }
+
+/* ------------------------------------------------------------------ */
+/* Arrow hover: skewed swipe + icon spin (Fiestar)                      */
+/* ------------------------------------------------------------------ */
+
+/* The swipe colour is the Hover Background control; the button keeps its normal
+   background, border and (unless a Hover Icon Color is set) icon colour. */
+
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow {
+	overflow: hidden;
+	isolation: isolate;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 0;
+	left: -60%;
+	width: 0;
+	height: 100%;
+	transform: skewX(45deg);
+	transition: width 0.3s ease;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow:hover:not(:disabled)::before {
+	width: 400%;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow svg {
+	transform: rotate(-360deg);
+	transition: transform 0.3s ease;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow:hover svg {
+	transform: rotate(0deg);
+}
+
+/* The Heading pill presets (Norebro / Fiestar tags) are written by the Heading block's Style preset. */
+/* ------------------------------------------------------------------ */
+/* Hero Grow Slider (Avatar)                                            */
+/* Behaviour and structure only: every look (height, radius, thumbnail */
+/* size, gap and shadow, rail position, next button, item padding,     */
+/* overlay, fallback) is a control default written per block into the  */
+/* post CSS, so no rule here may set a value a control owns. The       */
+/* Motion controls write --shelfgrid-phs-dur / -ease (hero.js reads    */
+/* the duration) and Corner Radius writes --shelfgrid-phs-radius for   */
+/* hero.js and the editor canvas.                                      */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-hero {
+	position: relative;
+	box-sizing: border-box;
+}
+.shelfgrid-ps-hero *,
+.shelfgrid-ps-hero *::before,
+.shelfgrid-ps-hero *::after {
+	box-sizing: border-box;
+}
+.shelfgrid-phs {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+.shelfgrid-phs__stage {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+.shelfgrid-phs__item {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	visibility: hidden;
+	z-index: 0;
+	transition:
+		top var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		left var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		width var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		height var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		border-radius var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		opacity var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		transform var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease);
+}
+.shelfgrid-phs__item.is-current { visibility: visible; z-index: 1; }
+.shelfgrid-phs__item.is-entering { visibility: visible; z-index: 3; }
+.shelfgrid-phs__item.is-leaving { visibility: visible; z-index: 2; opacity: 0; transform: scale(1.5); }
+.shelfgrid-phs:not(.is-ready) .shelfgrid-phs__item:first-child { visibility: visible; }
+
+/* The item: image (or fallback gradient) fills it, overlay on top, content above. */
+.shelfgrid-ps-hero-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 100%;
+	background-size: cover;
+	background-repeat: no-repeat;
+	isolation: isolate;
+}
+.shelfgrid-ps-hero-item::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+/* Zero specificity so a layer's own Max Width / Position controls win. */
+:where(.shelfgrid-ps-hero-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+.shelfgrid-ps-hero-item > :is(.shelfgrid-ps-image, .wp-block-image, figure, img) { width: auto; }
+:where(.shelfgrid-ps-hero-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+
+/* Layers hidden until they animate (JS on). */
+.shelfgrid-ps-js .shelfgrid-phs .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-phs .shelfgrid-layer { opacity: 1; }
+}
+
+/* Rail: next button + thumbnail strip */
+.shelfgrid-phs__rail {
+	position: absolute;
+	z-index: 5;
+	right: 0;
+	transform: translateY(-50%);
+	align-items: center;
+	pointer-events: none;
+}
+.shelfgrid-phs__rail > * { pointer-events: auto; }
+.shelfgrid-phs__next {
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.shelfgrid-phs__thumbs {
+	position: relative;
+	flex: 1 1 auto;
+	overflow: hidden;
+}
+.shelfgrid-phs__thumb {
+	position: absolute;
+	top: 0;
+	left: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	background: none;
+	cursor: pointer;
+	transition: transform var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease), opacity 0.4s ease;
+}
+.shelfgrid-phs__thumb.is-hidden { opacity: 0; pointer-events: none; }
+.shelfgrid-phs__thumb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.shelfgrid-phs__thumb-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.5s ease;
+}
+.shelfgrid-phs__thumb:hover .shelfgrid-phs__thumb-img { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-phs__item, .shelfgrid-phs__thumb { transition: none; }
+}
+
+/* Editor canvas: one item at a time (its height comes from the Height control). */
+.editor-styles-wrapper .shelfgrid-nested--ps-hero > .shelfgrid-ps-hero-item {
+	border-radius: var(--shelfgrid-phs-radius);
+	max-width: none;
+	margin: 0;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-hero > .shelfgrid-ps-hero-item.is-nested-inactive { display: none !important; }
+/* ------------------------------------------------------------------ */
+/* Arch Slider (Paranoia)                                               */
+/* Behaviour and structure only: height, arch size / position / shape, */
+/* image shade, pill size / position / radius / label and item layout  */
+/* are control defaults written per block into the post CSS, so no     */
+/* rule here may set a value a control owns.                           */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-arch { position: relative; box-sizing: border-box; }
+.shelfgrid-ps-arch *, .shelfgrid-ps-arch *::before, .shelfgrid-ps-arch *::after { box-sizing: border-box; }
+.shelfgrid-pas {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+
+/* Image stacks: arch + pills */
+.shelfgrid-pas__arch {
+	position: absolute;
+	z-index: 1;
+	left: 50%;
+	bottom: 0;
+	transform: translateX(-50%);
+	overflow: hidden;
+}
+.shelfgrid-pas__img {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	visibility: hidden;
+	z-index: 0;
+}
+.shelfgrid-pas__img.is-current { visibility: visible; z-index: 2; }
+.shelfgrid-pas__img.is-under { visibility: visible; z-index: 1; }
+.shelfgrid-pas__img-inner {
+	position: absolute;
+	inset: 0;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+.shelfgrid-pas__arch .shelfgrid-pas__img-inner::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.shelfgrid-pas__pill {
+	position: absolute;
+	z-index: 4;
+	transform: translateY(-50%);
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.shelfgrid-pas__pill-imgs {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	transition: opacity 0.25s ease;
+}
+.shelfgrid-pas__pill-label {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 2;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translate(-50%, -50%) scale(0);
+	transition: opacity 0.3s ease, transform 0.3s ease;
+	pointer-events: none;
+}
+.shelfgrid-pas__pill:hover .shelfgrid-pas__pill-label,
+.shelfgrid-pas__pill:focus-visible .shelfgrid-pas__pill-label { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* Content: one item at a time over the whole frame */
+.shelfgrid-pas__content {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	pointer-events: none;
+}
+.shelfgrid-pas__meta {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+}
+.shelfgrid-pas__meta.is-current,
+.shelfgrid-pas__meta.is-leaving { visibility: visible; }
+.shelfgrid-pas:not(.is-ready) .shelfgrid-pas__meta:first-child { visibility: visible; }
+.shelfgrid-ps-arch-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-arch-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	pointer-events: auto;
+}
+:where(.shelfgrid-ps-arch-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-pas .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-pas .shelfgrid-layer { opacity: 1; }
+}
+
+/* Editor canvas: one item at a time, with its image behind the content (height from the Height control). */
+.editor-styles-wrapper .shelfgrid-nested--ps-arch { position: relative; overflow: hidden; background: #2a140c; }
+.editor-styles-wrapper .shelfgrid-nested--ps-arch > .shelfgrid-ps-arch-item {
+	max-width: none;
+	margin: 0;
+	background-size: cover;
+	background-position: center;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-arch > .shelfgrid-ps-arch-item.is-nested-inactive { display: none !important; }
+
+/* Slider Buttons: "expand" variant (a circle that widens behind the text). Padding, circle size,
+   hover reach and icon slide are the Buttons block's Expanding Circle controls. */
+.shelfgrid-ps-btn--expand {
+	position: relative;
+	z-index: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--shelfgrid-ps-btn-fg, currentColor);
+	box-shadow: none;
+}
+.shelfgrid-ps-btn--expand::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 50%;
+	left: 0;
+	background: var(--shelfgrid-ps-btn-bg, var(--shelfgrid-ps-accent));
+	transform: translateY(-50%);
+	transition: width 0.3s ease;
+}
+.shelfgrid-ps-btn--expand:hover,
+.shelfgrid-ps-btn--expand:focus-visible { transform: none; color: var(--shelfgrid-ps-btn-fg-hover, var(--shelfgrid-ps-btn-fg, currentColor)); }
+.shelfgrid-ps-btn--expand:active { transform: scale(0.96); }
+
+/* ------------------------------------------------------------------ */
+/* Coverflow (Omatic) + extra line options + arrow options              */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps--coverflow .splide__track { perspective: 1200px; }
+.shelfgrid-ps--coverflow .splide__list,
+.shelfgrid-ps--coverflow .splide__slide { transform-style: preserve-3d; }
+/* The slide must not flatten 3D: no clipping or isolation on it; the track clips. */
+.shelfgrid-ps--coverflow .shelfgrid-prime-slide {
+	overflow: visible;
+	isolation: auto;
+	transform-style: preserve-3d;
+}
+/* Whole-slide coverflow (Swiper look): the card itself turns. */
+.shelfgrid-ps--coverflow .shelfgrid-ps-cf-whole {
+	transform-origin: center center;
+	backface-visibility: visible;
+	will-change: transform;
+}
+.shelfgrid-ps--coverflow .shelfgrid-ps-cf-whole > :is(.shelfgrid-ps-bg, .shelfgrid-ps-overlay) { backface-visibility: visible; }
+/* Coverflow shadows (Swiper slideShadows), inside the slide background. */
+.shelfgrid-ps-cf-shadow {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	opacity: 0;
+}
+.shelfgrid-ps-cf-shadow--l { background: linear-gradient(to left, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)); }
+.shelfgrid-ps-cf-shadow--r { background: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)); }
+.shelfgrid-ps--coverflow .shelfgrid-prime-slide > :is(.shelfgrid-ps-bg, .shelfgrid-ps-overlay) {
+	transform-origin: center center;
+	backface-visibility: hidden;
+	will-change: transform;
+}
+
+/* Heading "line after" and Text "line above" are the Accent Line controls of those blocks. */
+
+/* Slider Arrows: next first, spin hover */
+.shelfgrid-ps-nav-arrows--next-first-yes .shelfgrid-ps-nav-arrows__inner { flex-direction: row-reverse; }
+.shelfgrid-ps-nav-arrows--next-first-yes.shelfgrid-ps-nav-arrows--column .shelfgrid-ps-nav-arrows__inner { flex-direction: column-reverse; }
+.shelfgrid-ps-nav-arrows--fx-spin .shelfgrid-ps-nav-arrow svg { transition: transform 0.3s ease; }
+.shelfgrid-ps-nav-arrows--fx-spin .shelfgrid-ps-nav-arrow--prev:hover svg,
+.shelfgrid-ps-nav-arrows--fx-spin .shelfgrid-ps-nav-arrow--next:hover svg { transform: rotate(360deg); }
+.shelfgrid-ps-nav-arrows--fx- .shelfgrid-ps-nav-arrow--prev:hover svg,
+.shelfgrid-ps-nav-arrows--fx- .shelfgrid-ps-nav-arrow--next:hover svg { transform: none; }
+/* An absolute layer never runs wider than its slide (zero specificity: its own Max Width wins). */
+:where(.shelfgrid-ps-pos-absolute) { max-width: calc(100% - 32px); }
+
+/* ------------------------------------------------------------------ */
+/* Slider Thumb Nav (Coral): behaviour and structure only. Sizes,      */
+/* colours, type and the thumbnail shadow are Style-tab control        */
+/* defaults written per block (blocks/thumbnav/block.php); no rule     */
+/* here may set a value a control owns.                                */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-tn {
+	align-items: flex-end;
+	gap: 0;
+}
+.shelfgrid-ps-tn__media {
+	position: relative;
+	flex-direction: column;
+	align-items: flex-start;
+}
+.shelfgrid-ps-tn__counter {
+	align-items: baseline;
+	font-variant-numeric: tabular-nums;
+	perspective: 200px;
+}
+.shelfgrid-ps-tn__total { position: relative; }
+/* The slanted stroke between the two numbers. */
+.shelfgrid-ps-tn__total::before {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: -8px;
+	width: 2px;
+	height: 24px;
+	background: currentColor;
+	opacity: 0.6;
+	transform: rotate(15deg);
+}
+.shelfgrid-ps-tn__thumb {
+	position: relative;
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.shelfgrid-ps-tn__img {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background-size: cover;
+	background-position: center;
+	transition: transform 0.4s ease;
+}
+.shelfgrid-ps-tn__thumb:hover .shelfgrid-ps-tn__img { transform: scale(1.04); }
+.shelfgrid-ps-tn__big {
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	right: -7px;
+	transform: translateY(-50%);
+	line-height: 1;
+	mix-blend-mode: normal;
+	pointer-events: none;
+	white-space: nowrap;
+}
+.shelfgrid-ps-tn__arrows {
+	flex-direction: column;
+}
+.shelfgrid-ps-tn--arrows-row .shelfgrid-ps-tn__arrows { flex-direction: row; }
+.shelfgrid-ps-tn__arrow {
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+.shelfgrid-ps-tn__arrow svg {
+	transition: transform 0.3s ease-out;
+}
+.shelfgrid-ps-tn__arrow--prev:hover svg { transform: scale(1.2) translateX(-3px); }
+.shelfgrid-ps-tn__arrow--next:hover svg { transform: scale(1.2) translateX(3px); }
+
+/* Slider Pagination: Squares (Coral dots) */
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	border: 1px solid transparent;
+	border-radius: 0;
+	background: transparent;
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 6px;
+	height: 6px;
+	background: var(--shelfgrid-ps-np-color, #fff);
+	transform: translate(-50%, -50%);
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active {
+	border-color: var(--shelfgrid-ps-np-active, #fe506c);
+	background: transparent;
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active::before {
+	width: 5px;
+	height: 5px;
+	background: var(--shelfgrid-ps-np-active, #fe506c);
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active::after {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	border: 1px solid var(--shelfgrid-ps-np-active, #fe506c);
+	animation: shelfgrid-ps-pulse 1.5s linear infinite;
+}
+@keyframes shelfgrid-ps-pulse {
+	0% { transform: scale(1); opacity: 1; }
+	100% { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active::after { animation: none; }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Sniper: slide titles (hidden data), image window grid lines,        */
+/* Slider Title Track, fraction + bar pagination.                      */
+/* Title Track: behaviour and structure only. Sizes, colours, type and */
+/* the titles in view are Style-tab control defaults written per block */
+/* (blocks/titles/block.php); no rule here may set a value a control   */
+/* owns.                                                               */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-slide-title { display: none !important; }
+.shelfgrid-ps-splide > .splide__track::after {
+	position: absolute;
+	z-index: 3;
+	inset: 0;
+	pointer-events: none;
+}
+
+.shelfgrid-ps-tt {
+	overflow: hidden;
+	width: 100%;
+}
+.shelfgrid-ps-tt__track {
+	will-change: transform;
+}
+.shelfgrid-ps-tt__item {
+	flex-grow: 0;
+	flex-shrink: 0;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition: opacity 0.5s ease;
+}
+.shelfgrid-ps-tt__item.is-active { opacity: 1; cursor: default; }
+.shelfgrid-ps-tt__title {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.shelfgrid-ps-tt--outline .shelfgrid-ps-tt__title {
+	-webkit-text-fill-color: transparent;
+}
+.shelfgrid-ps-tt__hl {
+	transition: color 0.5s ease, -webkit-text-fill-color 0.5s ease;
+}
+/* Editor preview: three sample titles, middle one active. */
+.shelfgrid-ps-tt:not(.is-ready) .shelfgrid-ps-tt__track { justify-content: center; }
+
+/* Slider Pagination "fraction-bar": type is the block's Fraction + Bar Typography control. */
+.shelfgrid-ps-nav-pag__list .shelfgrid-ps-nav-pag__fbar {
+	width: var(--shelfgrid-ps-np-bar, 78px);
+	color: var(--shelfgrid-ps-np-active, currentColor);
+	font-variant-numeric: tabular-nums;
+}
+.shelfgrid-ps-nav-pag__fbar .shelfgrid-ps-nav-pag__cur { justify-self: start; }
+.shelfgrid-ps-nav-pag__fbar .shelfgrid-ps-nav-pag__total { justify-self: end; color: var(--shelfgrid-ps-np-color, currentColor); }
+.shelfgrid-ps-nav-pag__bar {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	height: 3px;
+	margin: 2px 0 -6px;
+	background: var(--shelfgrid-ps-np-track, rgba(255, 255, 255, 0.2));
+}
+.shelfgrid-ps-nav-pag__fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: calc(100% / var(--shelfgrid-ps-np-n, 1));
+	height: 100%;
+	background: var(--shelfgrid-ps-np-active, currentColor);
+	transition: transform 0.6s ease;
+}
+/* ------------------------------------------------------------------ */
+/* Inner parallax (Archin) + vertical fraction                         */
+/* ------------------------------------------------------------------ */
+
+:where(.shelfgrid-ps-has-shift) { translate: var(--shelfgrid-ps-sx, 0px) var(--shelfgrid-ps-sy, 0px); }
+.shelfgrid-ps--inner-plx .shelfgrid-ps-bg { will-change: translate; }
+.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__fraction {
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+}
+.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__sep { font-size: 0.5em; }
+
+
+/* Slider Pagination: Circles (Gymex) - a dot in a ring; the active ring shows */
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: var(--shelfgrid-ps-np-ring, 33px);
+	height: var(--shelfgrid-ps-np-ring, 33px);
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: inset 0 0 0 1px transparent;
+	transform: none;
+	transition: box-shadow 0.5s ease;
+}
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: var(--shelfgrid-ps-np-size, 12px);
+	height: var(--shelfgrid-ps-np-size, 12px);
+	border-radius: 50%;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.5));
+	transform: translate(-50%, -50%);
+	transition: background-color 0.5s ease;
+}
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item.is-active,
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item:hover {
+	background: transparent;
+	transform: none;
+	box-shadow: inset 0 0 0 1px var(--shelfgrid-ps-np-ring-c, var(--shelfgrid-ps-np-active, #fff));
+}
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item.is-active::before { background: var(--shelfgrid-ps-np-active, #fff); }
+
+
+/* ------------------------------------------------------------------ */
+/* Hover Title Slider (Grenada)                                         */
+/* Behaviour and structure only: height, background, image panel,      */
+/* shade, zoom and fade timing, title / number / pretitle looks and     */
+/* spacing are control defaults written per block into the post CSS,   */
+/* so no rule here may set a value a control owns.                     */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-pho {
+	position: relative;
+	overflow: hidden;
+}
+.shelfgrid-pho__media {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	overflow: hidden;
+}
+.shelfgrid-pho__media::after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	inset: 0;
+	pointer-events: none;
+}
+.shelfgrid-pho__img {
+	position: absolute;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+	opacity: 0;
+}
+.shelfgrid-pho__img.is-active { z-index: 1; opacity: 1; transform: scale(1); }
+
+.shelfgrid-pho__strip.splide {
+	position: absolute;
+	z-index: 3;
+	left: 0;
+	right: 0;
+	visibility: visible;
+	translate: 0 -50%;
+}
+.shelfgrid-pho__strip .splide__track { overflow: visible; }
+.shelfgrid-pho__strip:not(.is-initialized) .splide__list { display: flex; }
+.shelfgrid-pho__strip .splide__slide { width: auto; }
+.shelfgrid-pho__item {
+	position: relative;
+	display: block;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	outline: none;
+}
+.shelfgrid-pho__item:focus-visible .shelfgrid-pho__title { text-decoration: underline; text-underline-offset: 0.12em; }
+.shelfgrid-pho__num {
+	position: absolute;
+}
+.shelfgrid-pho__title {
+	display: block;
+	transition: color 0.3s ease, opacity 0.3s ease, -webkit-text-fill-color 0.3s ease;
+}
+.shelfgrid-pho--inactive-outline .shelfgrid-pho__item:not(.is-active) .shelfgrid-pho__title {
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+}
+
+.shelfgrid-pho__pre {
+	display: block;
+	transition: opacity 0.3s ease;
+}
+.shelfgrid-pho__item.is-active .shelfgrid-pho__pre { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-pho__img { transition-duration: 0.01ms !important; transform: none !important; }
+}
+
+
+/* Hover Title Slider: Centered layout (Grenada "Centered Slider"); size and shadow are controls. */
+.shelfgrid-pho--layout-center .shelfgrid-pho__media {
+	top: 50%;
+	right: auto;
+	bottom: auto;
+	left: 50%;
+	translate: -50% -50%;
+}
+
+/* Hover Title Slider: Fullscreen layout (Grenada "Fullscreen Slider") */
+.shelfgrid-pho--layout-full .shelfgrid-pho__media { inset: 0; }
+/* ------------------------------------------------------------------ */
+/* Vertical Parallax Slider (Hervin)                                    */
+/* ------------------------------------------------------------------ */
+
+/* Vertical Parallax Slider: behaviour and structure only. Every colour, size, font and spacing is
+   a Style tab control default in blocks/vertical/block.php (written per block into the post CSS).
+   Don't add a look here: give it a control with a default. No rule here may set a value a control
+   owns (a stronger rule would beat the user's setting); phones use the controls' mobile values.
+   The variables left are structural: --shelfgrid-pvs-row (Title Row Height, multiplied below),
+   --shelfgrid-pvs-nbn (the Outlined Neighbour Titles class), and --shelfgrid-pvs-speed /
+   --shelfgrid-pvs-i, which vertical.js sets on the slider. */
+:where(.shelfgrid-ps-vertical) {
+	--shelfgrid-pvs-row: 180px;
+	--shelfgrid-pvs-speed: 1000ms;
+	--shelfgrid-pvs-nbn: 1;
+}
+.shelfgrid-pvs {
+	position: relative;
+	overflow: hidden;
+	outline: none;
+}
+.shelfgrid-pvs--nb-0 { --shelfgrid-pvs-nbn: 0; }
+.shelfgrid-pvs--nb-2 { --shelfgrid-pvs-nbn: 2; }
+.shelfgrid-pvs__tilt {
+	position: absolute;
+	inset: 0;
+	transform: scale(1.05);
+	transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+	will-change: transform;
+}
+.shelfgrid-pvs:not(.has-tilt) .shelfgrid-pvs__tilt { transform: none; }
+.shelfgrid-pvs__stage { position: absolute; inset: 0; overflow: hidden; }
+.shelfgrid-pvs__slide {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	visibility: hidden;
+}
+.shelfgrid-pvs__slide.is-active,
+.shelfgrid-pvs__slide.is-moving { visibility: visible; }
+.shelfgrid-pvs__slide.is-moving { z-index: 1; }
+.shelfgrid-pvs__img {
+	position: absolute;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+}
+.shelfgrid-pvs__img::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.shelfgrid-pvs__titles {
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	right: 24px;
+	pointer-events: none;
+}
+.shelfgrid-pvs__col {
+	position: absolute;
+	left: 0;
+	right: 0;
+	overflow: hidden;
+}
+.shelfgrid-pvs__col--solid {
+	top: calc(var(--shelfgrid-pvs-row) / -2);
+	height: var(--shelfgrid-pvs-row);
+}
+.shelfgrid-pvs__col--stroke {
+	top: calc(var(--shelfgrid-pvs-row) * (-0.5 - var(--shelfgrid-pvs-nbn)));
+	height: calc(var(--shelfgrid-pvs-row) * (1 + 2 * var(--shelfgrid-pvs-nbn)));
+	-webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+	mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+.shelfgrid-pvs__list {
+	transition: transform var(--shelfgrid-pvs-speed) cubic-bezier(0.77, 0, 0.175, 1);
+}
+.shelfgrid-pvs__col--solid .shelfgrid-pvs__list { transform: translateY(calc(var(--shelfgrid-pvs-i, 0) * var(--shelfgrid-pvs-row) * -1)); }
+.shelfgrid-pvs__col--stroke .shelfgrid-pvs__list { transform: translateY(calc((var(--shelfgrid-pvs-nbn) - var(--shelfgrid-pvs-i, 0)) * var(--shelfgrid-pvs-row))); }
+.shelfgrid-pvs__row {
+	align-items: center;
+	height: var(--shelfgrid-pvs-row);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.shelfgrid-pvs__col--solid .shelfgrid-pvs__row { pointer-events: auto; }
+.shelfgrid-pvs__col--stroke .shelfgrid-pvs__row:not(.is-active) { pointer-events: auto; cursor: pointer; }
+.shelfgrid-pvs__title { position: relative; }
+/* Neighbour titles: outline only (Text Color + Neighbour Outline Width draw the stroke). */
+.shelfgrid-pvs__col--stroke .shelfgrid-pvs__title {
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+}
+.shelfgrid-pvs__col--stroke .shelfgrid-pvs__row.is-active { visibility: hidden; }
+.shelfgrid-pvs__num {
+	position: absolute;
+	top: 0.1em;
+	-webkit-text-stroke: 0;
+}
+
+.shelfgrid-pvs__subs {
+	position: absolute;
+	z-index: 2;
+}
+.shelfgrid-pvs__sub {
+	grid-area: 1 / 1;
+	opacity: 0;
+	transform: translateY(12px);
+	transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.shelfgrid-pvs__sub.is-active { opacity: 1; transform: none; transition-delay: calc(var(--shelfgrid-pvs-speed) * 0.4); }
+
+.shelfgrid-pvs__arrows {
+	position: absolute;
+	z-index: 3;
+}
+.shelfgrid-pvs__arrow {
+	place-items: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.shelfgrid-pvs__arrow svg { fill: currentColor; }
+.shelfgrid-pvs__arrow:hover,
+.shelfgrid-pvs__arrow:focus-visible { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-pvs__list, .shelfgrid-pvs__tilt { transition: none; }
+}
+
+/* Scroll parallax (Pile): backgrounds move slower than the page. */
+.shelfgrid-ps--scroll-plx .shelfgrid-prime-slide > .shelfgrid-ps-bg { translate: 0 var(--shelfgrid-ps-sp, 0px); will-change: translate; }
+
+/* Slider Arrows: Two sides - prev at one edge, next at the other. */
+.shelfgrid-ps-nav-arrows--spread { width: auto !important; max-width: none !important; }
+.shelfgrid-ps-nav-arrows--spread .shelfgrid-ps-nav-arrows__inner { display: flex; width: 100%; justify-content: space-between; }
+.shelfgrid-ps-nav-arrows--spread .shelfgrid-ps-nav-arrows__divider { display: none; }
+.shelfgrid-ps-nav-arrows--spread { pointer-events: none; }
+.shelfgrid-ps-nav-arrows--spread .shelfgrid-ps-nav-arrow { pointer-events: auto; }
+
+
+/* Slider Pagination: fraction with a big outlined current number (Avo). */
+.shelfgrid-ps-nav-pag--cur-outline-yes .shelfgrid-ps-nav-pag__cur {
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	-webkit-text-stroke: var(--shelfgrid-ps-np-stroke, 0.5px) var(--shelfgrid-ps-np-active, currentColor);
+}
+.shelfgrid-ps-nav-pag__fraction .shelfgrid-ps-nav-pag__cur { line-height: 1; }
+
+
+/* ------------------------------------------------------------------ */
+/* Slider Prev · Dots · Next (Kimono): behaviour and structure only.   */
+/* Colours, sizes, spacing and type are Style-tab control defaults     */
+/* written per block (blocks/navbar/block.php); no rule here may set a */
+/* value a control owns. The dot style presets (plain / number) stay.  */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-navbar {
+	align-items: center;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow {
+	width: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow:hover:not(:disabled),
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow:focus-visible {
+	background: transparent;
+	border-color: transparent;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow svg { fill: currentColor; }
+.shelfgrid-ps-navbar__line {
+	flex-grow: 0;
+	flex-shrink: 0;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-navbar__dots {
+	flex-wrap: nowrap;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	border-style: solid;
+	border-color: transparent;
+	border-radius: 50%;
+	background: transparent;
+	transform: none;
+	transition: border-color 0.4s ease, transform 0.4s ease;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	border-radius: 50%;
+	translate: -50% -50%;
+	transition: background-color 0.4s ease;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-pag__item.is-active { background: transparent; }
+/* Dot style presets */
+.shelfgrid-ps-navbar--dots-plain .shelfgrid-ps-nav-pag__item.is-active { border-color: transparent; }
+.shelfgrid-ps-navbar--dots-plain .shelfgrid-ps-nav-pag__item:not(.is-active)::before { opacity: 0.45; }
+.shelfgrid-ps-navbar--dots-number .shelfgrid-ps-nav-pag__item { width: auto; height: auto; padding: 4px 6px; border: 0; border-radius: 0; opacity: 0.55; }
+.shelfgrid-ps-navbar--dots-number .shelfgrid-ps-nav-pag__item::before { content: none; }
+.shelfgrid-ps-navbar--dots-number .shelfgrid-ps-nav-pag__item.is-active { opacity: 1; }
+
+/* Ken Burns: Settle (Wox) - waits zoomed in, eases back to 1 once the slide is active. */
+.shelfgrid-ps-kb--settle > .shelfgrid-ps-bg { transform: scale(var(--shelfgrid-ps-kb-from, 1.15)); }
+.splide__slide.is-active > .shelfgrid-ps-kb--settle > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--settle > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-settle var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-settle { from { transform: scale(var(--shelfgrid-ps-kb-from, 1.15)); } to { transform: scale(1); } }
+.splide__slide.is-active > [class*="shelfgrid-ps-kb--"] > .shelfgrid-ps-bg { animation-delay: var(--shelfgrid-ps-kb-delay, 0s); }
+
+/* Slider Arrows: play / pause with a progress ring (Wox). */
+.shelfgrid-ps-nav-arrow--play { position: relative; }
+.shelfgrid-ps-nav-arrow--play[hidden] { display: none; }
+.shelfgrid-ps-nav-ring {
+	position: absolute;
+	inset: -1px;
+	width: calc(100% + 2px) !important;
+	height: calc(100% + 2px) !important;
+	transform: rotate(-90deg) !important;
+	pointer-events: none;
+}
+.shelfgrid-ps-nav-ring circle { fill: none; }
+.shelfgrid-ps-nav-ring__fill {
+	stroke-dasharray: 100;
+	stroke-dashoffset: 100;
+}
+.shelfgrid-ps-nav-arrow--play .shelfgrid-ps-nav-play__play,
+.shelfgrid-ps-nav-arrow--play.is-paused .shelfgrid-ps-nav-play__pause { display: none; }
+.shelfgrid-ps-nav-arrow--play.is-paused .shelfgrid-ps-nav-play__play { display: block; }
+.shelfgrid-ps-nav-arrow--play:hover:not(:disabled) svg.shelfgrid-ps-nav-ring { transform: rotate(-90deg) !important; }
+
+
+/* ------------------------------------------------------------------ */
+/* Thumb Sync Slider (PhotoHub)                                         */
+/* ------------------------------------------------------------------ */
+
+/* Thumb Sync Slider + Thumb Sync Item: behaviour and structure only. Every colour, size and
+   spacing is a Style tab control default in blocks/thumbsync/block.php and
+   blocks/thumbsync-item/block.php (written per block into the post CSS). Don't add a look here:
+   give it a control with a default. No rule here may set a value a control owns (a stronger rule
+   would beat the user's setting); phones use the controls' mobile values. */
+.shelfgrid-pts {
+	position: relative;
+	overflow: hidden;
+	outline: none;
+}
+.shelfgrid-pts__slide {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	overflow: hidden;
+	visibility: hidden;
+}
+.shelfgrid-pts__slide.is-current,
+.shelfgrid-pts__slide.is-moving,
+.shelfgrid-pts__slide.is-leaving { visibility: visible; }
+.shelfgrid-pts:not(.is-ready) .shelfgrid-pts__slide:first-child { visibility: visible; }
+.shelfgrid-pts__bg {
+	position: absolute;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+}
+.shelfgrid-pts__bg::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+.shelfgrid-ps-thumbsync-item {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-thumbsync-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+:where(.shelfgrid-ps-thumbsync-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-pts .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-pts .shelfgrid-layer { opacity: 1; }
+}
+
+/* Thumbnail strip: placed by the Thumbnails Position class, offset by Distance From Edge. */
+.shelfgrid-pts__thumbs {
+	position: absolute;
+	z-index: 5;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-pts__thumbs li { display: block; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-pts--thumbs-bottom-center .shelfgrid-pts__thumbs,
+.shelfgrid-ps-thumbsync:not([class*="shelfgrid-pts--thumbs-"]) .shelfgrid-pts__thumbs { left: 50%; translate: -50% 0; }
+.shelfgrid-pts--thumbs-right .shelfgrid-pts__thumbs,
+.shelfgrid-pts--thumbs-left .shelfgrid-pts__thumbs { top: 50%; translate: 0 -50%; flex-direction: column; }
+.shelfgrid-pts__thumb {
+	display: block;
+	box-sizing: content-box;
+	margin: 0;
+	padding: 0;
+	border-style: solid;
+	background-position: center;
+	background-size: cover;
+	background-clip: padding-box;
+	cursor: pointer;
+	transition: border-color 0.3s ease, opacity 0.3s ease;
+}
+
+/* Editor canvas: one item at a time, with its image behind the content. */
+.editor-styles-wrapper .shelfgrid-nested--ps-thumbsync { position: relative; overflow: hidden; }
+.editor-styles-wrapper .shelfgrid-nested--ps-thumbsync > .shelfgrid-ps-thumbsync-item {
+	max-width: none;
+	margin: 0;
+	background-size: cover;
+	background-position: center;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-thumbsync > .shelfgrid-ps-thumbsync-item.is-nested-inactive { display: none !important; }
+
+/* Hover Title Slider, Activate = Strip move (Oshine): the whole slider is the
+   drag surface and the titles sit on its middle line. */
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip.splide { top: 0; bottom: 0; translate: none; cursor: grab; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip.is-dragging { cursor: grabbing; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip .splide__track,
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip .splide__list { height: 100%; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip .splide__slide { display: flex; align-items: center; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__item { user-select: none; -webkit-user-drag: none; }
+
+
+/* ------------------------------------------------------------------ */
+/* Split Scroll Slider (Norebro split screen / multiScroll)             */
+/* ------------------------------------------------------------------ */
+
+/* Split Scroll Slider + Split Scroll Item: behaviour and structure only. Every colour, size and
+   spacing is a Style tab control default in blocks/split/block.php and blocks/split-item/block.php
+   (written per block into the post CSS). Don't add a look here: give it a control with a default.
+   No rule here may set a value a control owns (a stronger rule would beat the user's setting);
+   phones use the controls' mobile values. */
+.shelfgrid-psp {
+	position: relative;
+	overflow: hidden;
+	outline: none;
+}
+.shelfgrid-psp--media-left .shelfgrid-psp { flex-direction: row-reverse; }
+.shelfgrid-psp__col.splide {
+	position: relative;
+	height: 100%;
+	visibility: visible;
+}
+.shelfgrid-psp__col--content { flex-grow: 0; flex-shrink: 0; }
+.shelfgrid-psp__col--media { flex: 1 1 auto; min-width: 0; }
+.shelfgrid-psp__col .splide__track { height: 100%; overflow: hidden; }
+.shelfgrid-psp__col .splide__list { height: 100%; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-psp__col:not(.is-initialized) .splide__list { display: block; }
+.shelfgrid-psp__col .splide__slide { height: 100%; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-psp__col:not(.is-initialized) .splide__slide:not(:first-child) { display: none; }
+.shelfgrid-psp__col--rev:not(.is-initialized) .splide__slide:first-child { display: none; }
+.shelfgrid-psp__col--rev:not(.is-initialized) .splide__slide:last-child { display: block; }
+.shelfgrid-psp__img {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	background-position: center;
+	background-size: cover;
+}
+.shelfgrid-psp__img::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.shelfgrid-psp__col--content.is-dragging,
+.shelfgrid-psp__col--media.is-dragging { cursor: grabbing; }
+.shelfgrid-ps-split-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-split-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+:where(.shelfgrid-ps-split-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-psp .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-psp .shelfgrid-layer { opacity: 1; }
+}
+/* Stacked on phones (the extra .shelfgrid-psp beats the Content Width control). */
+@media (max-width: 767px) {
+	.shelfgrid-psp--stack-yes .shelfgrid-psp,
+	.shelfgrid-psp--stack-yes.shelfgrid-psp--media-left .shelfgrid-psp { flex-direction: column-reverse; }
+	.shelfgrid-psp--stack-yes .shelfgrid-psp .shelfgrid-psp__col--content { flex: 1 1 auto; width: 100%; min-height: 0; }
+	.shelfgrid-psp--stack-yes .shelfgrid-psp .shelfgrid-psp__col--media { flex-grow: 0; flex-shrink: 0; width: 100%; }
+}
+
+/* Editor canvas: one item at a time, its image on the image half. */
+.editor-styles-wrapper .shelfgrid-nested--ps-split { position: relative; overflow: hidden; }
+.editor-styles-wrapper .shelfgrid-nested--ps-split > .shelfgrid-ps-split-item {
+	max-width: none;
+	margin: 0;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-split > .shelfgrid-ps-split-item::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 100%;
+	width: 100%;
+	background-position: center;
+	background-size: cover;
+	background-repeat: no-repeat;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-split > .shelfgrid-ps-split-item.is-nested-inactive { display: none !important; }
+
+/* Slider arrows: Show Arrows On Hover (Bifrost projects carousel) */
+.shelfgrid-ps--arrows-reveal-yes .shelfgrid-ps-arrows .splide__arrow { transition: opacity 0.3s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease; }
+.shelfgrid-ps--arrows-reveal-yes .shelfgrid-ps-arrows .splide__arrow:disabled { opacity: 0 !important; pointer-events: none; }
+@media (hover: hover) {
+	.shelfgrid-ps--arrows-reveal-yes .shelfgrid-ps-arrows .splide__arrow { opacity: 0; }
+	.shelfgrid-ps--arrows-reveal-yes:hover .shelfgrid-ps-arrows .splide__arrow,
+	.shelfgrid-ps--arrows-reveal-yes:focus-within .shelfgrid-ps-arrows .splide__arrow { opacity: 1; }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Pop-out Slider (Framed "Wedding")                                     */
+/* D = one step, E = easing. 0→D the old frame grows and its backdrop    */
+/* un-blurs; D→2D the backdrops slide across; 2D→4D the new frame pops   */
+/* out and its backdrop blurs; 3D→4D the new content fades in.           */
+/* Behaviour and structure only: height, frame scale and shadow, the    */
+/* next link and item layout are control defaults written per block into */
+/* the post CSS, so no rule here may set a value a control owns. The     */
+/* Step / Easing / Blur / Background Color controls write --shelfgrid-   */
+/* ppo-d / -e / -blur / -bg: popout.js copies them to the page-body      */
+/* layer, which sits outside the block.                                  */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ppo {
+	position: relative;
+	overflow: hidden;
+	background: var(--shelfgrid-ppo-bg);
+	outline: none;
+}
+.shelfgrid-ppo__slide {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+.shelfgrid-ppo__slide.is-leaving { z-index: 1; }
+.shelfgrid-ppo__slide.is-active { z-index: 2; }
+.shelfgrid-ppo__wrap {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	transform: translateX(100%);
+	transition: transform var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e) var(--shelfgrid-ppo-d);
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__wrap { transform: none; }
+.shelfgrid-ppo__slide.is-leaving .shelfgrid-ppo__wrap {
+	animation: shelfgrid-ppo-out calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) var(--shelfgrid-ppo-d) both;
+}
+@keyframes shelfgrid-ppo-out {
+	0% { transform: none; opacity: 1; }
+	50% { transform: translateX(-100%); opacity: 1; }
+	51% { transform: translateX(-100%); opacity: 0; }
+	52% { transform: translateX(100%); opacity: 0; }
+	100% { transform: translateX(100%); opacity: 1; }
+}
+.shelfgrid-ppo__back {
+	position: absolute;
+	inset: 0;
+	background-color: var(--shelfgrid-ppo-bg);
+	background-position: center;
+	background-size: cover;
+	filter: blur(0);
+	transition: filter var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e);
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__back {
+	filter: blur(var(--shelfgrid-ppo-blur));
+	transition: filter calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) calc(var(--shelfgrid-ppo-d) * 2);
+}
+.shelfgrid-ppo__inner {
+	position: absolute;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+	opacity: 0;
+	box-shadow: 0 3vh 3vh rgba(0, 0, 0, 0);
+	transition: transform var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e), box-shadow var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e), opacity var(--shelfgrid-ppo-d) step-end;
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__inner {
+	opacity: 1;
+	pointer-events: auto;
+	transition: transform calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) calc(var(--shelfgrid-ppo-d) * 2), box-shadow calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) calc(var(--shelfgrid-ppo-d) * 2), opacity 1ms step-end calc(var(--shelfgrid-ppo-d) * 2);
+}
+.shelfgrid-ps-popout-item,
+.shelfgrid-ppo__next {
+	opacity: 0;
+	transition: opacity var(--shelfgrid-ppo-d);
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ps-popout-item,
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__next {
+	opacity: 1;
+	transition-delay: calc(var(--shelfgrid-ppo-d) * 3);
+}
+.shelfgrid-ps-popout-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-popout-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+:where(.shelfgrid-ps-popout-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-ppo .shelfgrid-layer { opacity: 0; }
+
+/* "next" link: text, a line and a chevron that stretch on hover. */
+.shelfgrid-ppo__next {
+	position: absolute;
+	z-index: 3;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.shelfgrid-ppo__next::after {
+	content: "";
+	position: absolute;
+	top: 55%;
+	left: 2.65em;
+	width: 3.97em;
+	height: 1px;
+	background: currentColor;
+	transform: translateY(-50%);
+	transform-origin: 0 50%;
+	transition: transform 900ms var(--shelfgrid-ppo-e);
+}
+.shelfgrid-ppo__next::before {
+	content: "";
+	position: absolute;
+	top: 57%;
+	left: 6.6em;
+	width: 0.44em;
+	height: 0.44em;
+	border-top: 1px solid currentColor;
+	border-right: 1px solid currentColor;
+	transform: translateY(-50%) rotate(45deg);
+	transition: transform 900ms var(--shelfgrid-ppo-e);
+}
+.shelfgrid-ppo__next:hover::after,
+.shelfgrid-ppo__next:focus-visible::after { transform: translateY(-50%) scaleX(1.5); transition-duration: 1200ms; }
+.shelfgrid-ppo__next:hover::before,
+.shelfgrid-ppo__next:focus-visible::before { transform: translateX(1.98em) translateY(-50%) rotate(45deg); transition-duration: 1200ms; }
+.shelfgrid-ppo__next:focus-visible { outline: 1px dashed currentColor; outline-offset: 4px; }
+
+/* Page-body backdrop: a fixed layer behind the page, same classes. */
+.shelfgrid-ppo-body {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	background: var(--shelfgrid-ppo-bg);
+	pointer-events: none;
+}
+html.shelfgrid-ppo-has-body,
+html.shelfgrid-ppo-has-body body { background: transparent !important; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ppo, .shelfgrid-ppo-body { --shelfgrid-ppo-d: 1ms !important; }
+}
+
+/* Editor canvas: one item at a time over its image (height from the Height control). */
+.editor-styles-wrapper .shelfgrid-nested--ps-popout { position: relative; overflow: hidden; background: var(--shelfgrid-ppo-bg, #777); }
+.editor-styles-wrapper .shelfgrid-nested--ps-popout > .shelfgrid-ps-popout-item {
+	max-width: none;
+	margin: 0;
+	opacity: 1;
+	background-size: cover;
+	background-position: center;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-popout > .shelfgrid-ps-popout-item.is-nested-inactive { display: none !important; }
+
+
+/* ------------------------------------------------------------------ */
+/* Slider Shape (SVG decoration) + pointer drift (Marpixel)            */
+/* Behaviour and structure only: scale and the intro timing / start    */
+/* pose are Style tab control defaults in blocks/shape/block.php,      */
+/* written per block into the post CSS.                                */
+/* ------------------------------------------------------------------ */
+.shelfgrid-ps-shape--fit-cover {
+	position: absolute !important;
+	inset: 0;
+	z-index: 0;
+	width: auto !important;
+	max-width: none !important;
+	margin: 0 !important;
+	pointer-events: none;
+}
+.shelfgrid-ps-shape__inner,
+.shelfgrid-ps-shape__inner > svg {
+	display: block;
+	width: 100%;
+}
+.shelfgrid-ps-shape--fit-cover .shelfgrid-ps-shape__inner,
+.shelfgrid-ps-shape--fit-cover .shelfgrid-ps-shape__inner > svg {
+	height: 100%;
+}
+.shelfgrid-ps-shape__inner > svg {
+	overflow: visible;
+}
+/* Off the active slide the intro restarts at once. */
+.splide__slide:not(.is-active) .shelfgrid-ps-shape--intro-yes .shape-line {
+	transition-delay: 0s;
+}
+.splide__slide:not(.is-active) .shelfgrid-ps-shape--intro-yes .shape-color {
+	opacity: 0;
+	transition-delay: 0s;
+}
+[data-shelfgrid-magnet] {
+	transition: translate 3s cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: translate;
+}
+.shelfgrid-ps--drift .shelfgrid-prime-slide > .shelfgrid-ps-bg {
+	scale: 1.05;
+}
+@media (prefers-reduced-motion: reduce) {
+	/* Three classes: beats the per-block transition controls. */
+	.shelfgrid-ps-shape.shelfgrid-ps-shape--intro-yes .shape-line,
+	.shelfgrid-ps-shape.shelfgrid-ps-shape--intro-yes .shape-color { transition: none; }
+}
+
+/* Pagination "track": one bar, the active segment lit (Forgex) */
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__list {
+	flex-wrap: nowrap;
+	gap: 0;
+	min-height: 0;
+	width: var(--shelfgrid-ps-np-bar, 300px);
+	height: var(--shelfgrid-ps-np-size, 4px);
+	border-radius: 8px;
+	background: var(--shelfgrid-ps-np-track, rgba(255, 255, 255, 0.2));
+}
+.shelfgrid-ps-nav-pag--track.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__list {
+	width: var(--shelfgrid-ps-np-size, 4px);
+	height: var(--shelfgrid-ps-np-bar, 300px);
+}
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__list li {
+	flex: 1 1 0;
+	align-self: stretch;
+}
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__item {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border-radius: 8px;
+	background: var(--shelfgrid-ps-np-active, #ffffff);
+	opacity: 0;
+	transform: none;
+	transition: opacity 1s cubic-bezier(0.55, 0.085, 0, 0.99);
+}
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__item.is-active {
+	background: var(--shelfgrid-ps-np-active, #ffffff);
+	opacity: 1;
+	transform: none;
+}
+
+
+/* Ken Burns once-only entrances (Tekz 4 / Tekz 5) */
+.shelfgrid-ps-kb--spin-settle > .shelfgrid-ps-bg { transform: scale(var(--shelfgrid-ps-kb-from, 1.5)) rotate(var(--shelfgrid-ps-kb-rot, 15deg)); }
+.splide__slide.is-active > .shelfgrid-ps-kb--spin-settle > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--spin-settle > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-spin-settle var(--shelfgrid-ps-kb-dur, 1.5s) ease-in-out var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-spin-settle { from { transform: scale(var(--shelfgrid-ps-kb-from, 1.5)) rotate(var(--shelfgrid-ps-kb-rot, 15deg)); } to { transform: none; } }
+.shelfgrid-ps-kb--unblur > .shelfgrid-ps-bg { transform-origin: left center; transform: scaleX(1.5); filter: blur(108px); }
+.splide__slide.is-active > .shelfgrid-ps-kb--unblur > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--unblur > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-unblur-f var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.4, 0, 0.2, 1) var(--shelfgrid-ps-kb-delay, 0s) both,
+		shelfgrid-ps-kb-unblur-t var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.4, -0.2, 0.1, 0.48) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-unblur-f { from { filter: blur(108px); } to { filter: blur(0); } }
+@keyframes shelfgrid-ps-kb-unblur-t { from { transform: scaleX(1.5); } to { transform: none; } }
+.shelfgrid-ps-kb--unblur, .shelfgrid-ps-kb--spin-settle { overflow: hidden; }
+
+/* Split units grow from their left edge (Blur / Flip Stretch) */
+[data-shelfgrid-anim="blur-stretch"] .shelfgrid-ps-unit,
+[data-shelfgrid-anim="flip-stretch"] .shelfgrid-ps-unit { transform-origin: left center; }
+
+/* Ken Burns "unblur-up" (Cargozen): blurred + stretched up from the bottom, once */
+.shelfgrid-ps-kb--unblur-up > .shelfgrid-ps-bg { transform-origin: center bottom; transform: scaleY(1.5); filter: blur(108px); }
+.splide__slide.is-active > .shelfgrid-ps-kb--unblur-up > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--unblur-up > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-unblur-f var(--shelfgrid-ps-kb-dur, 1s) cubic-bezier(0.4, 0, 0.2, 1) var(--shelfgrid-ps-kb-delay, 0s) both,
+		shelfgrid-ps-kb-unblur-y var(--shelfgrid-ps-kb-dur, 1s) cubic-bezier(0.4, -0.2, 0.1, 0.48) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-unblur-y { from { transform: scaleY(1.5); } to { transform: none; } }
+.shelfgrid-ps-kb--unblur-up { overflow: hidden; }
+[data-shelfgrid-anim="grow-up"] .shelfgrid-ps-unit { transform-origin: center bottom; }
+
+/* Pagination "tabs": slide titles as stacked tabs (Cargozen) */
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__list { gap: var(--shelfgrid-ps-np-gap, 0px); align-items: flex-end; }
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__item {
+	width: var(--shelfgrid-ps-np-tab-w, 175px);
+	height: var(--shelfgrid-ps-np-tab-h, 80px);
+	display: flex;
+	align-items: center;
+	padding: 0 15px 0 48px;
+	border-radius: 5px;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.12));
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	text-align: left;
+	transform: translateX(25px);
+	transition: all 500ms ease-in-out;
+}
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__item.is-active {
+	width: var(--shelfgrid-ps-np-tab-wa, 190px);
+	background: var(--shelfgrid-ps-np-active, #ff3346);
+	transform: translateX(10px);
+}
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__label { position: relative; max-width: 55px; line-height: 1.31; }
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__label::before {
+	content: "";
+	position: absolute;
+	top: 15px;
+	left: -25px;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.36);
+}
+
+/* Pagination "ring" (Agenriver): dots; the active one draws a ring over --shelfgrid-ps-np-ring-dur */
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__list { gap: var(--shelfgrid-ps-np-gap, 3px); }
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: 24px;
+	height: 24px;
+	border-radius: 0;
+	background: none;
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item.is-active { background: none; transform: none; }
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 9px;
+	left: 9px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.4));
+	transition: transform 500ms ease-in-out;
+}
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item.is-active::before { transform: scale(0); }
+.shelfgrid-ps-nav-pag__ring { position: absolute; inset: 0; width: 24px; height: 24px; fill: none; transform: scale(0); transition: transform 500ms ease-in-out; }
+.shelfgrid-ps-nav-pag__ring circle { stroke-width: 2.5; stroke-dasharray: 90px; }
+.shelfgrid-ps-nav-pag__ring circle:first-child { stroke: rgba(255, 255, 255, 0.1); stroke-dashoffset: 0; }
+.shelfgrid-ps-nav-pag__ring circle + circle { stroke: var(--shelfgrid-ps-np-active, #fff); stroke-linecap: round; stroke-dashoffset: 90px; }
+.is-active > .shelfgrid-ps-nav-pag__ring { transform: scale(1); }
+.is-active > .shelfgrid-ps-nav-pag__ring circle + circle {
+	animation: shelfgrid-ps-ring-fill var(--shelfgrid-ps-np-ring-dur, 7s) cubic-bezier(0.216, 0.416, 0.25, 1) var(--shelfgrid-ps-np-ring-delay, 1s) both;
+}
+@keyframes shelfgrid-ps-ring-fill { from { stroke-dashoffset: 90px; } to { stroke-dashoffset: 0; } }
+
+
+/* ------------------------------------------------------------------ */
+/* Slider Progress Tabs (Pixify): ring + slide title per tab.          */
+/* Behaviour and structure only: the bar, tab and ring looks are       */
+/* Style-tab control defaults written per block                        */
+/* (blocks/progress/block.php); no rule here may set a value a control */
+/* owns. --shelfgrid-pspt-dur is set by slider.js.                     */
+/* ------------------------------------------------------------------ */
+.shelfgrid-ps-nav-progress { display: flex; justify-content: center; }
+.shelfgrid-pspt__list.shelfgrid-ps-nav-pag__list {
+	display: flex;
+	flex-wrap: nowrap;
+	width: 100%;
+	margin: 0;
+	list-style: none;
+}
+.shelfgrid-pspt--dir-column .shelfgrid-pspt__list { flex-direction: column; width: auto; }
+.shelfgrid-pspt--equal-yes .shelfgrid-pspt__list > li { flex: 1 1 0; min-width: 0; }
+.shelfgrid-pspt__list > li { display: flex; }
+.shelfgrid-pspt__list .shelfgrid-ps-nav-pag__item.shelfgrid-pspt__tab {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: auto;
+	border: 0;
+	font: inherit;
+	text-align: left;
+	transform: none;
+	cursor: pointer;
+	transition: background-color 0.4s cubic-bezier(0.216, 0.416, 0.25, 1), color 0.4s cubic-bezier(0.216, 0.416, 0.25, 1);
+}
+.shelfgrid-pspt__list .shelfgrid-ps-nav-pag__item.shelfgrid-pspt__tab.is-active { transform: none; }
+.shelfgrid-pspt__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shelfgrid-pspt__ring { flex-grow: 0; flex-shrink: 0; fill: none; }
+.shelfgrid-pspt__ring circle { stroke-dasharray: 90px; transition: stroke 0.4s; }
+.shelfgrid-pspt__ring circle:first-child { stroke-dashoffset: 0; }
+.shelfgrid-pspt__ring circle + circle { stroke-linecap: round; stroke-dashoffset: 90px; }
+.is-active > .shelfgrid-pspt__ring circle + circle { animation: shelfgrid-ps-ring-fill var(--shelfgrid-pspt-dur, 5s) cubic-bezier(0.216, 0.416, 0.25, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+	.is-active > .shelfgrid-pspt__ring circle + circle { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Ken Burns "circle-reveal" (Pixify): drops in inside a small circle, then the circle opens */
+.shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg {
+	clip-path: circle(var(--shelfgrid-ps-kb-r0, 20%) at var(--shelfgrid-ps-kb-x0, 70%) 50%);
+	transform: translateY(-100%);
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-drop var(--shelfgrid-ps-kb-dur, 1s) cubic-bezier(0.19, 1, 0.22, 1) var(--shelfgrid-ps-kb-delay, 0s) both,
+		shelfgrid-ps-kb-open var(--shelfgrid-ps-kb-dur, 1s) ease calc(var(--shelfgrid-ps-kb-delay, 0s) + var(--shelfgrid-ps-kb-dur, 1s)) both;
+}
+@keyframes shelfgrid-ps-kb-drop { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes shelfgrid-ps-kb-open {
+	from { clip-path: circle(var(--shelfgrid-ps-kb-r0, 20%) at var(--shelfgrid-ps-kb-x0, 70%) 50%); }
+	to { clip-path: circle(var(--shelfgrid-ps-kb-r1, 60.6%) at var(--shelfgrid-ps-kb-x1, 67%) 50%); }
+}
+.shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg::after { content: ""; position: absolute; inset: 0; background: var(--shelfgrid-ps-kb-tint, transparent); mix-blend-mode: multiply; }
+[data-shelfgrid-anim="tilt-up"], [data-shelfgrid-anim="tilt-up"] .shelfgrid-ps-unit { transform-origin: left bottom; }
+
+[data-shelfgrid-anim="stretch-in"], [data-shelfgrid-anim="stretch-in"] .shelfgrid-ps-unit { transform-origin: left center; }
+
+/* Ken Burns "soft-focus" (Agenriver financial): slightly zoomed + blurred from the left, settles */
+.shelfgrid-ps-kb--soft-focus > .shelfgrid-ps-bg { transform-origin: left center; transform: scale(var(--shelfgrid-ps-kb-from, 1.1)); filter: blur(5px); }
+.splide__slide.is-active > .shelfgrid-ps-kb--soft-focus > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--soft-focus > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-soft var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.2, 0.8, 0.2, 1) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-soft { from { transform: scale(var(--shelfgrid-ps-kb-from, 1.1)); filter: blur(5px); } to { transform: none; filter: blur(0); } }
+
+/* Pagination "pill" (Appica): dots; the active one stretches and a fill runs with the autoplay */
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__list { gap: var(--shelfgrid-ps-np-gap, 8px); justify-content: flex-start; }
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: var(--shelfgrid-ps-np-size, 6px);
+	height: var(--shelfgrid-ps-np-size, 6px);
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.25));
+	transform: none;
+	transition: width 0.4s ease;
+}
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__item.is-active { width: var(--shelfgrid-ps-np-pill, 40px); background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.25)); transform: none; }
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__item.is-active::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--shelfgrid-ps-np-active, #fff);
+	animation: shelfgrid-ps-pill-fill var(--shelfgrid-ps-np-fill-dur, 0ms) linear both;
+}
+@keyframes shelfgrid-ps-pill-fill { from { transform: translateX(-100%); } to { transform: none; } }
+
+/* Transition "cards" (Swiper cards effect): one stacked deck */
+.shelfgrid-ps--cards .shelfgrid-ps-splide { perspective: 1200px; }
+.shelfgrid-ps--cards .splide__track { overflow: visible; }
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__list { position: relative; transform-style: preserve-3d; }
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__slide,
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__slide.is-active {
+	position: absolute !important;
+	top: 0;
+	left: 50% !important;
+	width: var(--shelfgrid-ps-card-w, 400px) !important;
+	margin-left: calc(var(--shelfgrid-ps-card-w, 400px) / -2) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	transform: none !important;
+	transform-style: preserve-3d;
+	transition: none !important;
+}
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__slide.is-active { position: relative !important; }
+.shelfgrid-ps--cards .splide__slide.is-card-hidden { visibility: hidden !important; }
+.shelfgrid-ps--cards .shelfgrid-prime-slide { overflow: hidden; backface-visibility: hidden; will-change: transform; transform-origin: center bottom; }
+.shelfgrid-ps-cards-shadow { position: absolute; inset: 0; z-index: 20; opacity: 0; pointer-events: none; border-radius: inherit; }
+
+/* Cards › Fan: no inner shading, clickable side cards, ghosts never active */
+.shelfgrid-ps--fan-on .splide__slide:not(.is-active) { cursor: pointer; }
+.shelfgrid-ps--fan-on .shelfgrid-ps-fan-ghost { pointer-events: auto; }
+.shelfgrid-ps--fan-on .shelfgrid-ps-cards-shadow { display: none; }
+
+/* Fade in boxes (Slider Revolution random boxes) */
+.shelfgrid-ps--boxes-on .splide__slide { transition: none !important; }
+.shelfgrid-ps--boxes-on .splide__slide.is-boxes-under { opacity: 1 !important; visibility: visible !important; z-index: 0 !important; }
+.shelfgrid-ps--boxes-on .splide__slide.is-active { z-index: 1; }
+.shelfgrid-ps--boxes-on .is-boxes-under .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-boxes) { filter: opacity(0); transition: filter .6s ease; }
+.shelfgrid-ps-boxes { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.shelfgrid-ps-boxes > div { position: absolute; overflow: hidden; }
+.shelfgrid-ps-boxes > div > div { position: absolute; will-change: transform, opacity; }

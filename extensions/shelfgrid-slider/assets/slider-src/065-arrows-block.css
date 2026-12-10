@@ -1,0 +1,42 @@
+/* ------------------------------------------------------------------ */
+/* Slider Arrows block: behaviour and structure only. Sizes, colours,  */
+/* spacing and the divider are Style-tab control defaults written per */
+/* block (blocks/arrows/block.php); no rule here may set a value a     */
+/* control owns. The shape presets (radius, "Icon only") stay here.   */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-nav-arrows__inner {
+	align-items: center;
+}
+.shelfgrid-ps-nav-arrows--column .shelfgrid-ps-nav-arrows__inner {
+	flex-direction: column;
+}
+.shelfgrid-ps-nav-arrow {
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	border-style: solid;
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+.shelfgrid-ps-nav-arrow svg {
+	transition: transform 0.25s ease;
+}
+.shelfgrid-ps-nav-arrow--prev:hover svg { transform: translateX(-2px); }
+.shelfgrid-ps-nav-arrow--next:hover svg { transform: translateX(2px); }
+.shelfgrid-ps-nav-arrow:disabled { cursor: default; }
+
+/* Shape presets */
+.shelfgrid-ps-nav-arrows .shelfgrid-ps-nav-arrow { border-radius: 50%; }
+.shelfgrid-ps-nav-arrows--shape-rounded .shelfgrid-ps-nav-arrow { border-radius: 10px; }
+.shelfgrid-ps-nav-arrows--shape-square .shelfgrid-ps-nav-arrow { border-radius: 0; }
+.shelfgrid-ps-nav-arrows--shape-plain .shelfgrid-ps-nav-arrow,
+.shelfgrid-ps-nav-arrows--shape-plain .shelfgrid-ps-nav-arrow:hover:not(:disabled) {
+	width: auto;
+	height: auto;
+	padding: 4px;
+	border-color: transparent;
+	background: transparent;
+}

@@ -1,0 +1,65 @@
+/*
+ * Grid / carousel layout shared by the blocks using the Carousel_Layout trait. Loaded after
+ * Splide's core stylesheet. Columns and gap come from --shelfgrid-cols / --shelfgrid-gap on the block
+ * wrapper; arrows sit at --shelfgrid-arrow-x (horizontal offset) and --shelfgrid-arrow-y (from the top).
+ *
+ * Arrow and dot defaults use normal specificity (not :where) to beat themes' global button and
+ * button:hover styles; the style controls write one class more (.shelfgrid-carousel .splide__arrow).
+ */
+
+/* ---- Grid ------------------------------------------------------------ */
+.shelfgrid-grid { grid-template-columns: repeat(var(--shelfgrid-cols, 4), minmax(0, 1fr)); gap: var(--shelfgrid-gap, 20px); }
+
+/* ---- Carousel -------------------------------------------------------- */
+/* Splide's core CSS hides .splide until it mounts; show it laid out like the grid's first row
+   instead (no JS, editor preview, the moment before mount), so nothing jumps. */
+.shelfgrid-carousel.splide { visibility: visible; }
+.shelfgrid-carousel:not(.is-initialized) .splide__track { overflow: hidden; }
+.shelfgrid-carousel:not(.is-initialized) .splide__list { display: flex; gap: var(--shelfgrid-gap, 20px); }
+.shelfgrid-carousel:not(.is-initialized) .splide__slide { flex: 0 0 calc((100% - (var(--shelfgrid-cols, 4) - 1) * var(--shelfgrid-gap, 20px)) / var(--shelfgrid-cols, 4)); }
+.shelfgrid-carousel .splide__list { margin: 0 !important; padding: 0 !important; list-style: none; }
+.shelfgrid-carousel .splide__slide { margin-top: 0; margin-bottom: 0; }
+
+/* Arrows: plain chevrons beside the items. */
+.shelfgrid-carousel .splide__arrow {
+	position: absolute; z-index: 3; top: var(--shelfgrid-arrow-y, 50%);
+	display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; padding: 0;
+	border: 0; border-radius: 0; box-shadow: none; cursor: pointer; transform: translateY(-50%); transition: opacity .25s, color .25s, background-color .25s;
+}
+.shelfgrid-carousel .splide__arrow,
+.shelfgrid-carousel .splide__arrow:hover,
+.shelfgrid-carousel .splide__arrow:focus { background-color: transparent; color: #333; }
+.shelfgrid-carousel .splide__arrow--prev { left: var(--shelfgrid-arrow-x, -28px); }
+.shelfgrid-carousel .splide__arrow--next { right: var(--shelfgrid-arrow-x, -28px); }
+.shelfgrid-carousel .splide__arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.shelfgrid-carousel .splide__arrow--prev svg { transform: scaleX(-1); }
+.shelfgrid-carousel .splide__arrow:disabled { opacity: .25; cursor: default; }
+.shelfgrid-carousel--arrows-hover .splide__arrow { opacity: 0; }
+.shelfgrid-carousel--arrows-hover:hover .splide__arrow,
+.shelfgrid-carousel--arrows-hover:focus-within .splide__arrow { opacity: 1; }
+.shelfgrid-carousel--arrows-hover:hover .splide__arrow:disabled { opacity: .25; }
+@media (hover: none) {
+	.shelfgrid-carousel--arrows-hover .splide__arrow { opacity: 1; }
+}
+/* Tablet / phone: arrows sit over the items (blocks default --shelfgrid-arrow-x to 4px there on
+   their wrapper, where the Horizontal Offset control writes it too), so give them a backing. */
+@media (max-width: 1024px) {
+	.shelfgrid-carousel .splide__arrow { border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+	.shelfgrid-carousel .splide__arrow,
+	.shelfgrid-carousel .splide__arrow:hover,
+	.shelfgrid-carousel .splide__arrow:focus { background-color: rgba(255, 255, 255, .92); }
+	.shelfgrid-carousel .splide__arrow svg { width: 18px; height: 18px; }
+}
+
+/* Dots. */
+.shelfgrid-carousel .splide__pagination { position: static; display: flex; justify-content: center; gap: 6px; margin: 15px 0 0; padding: 0; list-style: none; }
+.shelfgrid-carousel .splide__pagination li { margin: 0; line-height: 0; }
+.shelfgrid-carousel .splide__pagination__page { display: block; width: 8px; height: 8px; margin: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer; opacity: 1; transition: background-color .25s, transform .25s; }
+.shelfgrid-carousel .splide__pagination__page,
+.shelfgrid-carousel .splide__pagination__page:hover,
+.shelfgrid-carousel .splide__pagination__page:focus { background-color: #d5d5d5; }
+.shelfgrid-carousel .splide__pagination__page.is-active { background-color: #333; transform: scale(1.25); }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-carousel .splide__arrow { transition: none; }
+}

@@ -1,0 +1,37 @@
+/*
+ * Product Bento: behaviour and structure only. Every colour, size, spacing and font of the bento
+ * look is a Style tab control default in block.php (written per block into the post CSS), the
+ * columns and gap included. Don't add a look here: give it a control with a default. No rule here
+ * may set a value a control owns (a stronger rule would beat the user's setting).
+ *
+ * Kept here: the grid and the hero tile's spans, the hero's fill-the-tile image, motion.
+ */
+
+.shelfgrid-bento__grid { grid-auto-flow: dense; }
+/* Hero: 2 × 2 from 1025px, 2 columns wide on tablet, a normal tile on phones. */
+.shelfgrid-bento__grid.has-featured .is-featured { grid-column: span 2; }
+@media (min-width: 1025px) {
+	.shelfgrid-bento__grid.has-featured .is-featured { grid-row: span 2; }
+}
+@media (max-width: 767px) {
+	.shelfgrid-bento__grid.has-featured .is-featured { grid-column: auto; }
+}
+
+.shelfgrid-bento { transition: border-color .25s, box-shadow .3s, transform .3s; }
+.shelfgrid-bento__media { position: relative; }
+
+.shelfgrid-bento__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-bento__meta { align-items: center; justify-content: space-between; }
+.shelfgrid-bento__foot { align-items: center; justify-content: space-between; margin-top: auto; }
+.shelfgrid-bento__actions { align-items: center; }
+
+/* ---- Hero tile: the image grows to fill the tile, the text keeps its height ---- */
+.shelfgrid-bento.is-featured .shelfgrid-bento__media { flex: 1 1 auto; display: flex; }
+.shelfgrid-bento.is-featured .shelfgrid-kc__media { flex: 1 1 auto; aspect-ratio: auto; }
+.shelfgrid-bento.is-featured .shelfgrid-kc__media img,
+.shelfgrid-bento.is-featured .shelfgrid-kc__media .shelfgrid-kc__img2 { position: absolute; inset: 0; }
+.shelfgrid-bento.is-featured .shelfgrid-bento__body { flex: 0 0 auto; }
+.shelfgrid-bento .shelfgrid-bento__actions .shelfgrid-kc__cart--pill { display: inline-flex; align-items: center; margin: 0; border: 0; white-space: nowrap; transition: background-color .2s, transform .15s; }
+@media (max-width: 480px) {
+	.shelfgrid-bento.is-featured .shelfgrid-bento__foot { flex-wrap: wrap; }
+}

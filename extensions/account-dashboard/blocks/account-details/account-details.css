@@ -1,0 +1,24 @@
+/*
+ * Account Details: structure only. The card, fields, password box, button and spacing are Style
+ * tab control defaults in block.php. The hint and the password box are hidden here and shown by
+ * their switches (display: block / flex written per block).
+ */
+.shelfgrid-account-details .shelfgrid-account-details__intro { margin-top: 0; }
+.shelfgrid-account-details .woocommerce-EditAccountForm { display: flex; flex-wrap: wrap; margin: 0; }
+.shelfgrid-account-details .woocommerce-EditAccountForm .clear { display: none; }
+.shelfgrid-account-details .woocommerce-EditAccountForm > p,
+.shelfgrid-account-details .woocommerce-EditAccountForm fieldset,
+.shelfgrid-account-details .woocommerce-EditAccountForm .form-row { flex: 1 1 100%; float: none; width: auto; margin: 0; padding: 0; }
+.shelfgrid-account-details .woocommerce-EditAccountForm .form-row-first,
+.shelfgrid-account-details .woocommerce-EditAccountForm .form-row-last { flex-basis: 220px; }
+.shelfgrid-account-details .woocommerce-EditAccountForm fieldset { display: none; flex-wrap: wrap; min-width: 0; }
+.shelfgrid-account-details .woocommerce-EditAccountForm legend { float: left; width: 100%; margin: 0 0 4px; padding: 0; }
+.shelfgrid-account-details .woocommerce-EditAccountForm label { display: block; margin-bottom: 6px; }
+.shelfgrid-account-details .woocommerce-EditAccountForm .input-text { width: 100%; box-sizing: border-box; }
+.shelfgrid-account-details .woocommerce-EditAccountForm .password-input { display: block; position: relative; }
+.shelfgrid-account-details #account_display_name_description { display: none; margin-top: 6px; }
+.shelfgrid-account-details #account_display_name_description em { font-style: normal; }
+.shelfgrid-account-details .woocommerce-EditAccountForm button[name="save_account_details"] { border: 0; cursor: pointer; transition: color .2s, background-color .2s; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-details .woocommerce-EditAccountForm button[name="save_account_details"] { transition: none; }
+}

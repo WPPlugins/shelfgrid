@@ -1,0 +1,57 @@
+/*
+ * Product Polaroid: behaviour and structure only. Every colour, size, spacing and shadow of the
+ * print look is a Style tab control default in block.php (written per block into the post CSS).
+ * Don't add a look here: give it a control with a default. No rule here may set a value a control
+ * owns (a stronger rule would beat the user's setting).
+ *
+ * Kept here: the per-card tilt (--pl-rot / --pl-tape-rot come from the block's markup, a fixed
+ * list so the page never reshuffles), the tape's torn shape, the hover straighten and the icons
+ * sliding in, positioning and motion.
+ */
+
+/* ---- The print: tilted, its own stacking context; the hovered print sits above the others ---- */
+.shelfgrid-polaroid { isolation: isolate; transform: rotate(var(--pl-rot, 0deg)); transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s; }
+@media (hover: hover) {
+	.shelfgrid-polaroid:hover { z-index: 2; }
+}
+/* Washi tape across the top edge. */
+.shelfgrid-polaroid.has-tape::before {
+	content: ""; position: absolute; z-index: 4; left: 50%;
+	clip-path: polygon(3% 8%, 97% 0, 100% 92%, 1% 100%);
+	transform: translateX(-50%) rotate(var(--pl-tape-rot, -3deg));
+}
+
+/* Photo: colours come up on hover (Image > Faded Print / Hover Zoom). */
+.shelfgrid-polaroid__photo { position: relative; }
+.shelfgrid-polaroid .shelfgrid-kc__media img { transition: opacity .45s ease, transform .8s cubic-bezier(.2, .7, .2, 1), filter .6s ease; }
+
+/* Wishlist + quick view slide in over the photo; always shown on touch screens; tooltips open to the left. */
+.shelfgrid-polaroid__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-polaroid .shelfgrid-polaroid__icons .shelfgrid-kc__icon { opacity: 0; transform: translateX(8px); }
+.shelfgrid-polaroid .shelfgrid-polaroid__icons .shelfgrid-kc__icon:nth-child(2) { transition-delay: .05s; }
+.shelfgrid-polaroid:hover .shelfgrid-polaroid__icons .shelfgrid-kc__icon,
+.shelfgrid-polaroid:focus-within .shelfgrid-polaroid__icons .shelfgrid-kc__icon,
+.shelfgrid-polaroid .shelfgrid-polaroid__icons .shelfgrid-kc__wish.is-active { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-polaroid .shelfgrid-polaroid__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+@media (hover: hover) {
+	.shelfgrid-polaroid .shelfgrid-polaroid__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-polaroid .shelfgrid-polaroid__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* ---- Caption on the deep bottom border ---------------------------------- */
+.shelfgrid-polaroid__caption { align-items: flex-end; justify-content: space-between; flex: 1 1 auto; }
+.shelfgrid-polaroid__words { flex-direction: column; min-width: 0; }
+.shelfgrid-polaroid__meta { flex-wrap: wrap; align-items: baseline; }
+
+/* Round "+" add to cart: the plus spins on hover. */
+.shelfgrid-polaroid .shelfgrid-kc__cart--round svg { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.shelfgrid-polaroid .shelfgrid-kc__cart--round:hover svg { transform: rotate(90deg); }
+
+/* Reduced motion: straight prints that don't move (one class stronger than the Lift control). */
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-product-polaroid .shelfgrid-polaroid.shelfgrid-kc,
+	.shelfgrid-product-polaroid .shelfgrid-polaroid.shelfgrid-kc:hover { transform: none; transition: box-shadow .3s; }
+	.shelfgrid-polaroid .shelfgrid-kc__media img { transition: none; }
+}

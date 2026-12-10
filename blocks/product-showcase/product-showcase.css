@@ -1,0 +1,113 @@
+/*
+ * Product Showcase: behaviour and structure only. Every colour, size, spacing, font and shadow
+ * of the cards (and the columns and gap) is a Style tab control default in block.php, written per
+ * block into the post CSS. Don't add a look here: give it a control with a default. No rule here
+ * may set a value a control owns (a stronger rule would beat the user's setting); narrow screens
+ * use the controls' tablet / mobile values. Resets that fight theme styles (ins/del, links,
+ * buttons, headings) keep normal specificity.
+ */
+
+.shelfgrid-product-showcase *,
+.shelfgrid-product-showcase *::before,
+.shelfgrid-product-showcase *::after { box-sizing: border-box; }
+/* ---- Grid ------------------------------------------------------------ */
+.shelfgrid-sc { min-width: 0; }
+
+/* ---- Card ------------------------------------------------------------ */
+.shelfgrid-sc__inner { position: relative; flex-direction: column; height: 100%; transition: box-shadow .3s, transform .3s, border-color .3s; }
+
+.shelfgrid-sc__thumb { position: relative; overflow: hidden; }
+.shelfgrid-sc__media { display: block; }
+.shelfgrid-product-showcase .shelfgrid-sc__media img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+
+/* Gallery arrows and bars (assets/js/hover-gallery.js): shown while the image is hovered. */
+.shelfgrid-sc__nav { position: absolute; z-index: 3; top: 50%; left: 0; right: 0; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
+.shelfgrid-product-showcase .shelfgrid-sc__arrow { align-items: center; justify-content: center; margin: 0; padding: 0;
+	border: 0; background: none; cursor: pointer; opacity: 0; pointer-events: auto; transition: opacity .3s, color .2s;
+}
+.shelfgrid-sc__bars { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; gap: 4px; opacity: 0; transition: opacity .3s; }
+.shelfgrid-sc__bars span { flex: 1 1 0; opacity: .2; transition: opacity .25s; }
+.shelfgrid-sc__bars span.is-active { opacity: 1; }
+.shelfgrid-sc__thumb:hover .shelfgrid-sc__arrow,
+.shelfgrid-sc__thumb:hover .shelfgrid-sc__bars { opacity: 1; }
+@media (hover: none) { .shelfgrid-product-showcase .shelfgrid-sc__arrow { opacity: 1; } }
+
+/* Labels: a column in the top left corner of the image. */
+.shelfgrid-sc__labels { position: absolute; z-index: 3; flex-direction: column; align-items: flex-start; pointer-events: none; }
+.shelfgrid-sc__label { display: block; text-align: center; }
+
+/* Hover buttons: a box on the right of the image that slides in on hover. */
+.shelfgrid-sc__actions {
+	position: absolute; z-index: 4; flex-direction: column;
+	opacity: 0; transform: translateX(10px); transition: opacity .3s, transform .3s;
+}
+.shelfgrid-sc__inner:hover .shelfgrid-sc__actions,
+.shelfgrid-sc__inner:focus-within .shelfgrid-sc__actions { opacity: 1; transform: none; }
+@media (hover: none) { .shelfgrid-sc__actions { opacity: 1; transform: none; } }
+.shelfgrid-product-showcase .shelfgrid-sc__action { align-items: center; justify-content: center; text-decoration: none; transition: color .2s; }
+.shelfgrid-sc__action--wishlist a,
+.shelfgrid-sc__action--wishlist .yith-wcwl-add-to-wishlist { margin: 0 !important; color: inherit; font-size: 0; line-height: 0; }
+.shelfgrid-sc__action--wishlist i,
+.shelfgrid-sc__action--wishlist svg { margin: 0 !important; }
+
+/* ---- Body ------------------------------------------------------------ */
+.shelfgrid-sc__body { flex-direction: column; flex: 1 1 auto; min-width: 0; }
+/* The -3px margins trim the text lines' leading, so the part gaps measure from the letters. */
+.shelfgrid-product-showcase .shelfgrid-sc__title { margin: -3px 0; padding: 0; }
+.shelfgrid-product-showcase .shelfgrid-sc__title a { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; text-decoration: none; transition: color .25s; }
+
+.shelfgrid-product-showcase .shelfgrid-sc__cats { margin: -3px 0; }
+.shelfgrid-product-showcase .shelfgrid-sc__cats a { text-decoration: none; transition: color .25s; }
+
+/* Stars: the "on" row is clipped to the average. */
+.shelfgrid-sc__rating { position: relative; align-self: flex-start; line-height: 0; }
+.shelfgrid-sc__stars-on { position: absolute; top: 0; left: 0; overflow: hidden; white-space: nowrap; }
+.shelfgrid-sc__rating svg { flex: none; }
+
+.shelfgrid-product-showcase .shelfgrid-sc__stock { align-items: center; margin: -3px 0; }
+.shelfgrid-sc__stock svg { flex: none; }
+
+/* Price row: price left, swatches right. */
+.shelfgrid-sc__price { align-items: center; justify-content: space-between; margin-bottom: -3px; }
+.shelfgrid-product-showcase .shelfgrid-sc__price .price { display: inline; margin: 0; }
+.shelfgrid-product-showcase .shelfgrid-sc__price ins { background: none; text-decoration: none; font-weight: inherit; }
+.shelfgrid-product-showcase .shelfgrid-sc__price del { background: none; opacity: 1; text-decoration: line-through; }
+.shelfgrid-sc__price .screen-reader-text,
+.shelfgrid-sc__swatch .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shelfgrid-sc__swatches { flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.shelfgrid-sc__swatch { position: relative; display: block; flex: none; }
+
+/* ---- Add to cart: full width; on hover the label slides up and the cart icon slides in. */
+.shelfgrid-sc__cart { margin-top: auto; }
+.shelfgrid-product-showcase .shelfgrid-sc__btn {
+	position: relative; display: flex; align-items: center; justify-content: center; width: 100%;
+	margin: 0; overflow: hidden; border: 0;
+	text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color .25s, background-color .25s, box-shadow .25s;
+}
+.shelfgrid-sc__btn-text { display: block; overflow: hidden; text-overflow: ellipsis; transition: opacity .15s, transform .25s; }
+.shelfgrid-sc__btn-icon { position: absolute; inset: 0; align-items: center; justify-content: center; opacity: 0; transform: translateY(100%); transition: opacity .15s, transform .25s; }
+.shelfgrid-sc__btn-icon .shelfgrid-sc__icon-check { display: none; }
+.shelfgrid-sc__btn.has-icon-swap:hover .shelfgrid-sc__btn-text,
+.shelfgrid-sc__btn.has-icon-swap:focus-visible .shelfgrid-sc__btn-text,
+.shelfgrid-sc__btn.loading .shelfgrid-sc__btn-text { opacity: 0; transform: translateY(-100%); }
+.shelfgrid-sc__btn.has-icon-swap:hover .shelfgrid-sc__btn-icon,
+.shelfgrid-sc__btn.has-icon-swap:focus-visible .shelfgrid-sc__btn-icon,
+.shelfgrid-sc__btn.loading .shelfgrid-sc__btn-icon { opacity: 1; transform: none; }
+.shelfgrid-sc__btn.loading { pointer-events: none; }
+.shelfgrid-sc__btn.loading .shelfgrid-sc__icon-cart { animation: shelfgrid-sc-pulse .8s ease-in-out infinite; }
+/* Added: the icon turns into a tick. */
+.shelfgrid-sc__btn.added .shelfgrid-sc__icon-cart { display: none; }
+.shelfgrid-sc__btn.added .shelfgrid-sc__icon-check { display: block; }
+/* wc-add-to-cart.js appends a "View cart" link after the button. */
+.shelfgrid-sc__cart .added_to_cart { display: block; text-align: center; }
+@keyframes shelfgrid-sc-pulse { 50% { transform: scale(.85); } }
+
+/* Notice when the query finds nothing. */
+.shelfgrid-sc-empty { margin: 0; padding: 24px; border-radius: 10px; background: #fff; text-align: center; }
+
+/* Editor preview: links don't navigate. */
+.block-editor-block-list__block .shelfgrid-product-showcase a { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-sc__inner, .shelfgrid-sc__actions, .shelfgrid-sc__btn-text, .shelfgrid-sc__btn-icon { transition: none; }
+}

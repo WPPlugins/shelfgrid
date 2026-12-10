@@ -1,0 +1,77 @@
+/* ------------------------------------------------------------------ */
+/* Sniper: slide titles (hidden data), image window grid lines,        */
+/* Slider Title Track, fraction + bar pagination.                      */
+/* Title Track: behaviour and structure only. Sizes, colours, type and */
+/* the titles in view are Style-tab control defaults written per block */
+/* (blocks/titles/block.php); no rule here may set a value a control   */
+/* owns.                                                               */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-slide-title { display: none !important; }
+.shelfgrid-ps-splide > .splide__track::after {
+	position: absolute;
+	z-index: 3;
+	inset: 0;
+	pointer-events: none;
+}
+
+.shelfgrid-ps-tt {
+	overflow: hidden;
+	width: 100%;
+}
+.shelfgrid-ps-tt__track {
+	will-change: transform;
+}
+.shelfgrid-ps-tt__item {
+	flex-grow: 0;
+	flex-shrink: 0;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition: opacity 0.5s ease;
+}
+.shelfgrid-ps-tt__item.is-active { opacity: 1; cursor: default; }
+.shelfgrid-ps-tt__title {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.shelfgrid-ps-tt--outline .shelfgrid-ps-tt__title {
+	-webkit-text-fill-color: transparent;
+}
+.shelfgrid-ps-tt__hl {
+	transition: color 0.5s ease, -webkit-text-fill-color 0.5s ease;
+}
+/* Editor preview: three sample titles, middle one active. */
+.shelfgrid-ps-tt:not(.is-ready) .shelfgrid-ps-tt__track { justify-content: center; }
+
+/* Slider Pagination "fraction-bar": type is the block's Fraction + Bar Typography control. */
+.shelfgrid-ps-nav-pag__list .shelfgrid-ps-nav-pag__fbar {
+	width: var(--shelfgrid-ps-np-bar, 78px);
+	color: var(--shelfgrid-ps-np-active, currentColor);
+	font-variant-numeric: tabular-nums;
+}
+.shelfgrid-ps-nav-pag__fbar .shelfgrid-ps-nav-pag__cur { justify-self: start; }
+.shelfgrid-ps-nav-pag__fbar .shelfgrid-ps-nav-pag__total { justify-self: end; color: var(--shelfgrid-ps-np-color, currentColor); }
+.shelfgrid-ps-nav-pag__bar {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	height: 3px;
+	margin: 2px 0 -6px;
+	background: var(--shelfgrid-ps-np-track, rgba(255, 255, 255, 0.2));
+}
+.shelfgrid-ps-nav-pag__fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: calc(100% / var(--shelfgrid-ps-np-n, 1));
+	height: 100%;
+	background: var(--shelfgrid-ps-np-active, currentColor);
+	transition: transform 0.6s ease;
+}

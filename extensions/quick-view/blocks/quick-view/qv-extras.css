@@ -1,0 +1,67 @@
+/*
+ * Quick View extras (blocks/quick-view/extras.php): Wishlist & Compare links, Estimated Delivery,
+ * Share, Payment Badges, Product Navigation. Behaviour and structure only. Every colour, size,
+ * spacing and font is a Style tab control default in extras.php (written per block into the post
+ * CSS). Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns.
+ */
+
+/* ---- Wishlist & Compare links ---- */
+.shelfgrid-qv-act { flex-direction: column; align-items: flex-start; }
+.shelfgrid-qv-act--inline .shelfgrid-qv-act { flex-direction: row; flex-wrap: wrap; }
+/* Reset of themes' <button> look. Its font: inherit outranks the Links typography group (as it always has). */
+.shelfgrid-qv-actions .shelfgrid-qv-act .shelfgrid-qv-act__btn,
+.shelfgrid-qv-actions .shelfgrid-qv-act .shelfgrid-qv-act__btn:hover,
+.shelfgrid-qv-actions .shelfgrid-qv-act .shelfgrid-qv-act__btn:focus {
+	display: inline-flex; align-items: center; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+	font: inherit; text-transform: none; letter-spacing: normal; cursor: pointer; transition: color .2s;
+}
+.shelfgrid-qv-act__icon { flex: none; }
+.shelfgrid-qv-act__btn.is-active .shelfgrid-qv-act__icon { fill: currentColor; }
+.shelfgrid-qv-act__btn.shelfgrid-kc__compare.is-active .shelfgrid-qv-act__icon { fill: none; }
+.shelfgrid-qv-act__on,
+.shelfgrid-qv-act__btn.is-active .shelfgrid-qv-act__off { display: none; }
+.shelfgrid-qv-act__btn.is-active .shelfgrid-qv-act__on { display: inline; }
+
+/* ---- Estimated delivery ---- */
+.shelfgrid-qv-delivery .shelfgrid-qv-del { align-items: flex-start; margin: 0; }
+.shelfgrid-qv-del__icon { flex: none; }
+
+/* ---- Share (circle / square: the icon box is round unless square) ---- */
+.shelfgrid-qv-shr { flex-wrap: wrap; align-items: center; }
+.shelfgrid-qv-share .shelfgrid-qv-shr .shelfgrid-qv-shr__item {
+	display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+	line-height: 1; text-decoration: none; cursor: pointer; transition: color .2s, background-color .2s;
+}
+.shelfgrid-qv-share .shelfgrid-qv-shr .shelfgrid-qv-shr__item:hover,
+.shelfgrid-qv-share .shelfgrid-qv-shr .shelfgrid-qv-shr__item:focus-visible { background: none; }
+.shelfgrid-qv-share--circle .shelfgrid-qv-shr .shelfgrid-qv-shr__item { border-radius: 50%; }
+
+/* ---- Payment badges (Alignment: prefix classes) ---- */
+.shelfgrid-qv-pay { flex-direction: column; }
+.shelfgrid-qv-pay--center .shelfgrid-qv-pay { align-items: center; text-align: center; }
+.shelfgrid-qv-pay--left .shelfgrid-qv-pay { align-items: flex-start; text-align: left; }
+.shelfgrid-qv-pay__badges { flex-wrap: wrap; }
+.shelfgrid-qv-pay--center .shelfgrid-qv-pay__badges { justify-content: center; }
+.shelfgrid-qv-pay__badge { display: block; width: auto; aspect-ratio: 38 / 24; }
+.shelfgrid-qv-payments .shelfgrid-qv-pay__text { margin: 0; }
+
+/* ---- Previous / next product (the wrapper and the <nav> inside share .shelfgrid-qv-nav) ---- */
+.shelfgrid-qv-nav { display: flex; align-items: center; }
+.shelfgrid-qv-nav__item { position: relative; }
+.shelfgrid-qv-nav .shelfgrid-qv-nav__btn { align-items: center; justify-content: center; text-decoration: none; transition: color .2s; }
+.shelfgrid-qv-nav__card {
+	position: absolute; top: 100%; right: 0; z-index: 30;
+	opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s, transform .2s, visibility .2s;
+}
+.shelfgrid-qv-nav__card > a { display: flex; align-items: center; color: inherit; text-decoration: none; }
+.shelfgrid-qv-nav__card .shelfgrid-qv-nav__img { flex: none; height: auto; margin: 0; }
+.shelfgrid-qv-nav__text { flex-direction: column; min-width: 0; }
+.shelfgrid-qv-nav__price del { opacity: .55; }
+.shelfgrid-qv-nav__price ins { text-decoration: none; }
+@media (hover: hover) {
+	.shelfgrid-qv-nav__item:hover .shelfgrid-qv-nav__card { opacity: 1; visibility: visible; transform: none; }
+	/* Every container is isolation: isolate, so the card's z-index only counts inside its own row; lift the rows around it while it is open so it covers the gallery below. */
+	.shelfgrid-econ:has(.shelfgrid-qv-nav__item:hover) { z-index: 5; }
+}
+@media (hover: none) { .shelfgrid-qv-nav__card { display: none; } }

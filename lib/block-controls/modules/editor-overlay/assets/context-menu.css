@@ -1,0 +1,65 @@
+/**
+ * Right-click menu, Elementor's .elementor-context-menu look (its editor
+ * tokens: --e-a-bg-default, --e-a-bg-hover, --e-a-border, --e-a-popover-shadow,
+ * --e-a-color-txt, --e-a-color-txt-muted, --e-a-color-danger).
+ * Lives in the editor page (not the canvas iframe) so it can overflow the canvas.
+ */
+.shelfgrid-cm {
+	position: fixed;
+	z-index: 1000001;
+	width: 250px;
+	padding: 5px 0;
+	box-sizing: border-box;
+	background: #fff;
+	border-radius: 3px;
+	box-shadow: 0 2px 15px rgba(0, 0, 0, 0.3);
+	color: #515962;
+	font-family: Roboto, Arial, Helvetica, sans-serif;
+	user-select: none;
+}
+.shelfgrid-cm__group {
+	display: flex;
+	flex-direction: column;
+}
+.shelfgrid-cm__group:not(:last-child) {
+	border-bottom: 1px solid #e6e8ea;
+}
+.shelfgrid-cm__item {
+	all: unset;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	padding: 12px 20px;
+	cursor: pointer;
+	transition: background-color 0.3s, color 0.3s;
+}
+.shelfgrid-cm__item:not(.is-disabled):hover,
+.shelfgrid-cm__item:not(.is-disabled).is-active {
+	background: #f1f2f3;
+	color: #0c0d0e;
+}
+.shelfgrid-cm__item.is-disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+.shelfgrid-cm__title,
+.shelfgrid-cm__shortcut {
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1;
+}
+.shelfgrid-cm__title {
+	flex-grow: 1;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.shelfgrid-cm__shortcut {
+	color: #818a96;
+}
+.shelfgrid-cm__item--delete:not(.is-disabled):hover > *,
+.shelfgrid-cm__item--delete:not(.is-disabled).is-active > * {
+	color: #dc2626;
+}

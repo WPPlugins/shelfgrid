@@ -1,0 +1,54 @@
+/*
+ * Product Quick Add: behaviour and structure only. Every colour, size, spacing and shadow of the
+ * quick add look (panel, option chips, buttons) is a Style tab control default in block.php
+ * (written per block into the post CSS). Don't add a look here: give it a control with a
+ * default. No rule here may set a value a control owns (a stronger rule would beat the user's
+ * setting); narrow screens use the controls' tablet / mobile values.
+ */
+
+/* The photo frame clips the panel as it rises. */
+.shelfgrid-qa__top { position: relative; overflow: hidden; }
+
+/* Heart and quick view on the photo; quick view slides in on hover / focus. */
+.shelfgrid-qa__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-qa .shelfgrid-qa__icons .shelfgrid-kc__qv { opacity: 0; transform: translateX(8px); }
+.shelfgrid-qa:hover .shelfgrid-qa__icons .shelfgrid-kc__qv,
+.shelfgrid-qa:focus-within .shelfgrid-qa__icons .shelfgrid-kc__qv { opacity: 1; transform: none; }
+/* Tooltips open to the left of the icons. */
+@media (hover: hover) {
+	.shelfgrid-qa .shelfgrid-qa__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-qa .shelfgrid-qa__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Option panel: rises over the bottom of the photo on hover / focus (.is-open on touch). */
+.shelfgrid-qa__panel {
+	position: absolute; z-index: 4; flex-direction: column;
+	opacity: 0; visibility: hidden; transform: translateY(calc(100% + 12px)); transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility .35s;
+}
+/* Focus opens it on pointer devices (keyboard users); on touch screens only the "+" toggle does,
+   since a tapped "+" keeps focus and would hold the panel open. */
+@media (hover: hover) {
+	.shelfgrid-qa:hover .shelfgrid-qa__panel,
+	.shelfgrid-qa:focus-within .shelfgrid-qa__panel { opacity: 1; visibility: visible; transform: none; }
+}
+.shelfgrid-qa.is-open .shelfgrid-qa__panel { opacity: 1; visibility: visible; transform: none; }
+.shelfgrid-qa .shelfgrid-qa__panel .shelfgrid-kc__chip { flex: 1 1 auto; }
+/* Simple products: one full-width Quick add button. */
+.shelfgrid-qa .shelfgrid-qa__panel .shelfgrid-kc__cart--pill {
+	display: flex; align-items: center; justify-content: center; width: 100%; margin: 0;
+	border: 0; transition: background-color .2s;
+}
+
+/* Touch screens: the "+" opens the panel; it becomes "×" while open (the open panel moves
+   up above it: the "+" Offset control). */
+.shelfgrid-qa .shelfgrid-kc__qa-toggle { display: none; position: absolute; z-index: 5; }
+@media (hover: none) {
+	.shelfgrid-qa .shelfgrid-kc__qa-toggle { display: inline-flex; }
+	.shelfgrid-qa.is-open .shelfgrid-kc__qa-toggle svg { transform: rotate(45deg); }
+	.shelfgrid-qa .shelfgrid-qa__icons .shelfgrid-kc__qv { opacity: 1; transform: none; }
+}
+.shelfgrid-qa .shelfgrid-kc__qa-toggle svg { transition: transform .25s; }
+
+/* Text column: title, then price and colour dots pushed to the bottom. */
+.shelfgrid-qa__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-qa__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: auto; }

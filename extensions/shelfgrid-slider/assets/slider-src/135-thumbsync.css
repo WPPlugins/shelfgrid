@@ -1,0 +1,103 @@
+/* ------------------------------------------------------------------ */
+/* Thumb Sync Slider (PhotoHub)                                         */
+/* ------------------------------------------------------------------ */
+
+/* Thumb Sync Slider + Thumb Sync Item: behaviour and structure only. Every colour, size and
+   spacing is a Style tab control default in blocks/thumbsync/block.php and
+   blocks/thumbsync-item/block.php (written per block into the post CSS). Don't add a look here:
+   give it a control with a default. No rule here may set a value a control owns (a stronger rule
+   would beat the user's setting); phones use the controls' mobile values. */
+.shelfgrid-pts {
+	position: relative;
+	overflow: hidden;
+	outline: none;
+}
+.shelfgrid-pts__slide {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	overflow: hidden;
+	visibility: hidden;
+}
+.shelfgrid-pts__slide.is-current,
+.shelfgrid-pts__slide.is-moving,
+.shelfgrid-pts__slide.is-leaving { visibility: visible; }
+.shelfgrid-pts:not(.is-ready) .shelfgrid-pts__slide:first-child { visibility: visible; }
+.shelfgrid-pts__bg {
+	position: absolute;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+}
+.shelfgrid-pts__bg::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+.shelfgrid-ps-thumbsync-item {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-thumbsync-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+:where(.shelfgrid-ps-thumbsync-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-pts .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-pts .shelfgrid-layer { opacity: 1; }
+}
+
+/* Thumbnail strip: placed by the Thumbnails Position class, offset by Distance From Edge. */
+.shelfgrid-pts__thumbs {
+	position: absolute;
+	z-index: 5;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-pts__thumbs li { display: block; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-pts--thumbs-bottom-center .shelfgrid-pts__thumbs,
+.shelfgrid-ps-thumbsync:not([class*="shelfgrid-pts--thumbs-"]) .shelfgrid-pts__thumbs { left: 50%; translate: -50% 0; }
+.shelfgrid-pts--thumbs-right .shelfgrid-pts__thumbs,
+.shelfgrid-pts--thumbs-left .shelfgrid-pts__thumbs { top: 50%; translate: 0 -50%; flex-direction: column; }
+.shelfgrid-pts__thumb {
+	display: block;
+	box-sizing: content-box;
+	margin: 0;
+	padding: 0;
+	border-style: solid;
+	background-position: center;
+	background-size: cover;
+	background-clip: padding-box;
+	cursor: pointer;
+	transition: border-color 0.3s ease, opacity 0.3s ease;
+}
+
+/* Editor canvas: one item at a time, with its image behind the content. */
+.editor-styles-wrapper .shelfgrid-nested--ps-thumbsync { position: relative; overflow: hidden; }
+.editor-styles-wrapper .shelfgrid-nested--ps-thumbsync > .shelfgrid-ps-thumbsync-item {
+	max-width: none;
+	margin: 0;
+	background-size: cover;
+	background-position: center;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-thumbsync > .shelfgrid-ps-thumbsync-item.is-nested-inactive { display: none !important; }
+
+/* Hover Title Slider, Activate = Strip move (Oshine): the whole slider is the
+   drag surface and the titles sit on its middle line. */
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip.splide { top: 0; bottom: 0; translate: none; cursor: grab; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip.is-dragging { cursor: grabbing; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip .splide__track,
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip .splide__list { height: 100%; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__strip .splide__slide { display: flex; align-items: center; }
+.shelfgrid-pho--act-slide .shelfgrid-pho__item { user-select: none; -webkit-user-drag: none; }
+
+

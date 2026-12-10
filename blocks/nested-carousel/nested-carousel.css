@@ -1,0 +1,124 @@
+/*
+ * Carousel: behaviour and structure only. Every colour, size and spacing is a Style tab control
+ * default in block.php (written per block into the post CSS). Don't add a look here: give it a
+ * control with a default. No rule here may set a value a control owns.
+ * Splide's theme (splide.min.css) draws the arrows and dots; this file lays out the slides.
+ * Runtime variables set by assets/general/js/frontend.js (and editor.js on the canvas):
+ * --shelfgrid-dot-progress (timer ring angle) and --shelfgrid-dot-rate (timer bar fill).
+ */
+.shelfgrid-nested-carousel .shelfgrid-nested-carousel__slide > .shelfgrid-nested-item {
+	width: 100%;
+	min-width: 0;
+}
+/* A slide holding one container: the container fills the slide too (Elementor's nested carousel). */
+.shelfgrid-nested-carousel .shelfgrid-nested-carousel__slide > .shelfgrid-nested-item > .shelfgrid-econ:only-child {
+	height: 100%;
+}
+
+/* Splide's arrows and dots are <button>s: undo theme button styles (padding, borders,
+   min sizes, shadows) so only Splide's theme + the block's controls apply. Dot Margin is a control. */
+.shelfgrid-nested-carousel .splide__arrow,
+.shelfgrid-nested-carousel .splide__pagination__page {
+	padding: 0;
+	border: 0;
+	min-width: 0;
+	min-height: 0;
+	box-shadow: none;
+	text-transform: none;
+	line-height: 0;
+}
+.shelfgrid-nested-carousel .splide__arrow {
+	margin: 0;
+}
+.shelfgrid-nested-carousel .splide__arrow:focus:not(:focus-visible),
+.shelfgrid-nested-carousel .splide__pagination__page:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* Dots below the slides instead of over them (Spacing Above is a control). */
+.shelfgrid-nested-carousel .splide__pagination {
+	position: static;
+	padding: 0;
+}
+.shelfgrid-nested-carousel .splide__pagination__page {
+	position: relative;
+	transition: transform .2s linear, background-color .2s;
+}
+
+/*
+ * Timer ring (Autoplay + Pagination + Autoplay Timer): a ring around the active dot that fills
+ * clockwise over the autoplay interval. The pagination list carries .shelfgrid-dot-timer (added by
+ * frontend.js after Splide mounts, and by editor.js on the canvas); --shelfgrid-dot-progress
+ * (0–360deg) is set every frame by frontend.js. The ring's size, cut-out and gradient are written
+ * by the Ring Thickness / Ring Distance controls; its colour is the dot's colour (Active Color /
+ * Ring Color controls).
+ */
+.splide__pagination.shelfgrid-dot-timer .splide__pagination__page.is-active::after {
+	content: "";
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+/*
+ * Bars (Pagination Style: Bars): every page is a bar, the active one fills from the left with
+ * its own colour (Active Color). With the timer on, the fill grows over the autoplay interval
+ * (--shelfgrid-dot-rate, 0–1, set by frontend.js); without it the active bar is full. The list
+ * carries .shelfgrid-pagination--bars (frontend.js on every pagination mount, editor.js on the
+ * canvas). Bar width, height, radius and colour are controls.
+ */
+.splide__pagination.shelfgrid-pagination--bars li {
+	line-height: 0;
+}
+.shelfgrid-nested-carousel .splide__pagination.shelfgrid-pagination--bars .splide__pagination__page {
+	opacity: 1;
+	overflow: hidden;
+	transform: none;
+}
+.shelfgrid-nested-carousel .splide__pagination.shelfgrid-pagination--bars .splide__pagination__page.is-active::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 0; /* undo the dots' timer ring (rules above) */
+	-webkit-mask: none;
+	mask: none;
+	background: currentColor;
+	transform-origin: left center;
+	transform: scaleX(1);
+	pointer-events: none;
+}
+.shelfgrid-nested-carousel .splide__pagination.shelfgrid-pagination--bars.shelfgrid-dot-timer .splide__pagination__page.is-active::after {
+	transform: scaleX(var(--shelfgrid-dot-rate, 0));
+}
+.splide__pagination--rtl.shelfgrid-pagination--bars .splide__pagination__page.is-active::after {
+	transform-origin: right center;
+}
+/* Full Width: the bars share the row. */
+.splide__pagination.shelfgrid-pagination--stretch {
+	flex-wrap: nowrap;
+}
+.splide__pagination.shelfgrid-pagination--stretch li {
+	flex: 1 1 0;
+	min-width: 0;
+}
+.shelfgrid-nested-carousel .splide__pagination.shelfgrid-pagination--stretch .splide__pagination__page {
+	width: 100%;
+}
+
+/*
+ * Before Splide mounts (and with JS off): the same row Splide will draw, so the first paint
+ * matches and nothing shifts when it mounts. Slides Per View and Gap write the slide width and
+ * the row gap per breakpoint; Fade (no per-view setting) shows one slide (zero specificity).
+ */
+.shelfgrid-nested-carousel .splide:not(.is-initialized) {
+	visibility: visible;
+}
+.shelfgrid-nested-carousel .splide:not(.is-initialized) .splide__track {
+	overflow: hidden;
+}
+.shelfgrid-nested-carousel .splide:not(.is-initialized) .splide__list {
+	display: flex;
+}
+:where(.shelfgrid-nested-carousel .splide:not(.is-initialized) .splide__slide) {
+	flex: 0 0 100%;
+}

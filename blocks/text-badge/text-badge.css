@@ -1,0 +1,13 @@
+/*
+ * Section Badge: behaviour and structure only. Every colour, size, spacing, border and font is a
+ * Style tab control default in block.php (written per block into the post CSS). Don't add a look
+ * here: give it a control with a default. No rule here may set a value a control owns.
+ */
+.shelfgrid-text-badge .shelfgrid-text-badge__inner {
+	align-items: center;
+	margin: 0;
+	text-decoration: none;
+	transition: color .3s, border-color .3s, background-color .3s;
+}
+.shelfgrid-text-badge .shelfgrid-text-badge__icon { flex: 0 0 auto; line-height: 1; }
+.shelfgrid-text-badge .shelfgrid-text-badge__icon svg { width: 1em; height: 1em; }

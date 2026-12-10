@@ -1,0 +1,29 @@
+/*
+ * Account Login: structure only. Cards, columns, fields, buttons and spacing are Style tab
+ * control defaults in block.php.
+ */
+.shelfgrid-account-login .shelfgrid-acc-login__grid { align-items: start; }
+/* Only the login form (registration off): one column, whatever the Columns setting says. */
+.shelfgrid-account-login .shelfgrid-acc-login__grid.shelfgrid-acc-login__grid--single { grid-template-columns: minmax(0, 1fr); }
+.shelfgrid-account-login .shelfgrid-acc-login__card { min-width: 0; }
+.shelfgrid-account-login .shelfgrid-acc-login__title { margin: 0 0 6px; }
+.shelfgrid-account-login .shelfgrid-acc-login__intro { margin: 0; }
+/* Beats WooCommerce's .woocommerce form.login / form.register box (0,2,1). */
+.shelfgrid-account-login .shelfgrid-acc-login__wrap form.shelfgrid-acc-login__form { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; border-radius: 0; }
+.shelfgrid-account-login .shelfgrid-acc-login__form .form-row { float: none; width: auto; margin: 0; padding: 0; }
+.shelfgrid-account-login .shelfgrid-acc-login__form .form-row label { display: block; margin-bottom: 6px; }
+.shelfgrid-account-login .shelfgrid-acc-login__form .input-text { width: 100%; box-sizing: border-box; }
+.shelfgrid-account-login .shelfgrid-acc-login__form .password-input { display: block; position: relative; }
+.shelfgrid-account-login .shelfgrid-acc-login__options { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.shelfgrid-account-login .shelfgrid-acc-login__options label { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+.shelfgrid-account-login .shelfgrid-acc-login__options input { margin: 0; }
+.shelfgrid-account-login .shelfgrid-acc-login__small { margin: 0; font-size: .9em; }
+.shelfgrid-account-login .shelfgrid-acc-login__form .woocommerce-privacy-policy-text p { margin: 0; font-size: .9em; }
+.shelfgrid-account-login .shelfgrid-acc-login__actions { margin: 4px 0 0; }
+.shelfgrid-account-login .shelfgrid-acc-login__submit { border: 0; cursor: pointer; transition: color .2s, background-color .2s; }
+.shelfgrid-account-login .shelfgrid-acc-login__link { text-decoration: none; }
+.shelfgrid-account-login .shelfgrid-acc-login__link:hover { text-decoration: underline; }
+.shelfgrid-account-login .shelfgrid-acc-login__links { margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-login .shelfgrid-acc-login__submit { transition: none; }
+}

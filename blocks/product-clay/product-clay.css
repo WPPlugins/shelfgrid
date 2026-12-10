@@ -1,0 +1,32 @@
+/*
+ * Product Clay: behaviour and structure only. Every colour, size, spacing and shadow of the clay
+ * look is a Style tab control default in block.php (written per block into the post CSS; the
+ * shadows read the Shade colour and Depth there). Don't add a look here: give it a control with a
+ * default. No rule here may set a value a control owns (a stronger rule would beat the user's
+ * setting); narrow screens use the controls' tablet / mobile values.
+ */
+
+/* Card: springs up on hover. */
+.shelfgrid-clay { transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
+
+/* Photo bowl; the product springs too. */
+.shelfgrid-clay__top { position: relative; }
+.shelfgrid-clay.shelfgrid-kc .shelfgrid-kc__media img { transition: opacity .45s ease, transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+
+/* Round clay buttons on the photo; always visible. Tooltips open to the left. */
+.shelfgrid-clay__icons { position: absolute; z-index: 3; flex-direction: column; }
+@media (hover: hover) {
+	.shelfgrid-clay__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-clay__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Text: a column that fills the card, price row pushed to the bottom. */
+.shelfgrid-clay__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-clay__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; min-height: 16px; }
+.shelfgrid-clay__foot { align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+
+/* Add to cart pebble: springs, and squashes into the card while pressed or loading (stronger than
+   the colour / hover controls, so the pressed look wins for that moment). */
+.shelfgrid-clay .shelfgrid-kc__cart--icon { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s, background-color .2s; }
+.shelfgrid-product-clay .shelfgrid-clay.shelfgrid-kc .shelfgrid-kc__cart--icon:active,
+.shelfgrid-product-clay .shelfgrid-clay.shelfgrid-kc .shelfgrid-kc__cart--icon.loading { transform: scale(.9, .84); box-shadow: inset 4px 4px 8px rgba(0, 0, 0, .25), inset -3px -3px 6px rgba(255, 255, 255, .25); }

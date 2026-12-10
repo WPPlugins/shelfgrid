@@ -1,0 +1,70 @@
+/* ------------------------------------------------------------------ */
+/* Slide                                                               */
+/* ------------------------------------------------------------------ */
+
+/* Content position, padding, layer gap, text align, height (slider), overlay opacity and the
+   background's size / position / repeat are ShelfGrid Slide / ShelfGrid Slider control defaults. */
+
+.shelfgrid-prime-slide {
+	--shelfgrid-ps-content-w: 760px;
+	--shelfgrid-ps-align: center;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	color: var(--shelfgrid-ps-text);
+	overflow: hidden;
+	isolation: isolate;
+	/* Boxed Content Width (slide or slider control): the space each side of the centred box.
+	   100% resolves where it is used (the slide's padding, a layer's margin), both = slide width.
+	   Without a box the fallback makes it 0, so padding is just the Padding control's value. */
+	--shelfgrid-ps-box-gutter: calc((100% - var(--shelfgrid-ps-box, 100%)) / 2);
+	/* Boxed only: absolute layers (Position control, class-layers.php) take these as inline
+	   margins, so their offsets count from the same content edge as the text (side padding, or
+	   the box gutter when wider). Unboxed slides multiply by 0 and keep offsets from the edge. */
+	--shelfgrid-ps-abs-ms: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-l, 0px), var(--shelfgrid-ps-box-gutter)));
+	--shelfgrid-ps-abs-me: calc(var(--shelfgrid-ps-boxed, 0) * max(var(--shelfgrid-ps-pad-r, 0px), var(--shelfgrid-ps-box-gutter)));
+}
+/* :where() keeps this at one class, so a layer's own Position / Width controls win. */
+.shelfgrid-prime-slide > :where(:not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link):not(style):not(.block-list-appender)) {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	max-width: min(100%, var(--shelfgrid-ps-content-w));
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+/* Fit layers (images, buttons, core blocks) keep their natural width. */
+.shelfgrid-prime-slide > :is(.shelfgrid-ps-image, .wp-block-image, .wp-block-buttons, figure, img, .wp-block-social-links) {
+	width: auto;
+}
+/* Zero specificity: beats theme heading colours by order, never a block's own Color control. */
+:where(.shelfgrid-prime-slide) :where(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption):where(:not(.has-text-color)) {
+	color: inherit;
+}
+.shelfgrid-prime-slide .wp-block-buttons {
+	justify-content: var(--shelfgrid-ps-align);
+}
+
+.shelfgrid-prime-slide > .shelfgrid-ps-bg,
+.shelfgrid-prime-slide > .shelfgrid-ps-overlay,
+.shelfgrid-prime-slide > .shelfgrid-ps-link {
+	position: absolute !important;
+	inset: 0;
+	margin: 0;
+	max-width: none;
+}
+.shelfgrid-prime-slide > .shelfgrid-ps-bg {
+	z-index: 0;
+	transform-origin: center;
+	overflow: hidden;
+}
+.shelfgrid-prime-slide > .shelfgrid-ps-overlay {
+	z-index: 1;
+	pointer-events: none;
+}
+.shelfgrid-prime-slide > .shelfgrid-ps-link {
+	z-index: 1;
+	display: block;
+}
+

@@ -1,0 +1,619 @@
+/*
+ * ShelfGrid Container block — base stylesheet.
+ *
+ * A port of Elementor's `.e-con` model (assets/css/frontend.css, 4.1.4):
+ * every knob is a CSS custom property with a default here, and the per-instance
+ * CSS the block generates only overrides those properties on
+ * `.shelfgrid-econ.shelfgrid-econ-{id}`.
+ *
+ *   .e-con          -> .shelfgrid-econ
+ *   .e-flex/.e-grid -> .shelfgrid-econ--flex / .shelfgrid-econ--grid
+ *   .e-con-boxed    -> .shelfgrid-econ--boxed   .e-con-full -> .shelfgrid-econ--full
+ *   .e-con-inner    -> .shelfgrid-econ-inner
+ *   .e-parent/child -> .shelfgrid-econ--parent / .shelfgrid-econ--child
+ *   .e-transform    -> .shelfgrid-econ--transform
+ *
+ * Site defaults come from :root (set by the plugin): --shelfgrid-container-max-width,
+ * --shelfgrid-container-padding, --shelfgrid-widgets-spacing.
+ */
+
+.shelfgrid-econ {
+	--border-radius: 0;
+	--border-top-width: 0px;
+	--border-right-width: 0px;
+	--border-bottom-width: 0px;
+	--border-left-width: 0px;
+	--border-style: initial;
+	--border-color: initial;
+	--container-widget-width: 100%;
+	--container-widget-height: initial;
+	--container-widget-flex-grow: 0;
+	--container-widget-align-self: initial;
+	--content-width: min(100%, var(--shelfgrid-container-max-width, 1140px));
+	--width: 100%;
+	--min-height: initial;
+	--height: auto;
+	--text-align: initial;
+	--margin-top: 0px;
+	--margin-right: 0px;
+	--margin-bottom: 0px;
+	--margin-left: 0px;
+	--padding-top: var(--shelfgrid-container-padding, 10px);
+	--padding-right: var(--shelfgrid-container-padding, 10px);
+	--padding-bottom: var(--shelfgrid-container-padding, 10px);
+	--padding-left: var(--shelfgrid-container-padding, 10px);
+	--position: relative;
+	--z-index: revert;
+	--overflow: visible;
+	--display: flex;
+	--gap: var(--shelfgrid-widgets-spacing, 20px);
+	--row-gap: var(--shelfgrid-widgets-spacing, 20px);
+	--column-gap: var(--shelfgrid-widgets-spacing, 20px);
+	--overlay-mix-blend-mode: initial;
+	--overlay-opacity: 1;
+	--overlay-transition: 0.3s;
+	--shelfgrid-grid-template-columns: repeat(3, 1fr);
+	--shelfgrid-grid-template-rows: repeat(2, 1fr);
+	--flex-direction: initial;
+	--flex-wrap: initial;
+	--justify-content: initial;
+	--align-items: initial;
+	--align-content: initial;
+	--flex-basis: initial;
+	--flex-grow: initial;
+	--flex-shrink: initial;
+	--order: initial;
+	--align-self: initial;
+	--flex-wrap-mobile: wrap;
+
+	/* physical -> logical (flipped for RTL below) */
+	--margin-block-start: var(--margin-top);
+	--margin-block-end: var(--margin-bottom);
+	--margin-inline-start: var(--margin-left);
+	--margin-inline-end: var(--margin-right);
+	--padding-inline-start: var(--padding-left);
+	--padding-inline-end: var(--padding-right);
+	--padding-block-start: var(--padding-top);
+	--padding-block-end: var(--padding-bottom);
+	--border-block-start-width: var(--border-top-width);
+	--border-block-end-width: var(--border-bottom-width);
+	--border-inline-start-width: var(--border-left-width);
+	--border-inline-end-width: var(--border-right-width);
+
+	box-sizing: border-box;
+	isolation: isolate; /* keeps the z-index:-1 overlay and shapes above the container's own background */
+	position: var(--position);
+	width: var(--width);
+	min-width: 0;
+	min-height: var(--min-height);
+	height: var(--height);
+	border-radius: var(--border-radius);
+	z-index: var(--z-index);
+	overflow: var(--overflow);
+	flex-basis: var(--flex-basis);
+	flex-grow: var(--flex-grow);
+	flex-shrink: var(--flex-shrink);
+	order: var(--order);
+	align-self: var(--align-self);
+	margin-block-start: var(--margin-block-start);
+	margin-inline-end: var(--margin-inline-end);
+	margin-block-end: var(--margin-block-end);
+	margin-inline-start: var(--margin-inline-start);
+	padding-inline-start: var(--padding-inline-start);
+	padding-inline-end: var(--padding-inline-end);
+	transition:
+		background var(--background-transition, 0.3s),
+		border var(--border-transition, 0.3s),
+		box-shadow var(--border-transition, 0.3s),
+		transform var(--shelfgrid-transform-transition-duration, 0.4s);
+}
+.shelfgrid-econ *,
+.shelfgrid-econ *::before,
+.shelfgrid-econ *::after {
+	box-sizing: border-box;
+}
+body.rtl .shelfgrid-econ {
+	--padding-inline-start: var(--padding-right);
+	--padding-inline-end: var(--padding-left);
+	--margin-inline-start: var(--margin-right);
+	--margin-inline-end: var(--margin-left);
+	--border-inline-start-width: var(--border-right-width);
+	--border-inline-end-width: var(--border-left-width);
+}
+
+/* Full Padding (block.php full_padding): the chosen side lines up with a boxed
+   container of --full-pad-max-width, floored at the Padding control's value. */
+.shelfgrid-econ--full-pad-left,
+.shelfgrid-econ--full-pad-right {
+	--full-pad: calc((100% - var(--full-pad-max-width, var(--shelfgrid-container-max-width, 1140px))) / 2);
+}
+.shelfgrid-econ.shelfgrid-econ--full-pad-left {
+	--padding-inline-start: max(var(--padding-left), var(--full-pad));
+}
+.shelfgrid-econ.shelfgrid-econ--full-pad-right {
+	--padding-inline-end: max(var(--padding-right), var(--full-pad));
+}
+body.rtl .shelfgrid-econ.shelfgrid-econ--full-pad-left {
+	--padding-inline-start: var(--padding-right);
+	--padding-inline-end: max(var(--padding-left), var(--full-pad));
+}
+body.rtl .shelfgrid-econ.shelfgrid-econ--full-pad-right {
+	--padding-inline-start: max(var(--padding-right), var(--full-pad));
+	--padding-inline-end: var(--padding-left);
+}
+
+/* Top-level containers centre themselves when narrower than their parent. */
+.shelfgrid-econ--parent {
+	--margin-left: auto;
+	--margin-right: auto;
+	max-width: min(100%, var(--width));
+}
+
+/* Link containers should not look like links. */
+a.shelfgrid-econ,
+a.shelfgrid-econ:hover,
+a.shelfgrid-econ:focus {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* ---- Flex ------------------------------------------------------------- */
+.shelfgrid-econ--flex {
+	--flex-direction: column;
+	--flex-basis: auto;
+	--flex-grow: 0;
+	--flex-shrink: 1;
+	flex: var(--flex-grow) var(--flex-shrink) var(--flex-basis);
+}
+.shelfgrid-econ,
+.shelfgrid-econ > .shelfgrid-econ-inner {
+	display: var(--display);
+}
+.shelfgrid-econ--full,
+.shelfgrid-econ > .shelfgrid-econ-inner {
+	text-align: var(--text-align);
+	padding-block-start: var(--padding-block-start);
+	padding-block-end: var(--padding-block-end);
+	gap: var(--row-gap) var(--column-gap);
+}
+.shelfgrid-econ--full.shelfgrid-econ--flex,
+.shelfgrid-econ--flex > .shelfgrid-econ-inner {
+	flex-direction: var(--flex-direction);
+	flex-wrap: var(--flex-wrap);
+	justify-content: var(--justify-content);
+	align-items: var(--align-items);
+	align-content: var(--align-content);
+}
+
+/* ---- Grid ------------------------------------------------------------- */
+.shelfgrid-econ--grid {
+	--grid-justify-content: start;
+	--grid-align-content: start;
+	--grid-auto-flow: row;
+}
+.shelfgrid-econ--full.shelfgrid-econ--grid,
+.shelfgrid-econ--grid > .shelfgrid-econ-inner {
+	grid-template-columns: var(--shelfgrid-grid-template-columns);
+	grid-template-rows: var(--shelfgrid-grid-template-rows);
+	justify-content: var(--grid-justify-content);
+	align-content: var(--grid-align-content);
+	grid-auto-flow: var(--grid-auto-flow);
+	justify-items: var(--justify-items);
+	align-items: var(--align-items);
+}
+
+/* ---- Boxed: the outer is a plain column, the inner holds the layout ---- */
+.shelfgrid-econ--boxed.shelfgrid-econ--flex {
+	flex-direction: column;
+	flex-wrap: initial;
+	justify-content: initial;
+	align-items: initial;
+	align-content: initial;
+}
+.shelfgrid-econ--boxed.shelfgrid-econ--grid {
+	grid-template-columns: 1fr;
+	grid-template-rows: 1fr;
+	justify-items: initial;
+}
+.shelfgrid-econ--boxed {
+	text-align: initial;
+	gap: initial;
+}
+.shelfgrid-econ--flex > .shelfgrid-econ-inner {
+	flex-basis: initial;
+	flex-grow: 1;
+	flex-shrink: initial;
+	align-self: initial;
+}
+.shelfgrid-econ > .shelfgrid-econ-inner {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: var(--content-width);
+	margin: 0 auto;
+	padding-inline-start: 0;
+	padding-inline-end: 0;
+	height: 100%;
+}
+
+/* ---- Children: gap is the only spacing (as core flex layouts do) -------
+ * Specificity (0,0,2) on purpose: the parent and the class exclusions are in
+ * :where(), and each element :not() adds 0,0,1. That beats theme element rules
+ * (p, h2: 0,0,1) but loses to a block's own Advanced > Margin ({{WRAPPER}},
+ * 0,1,0) whatever the stylesheet order. (It used to be 0,1,0 and relied on
+ * post-{id}.css loading after this file, which WordPress 6.9+ no longer
+ * guarantees: it hoists on-demand block styles, so every block margin inside a
+ * container was reset to 0.) */
+:where(.shelfgrid-econ--full) > :where(:not(.shelfgrid-econ, .shelfgrid-shape)):not(style):not(script),
+:where(.shelfgrid-econ > .shelfgrid-econ-inner) > :where(:not(.shelfgrid-econ, .shelfgrid-shape)):not(style):not(script) {
+	margin: 0;
+}
+.shelfgrid-econ--full > *,
+.shelfgrid-econ > .shelfgrid-econ-inner > * {
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* ---- Background overlay (::before exists only while --background-overlay is set) */
+.shelfgrid-econ::before {
+	content: var(--background-overlay);
+	display: block;
+	position: absolute;
+	z-index: -1; /* under the content, over the background: the block sets isolation: isolate alongside */
+	pointer-events: none;
+	mix-blend-mode: var(--overlay-mix-blend-mode);
+	opacity: var(--overlay-opacity);
+	transition:
+		background var(--overlay-transition, 0.3s),
+		border-radius var(--border-transition, 0.3s),
+		opacity var(--overlay-transition, 0.3s);
+	border-radius: var(--border-radius);
+	border-style: var(--border-style);
+	border-color: var(--border-color);
+	border-block-start-width: var(--border-block-start-width);
+	border-inline-end-width: var(--border-inline-end-width);
+	border-block-end-width: var(--border-block-end-width);
+	border-inline-start-width: var(--border-inline-start-width);
+	top: calc(0px - var(--border-top-width));
+	left: calc(0px - var(--border-left-width));
+	width: max(100% + var(--border-left-width) + var(--border-right-width), 100%);
+	height: max(100% + var(--border-top-width) + var(--border-bottom-width), 100%);
+}
+
+/* ---- Shape dividers (Elementor conditionals/shapes.css) ----------------- */
+.shelfgrid-shape {
+	overflow: hidden;
+	position: absolute;
+	left: 0;
+	width: 100%;
+	line-height: 0;
+	direction: ltr;
+	z-index: -1; /* over the background, under the content (container is isolated) */
+	pointer-events: none;
+}
+.shelfgrid-shape-top {
+	top: -1px;
+}
+.shelfgrid-shape-top:not([data-negative="false"]) svg {
+	z-index: -1;
+}
+.shelfgrid-shape-bottom {
+	bottom: -1px;
+}
+.shelfgrid-shape-bottom:not([data-negative="true"]) svg {
+	z-index: -1;
+}
+.shelfgrid-shape[data-negative="false"].shelfgrid-shape-bottom {
+	transform: rotate(180deg);
+}
+.shelfgrid-shape[data-negative="true"].shelfgrid-shape-top {
+	transform: rotate(180deg);
+}
+.shelfgrid-shape svg {
+	display: block;
+	width: calc(100% + 1.3px);
+	position: relative;
+	left: 50%;
+	transform: translateX(-50%);
+}
+.shelfgrid-shape .shelfgrid-shape-fill {
+	fill: #fff;
+	transform-origin: center;
+	transform: rotateY(0deg);
+}
+
+/* ---- Transform ---------------------------------------------------------- */
+.shelfgrid-econ--transform {
+	transform:
+		perspective(var(--shelfgrid-transform-perspective, 0))
+		rotateZ(var(--shelfgrid-transform-rotateZ, 0))
+		rotateX(var(--shelfgrid-transform-rotateX, 0))
+		rotateY(var(--shelfgrid-transform-rotateY, 0))
+		translateX(var(--shelfgrid-transform-translateX, 0))
+		translateY(var(--shelfgrid-transform-translateY, 0))
+		scaleX(calc(var(--shelfgrid-transform-flipX, 1) * var(--shelfgrid-transform-scaleX, var(--shelfgrid-transform-scale, 1))))
+		scaleY(calc(var(--shelfgrid-transform-flipY, 1) * var(--shelfgrid-transform-scaleY, var(--shelfgrid-transform-scale, 1))))
+		skewX(var(--shelfgrid-transform-skewX, 0))
+		skewY(var(--shelfgrid-transform-skewY, 0));
+	transform-origin: var(--shelfgrid-transform-origin-y, center) var(--shelfgrid-transform-origin-x, center);
+}
+
+/* ---- Entrance animation: hidden until frontend.js reveals it ------------ */
+.shelfgrid-econ--invisible {
+	visibility: hidden;
+}
+.shelfgrid-animated {
+	animation-duration: 1.25s;
+	animation-fill-mode: backwards; /* do not pin transform:none over the Transform section */
+}
+.shelfgrid-animated.shelfgrid-animated-slow {
+	animation-duration: 2s;
+}
+.shelfgrid-animated.shelfgrid-animated-fast {
+	animation-duration: 0.75s;
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-animated {
+		animation: none !important;
+	}
+	.shelfgrid-econ--invisible {
+		visibility: visible;
+	}
+}
+
+/* ---- Responsive --------------------------------------------------------- */
+@media (max-width: 767px) {
+	.shelfgrid-econ--flex {
+		--width: 100%;
+		--flex-wrap: var(--flex-wrap-mobile);
+	}
+}
+@media (min-width: 1025px) {
+	.shelfgrid-hidden-desktop {
+		display: none !important;
+	}
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+	.shelfgrid-hidden-tablet {
+		display: none !important;
+	}
+}
+@media (max-width: 767px) {
+	.shelfgrid-hidden-mobile {
+		display: none !important;
+	}
+}
+
+/* ---- Background video / slideshow (under overlay and shapes, over the colour)
+ * The markup and base styles are the framework's .shelfgrid-bg-video
+ * (assets/frontend.css); inside a container it sits below the overlay. */
+.shelfgrid-econ > .shelfgrid-bg-video,
+.shelfgrid-econ > .shelfgrid-bg-slideshow {
+	z-index: -2;
+	border-radius: var(--border-radius);
+}
+
+/* ---- Sticky (Advanced › Motion Effects) ---------------------------------
+ * position: sticky; top: <Top>. The container sticks while its parent
+ * scrolls past, so in a row it must not stretch to the row's height:
+ * align-self defaults to flex-start. Align Self, Z-Index and Position set on
+ * the container itself still win (they live on .shelfgrid-econ.shelfgrid-econ-{id}).
+ * Logged-in users get the admin bar's height added, like core's sticky
+ * position support (0px for visitors, and on phones where the bar scrolls
+ * away). z-index 1 keeps it above content that scrolls past it. */
+.shelfgrid-econ--sticky-yes {
+	--position: sticky;
+	--align-self: flex-start;
+	--z-index: 1;
+	--shelfgrid-sticky-admin-bar: var(--wp-admin--admin-bar--height, 0px);
+	top: calc(var(--shelfgrid-sticky-top, 0px) + var(--shelfgrid-sticky-admin-bar));
+}
+@media screen and (max-width: 600px) {
+	.shelfgrid-econ--sticky-yes {
+		--shelfgrid-sticky-admin-bar: 0px;
+	}
+}
+
+/* ---- Horizontal scroll (Layout › Horizontal Scroll) ---------------------
+ * render_block() prints  .shelfgrid-hs > [.shelfgrid-econ--hscroll-yes stage] + .shelfgrid-hs-space.
+ * The stage sticks while .shelfgrid-hs scrolls past; the spacer's height is the
+ * page scroll the slide takes (--shelfgrid-hs-len, from hscroll.js). Each
+ * container directly inside the stage is a track: one nowrap row that moves
+ * left by its own overflow (--shelfgrid-hs-x). Browsers with scroll-driven
+ * animations run it on the compositor; hscroll.js covers the rest. Front end
+ * only: the editor never gets the .shelfgrid-hs wrapper. */
+.shelfgrid-hs {
+	--shelfgrid-hs-on: 1;
+	display: flow-root;
+	view-timeline: --shelfgrid-hs block;
+}
+/* While pinned the stage fills the screen below the pin, so no empty band
+ * opens under it and nothing has to slide up into that space. render_block()
+ * adds a --center-* class saying how to centre the content in that height:
+ * boxed (centre the inner), main (column) or cross (row), and only when the
+ * container's own alignment is left at Default. A larger Min Height wins. */
+.shelfgrid-hs > .shelfgrid-econ {
+	--shelfgrid-hs-admin-bar: var(--wp-admin--admin-bar--height, 0px);
+	--shelfgrid-hs-base: calc(var(--shelfgrid-hs-top, 0px) + var(--shelfgrid-hs-admin-bar));
+	position: sticky;
+	top: var(--shelfgrid-hs-pin, var(--shelfgrid-hs-base));
+	z-index: 1;
+	overflow-x: clip;
+	min-height: max(var(--min-height, 0px), calc(100vh - var(--shelfgrid-hs-base)));
+	min-height: max(var(--min-height, 0px), calc(100svh - var(--shelfgrid-hs-base)));
+}
+.shelfgrid-hs--center-boxed > .shelfgrid-econ,
+.shelfgrid-hs--center-main > .shelfgrid-econ {
+	justify-content: center;
+}
+.shelfgrid-hs--center-boxed > .shelfgrid-econ > .shelfgrid-econ-inner {
+	flex-grow: 0;
+	height: auto;
+}
+.shelfgrid-hs--center-cross > .shelfgrid-econ {
+	align-items: center;
+}
+.shelfgrid-hs > .shelfgrid-hs-space {
+	height: var(--shelfgrid-hs-len, 0px);
+	pointer-events: none;
+}
+.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ,
+.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ {
+	flex-wrap: nowrap;
+	will-change: transform;
+}
+.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ > *,
+.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ > * {
+	flex-shrink: 0;
+}
+@supports (animation-timeline: view()) {
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ,
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ {
+		animation: shelfgrid-hs-slide linear both;
+		animation-timeline: --shelfgrid-hs;
+		animation-range: exit-crossing calc(var(--shelfgrid-hs-pin, 0px) * -1) exit-crossing calc(var(--shelfgrid-hs-len, 0px) - var(--shelfgrid-hs-pin, 0px));
+	}
+}
+@keyframes shelfgrid-hs-slide {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+	to {
+		transform: translate3d(calc(var(--shelfgrid-hs-x, 0px) * -1), 0, 0);
+	}
+}
+@media screen and (max-width: 600px) {
+	.shelfgrid-hs > .shelfgrid-econ {
+		--shelfgrid-hs-admin-bar: 0px;
+	}
+}
+
+/* Disable On (Layout › Horizontal Scroll) and reduced motion: no pin, no
+ * slide. The stage and its tracks go back to the container's own layout
+ * (wrap, shrink, position), so on phones a row stacks at full width as any
+ * container does. hscroll.js reads --shelfgrid-hs-on and clears its values. */
+@media (max-width: 1024px) {
+	.shelfgrid-hs.shelfgrid-hs--off-tablet {
+		--shelfgrid-hs-on: 0;
+	}
+	.shelfgrid-hs--off-tablet > .shelfgrid-econ {
+		position: var(--position);
+		top: auto;
+		z-index: var(--z-index);
+		overflow-x: var(--overflow);
+		min-height: var(--min-height);
+	}
+	.shelfgrid-hs--off-tablet.shelfgrid-hs--center-boxed > .shelfgrid-econ {
+		justify-content: initial;
+	}
+	.shelfgrid-hs--off-tablet.shelfgrid-hs--center-boxed > .shelfgrid-econ > .shelfgrid-econ-inner {
+		flex-grow: 1;
+		height: 100%;
+	}
+	.shelfgrid-hs--off-tablet.shelfgrid-hs--center-main > .shelfgrid-econ {
+		justify-content: var(--justify-content);
+	}
+	.shelfgrid-hs--off-tablet.shelfgrid-hs--center-cross > .shelfgrid-econ {
+		align-items: var(--align-items);
+	}
+	.shelfgrid-hs--off-tablet > .shelfgrid-hs-space {
+		display: none;
+	}
+	.shelfgrid-hs--off-tablet > .shelfgrid-econ > .shelfgrid-econ,
+	.shelfgrid-hs--off-tablet > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ {
+		flex-wrap: var(--flex-wrap);
+		animation: none;
+		will-change: auto;
+	}
+	.shelfgrid-hs--off-tablet > .shelfgrid-econ > .shelfgrid-econ > *,
+	.shelfgrid-hs--off-tablet > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ > * {
+		flex-shrink: 1;
+	}
+	.shelfgrid-hs--off-tablet > .shelfgrid-econ > .shelfgrid-econ > .shelfgrid-econ,
+	.shelfgrid-hs--off-tablet > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ > .shelfgrid-econ {
+		flex-shrink: var(--flex-shrink);
+	}
+}
+@media (max-width: 767px) {
+	.shelfgrid-hs.shelfgrid-hs--off-mobile {
+		--shelfgrid-hs-on: 0;
+	}
+	.shelfgrid-hs--off-mobile > .shelfgrid-econ {
+		position: var(--position);
+		top: auto;
+		z-index: var(--z-index);
+		overflow-x: var(--overflow);
+		min-height: var(--min-height);
+	}
+	.shelfgrid-hs--off-mobile.shelfgrid-hs--center-boxed > .shelfgrid-econ {
+		justify-content: initial;
+	}
+	.shelfgrid-hs--off-mobile.shelfgrid-hs--center-boxed > .shelfgrid-econ > .shelfgrid-econ-inner {
+		flex-grow: 1;
+		height: 100%;
+	}
+	.shelfgrid-hs--off-mobile.shelfgrid-hs--center-main > .shelfgrid-econ {
+		justify-content: var(--justify-content);
+	}
+	.shelfgrid-hs--off-mobile.shelfgrid-hs--center-cross > .shelfgrid-econ {
+		align-items: var(--align-items);
+	}
+	.shelfgrid-hs--off-mobile > .shelfgrid-hs-space {
+		display: none;
+	}
+	.shelfgrid-hs--off-mobile > .shelfgrid-econ > .shelfgrid-econ,
+	.shelfgrid-hs--off-mobile > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ {
+		flex-wrap: var(--flex-wrap);
+		animation: none;
+		will-change: auto;
+	}
+	.shelfgrid-hs--off-mobile > .shelfgrid-econ > .shelfgrid-econ > *,
+	.shelfgrid-hs--off-mobile > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ > * {
+		flex-shrink: 1;
+	}
+	.shelfgrid-hs--off-mobile > .shelfgrid-econ > .shelfgrid-econ > .shelfgrid-econ,
+	.shelfgrid-hs--off-mobile > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ > .shelfgrid-econ {
+		flex-shrink: var(--flex-shrink);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-hs.shelfgrid-hs {
+		--shelfgrid-hs-on: 0;
+	}
+	.shelfgrid-hs > .shelfgrid-econ {
+		position: var(--position);
+		top: auto;
+		z-index: var(--z-index);
+		overflow-x: var(--overflow);
+		min-height: var(--min-height);
+	}
+	.shelfgrid-hs.shelfgrid-hs--center-boxed > .shelfgrid-econ {
+		justify-content: initial;
+	}
+	.shelfgrid-hs.shelfgrid-hs--center-boxed > .shelfgrid-econ > .shelfgrid-econ-inner {
+		flex-grow: 1;
+		height: 100%;
+	}
+	.shelfgrid-hs.shelfgrid-hs--center-main > .shelfgrid-econ {
+		justify-content: var(--justify-content);
+	}
+	.shelfgrid-hs.shelfgrid-hs--center-cross > .shelfgrid-econ {
+		align-items: var(--align-items);
+	}
+	.shelfgrid-hs > .shelfgrid-hs-space {
+		display: none;
+	}
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ,
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ {
+		flex-wrap: var(--flex-wrap);
+		animation: none;
+		will-change: auto;
+	}
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ > *,
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ > * {
+		flex-shrink: 1;
+	}
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ > .shelfgrid-econ,
+	.shelfgrid-hs > .shelfgrid-econ > .shelfgrid-econ-inner > .shelfgrid-econ > .shelfgrid-econ {
+		flex-shrink: var(--flex-shrink);
+	}
+}

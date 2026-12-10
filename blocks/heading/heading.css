@@ -1,0 +1,14 @@
+/*
+ * Heading: behaviour and structure only. Colour, typography, shadow and the title's margin are
+ * Style tab control defaults in block.php (written per block into the post CSS). Don't add a look
+ * here: give it a control with a default. No rule here may set a value a control owns.
+ * Loaded only where the block is used; the box-sizing reset is in assets/frontend.css.
+ */
+
+/* "Hide When Next Block Has No Products": an empty product block prints nothing (or only its
+   empty-results line), so hide the heading when it is last, when another heading follows it
+   directly, or when the next block holds only the empty line. (:has() cannot nest, so no
+   "next block without a card" test.) */
+.shelfgrid-heading--if-products-yes:last-child,
+.shelfgrid-heading--if-products-yes:has(+ .shelfgrid-heading),
+.shelfgrid-heading--if-products-yes:has(+ * > .shelfgrid-kc-empty:only-child) { display: none; }

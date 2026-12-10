@@ -1,0 +1,318 @@
+/* Appearance → Menus: the "Mega menu" button, the settings modal and the editor frame. */
+
+/* ---------- Row button ---------- */
+
+.shelfgrid-mm-trigger {
+	display: none;
+	margin-left: 10px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: 2px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 11px;
+	line-height: 18px;
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.menu-item-depth-0 .shelfgrid-mm-trigger {
+	display: inline-block;
+}
+
+.menu-item-depth-0:hover .shelfgrid-mm-trigger,
+.menu-item-depth-0.shelfgrid-mm-has-panel .shelfgrid-mm-trigger,
+.shelfgrid-mm-trigger:focus {
+	opacity: 1;
+}
+
+.shelfgrid-mm-has-panel .shelfgrid-mm-trigger::before {
+	content: "\f147";
+	font-family: dashicons;
+	font-size: 14px;
+	vertical-align: -3px;
+	margin-right: 2px;
+}
+
+/* ---------- Settings modal ---------- */
+
+.shelfgrid-mm-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(0, 0, 0, 0.5);
+}
+
+.shelfgrid-mm-modal[hidden],
+.shelfgrid-mm-editor[hidden] {
+	display: none;
+}
+
+.shelfgrid-mm-modal__dialog {
+	position: relative;
+	width: 100%;
+	max-width: 520px;
+	background: #fff;
+	border-radius: 4px;
+	box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+}
+
+.shelfgrid-mm-modal.is-loading .shelfgrid-mm-modal__body {
+	opacity: 0.4;
+	pointer-events: none;
+}
+
+.shelfgrid-mm-modal__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 20px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.shelfgrid-mm-modal__title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.shelfgrid-mm-modal__close {
+	padding: 2px;
+	border: 0;
+	background: none;
+	color: #50575e;
+	cursor: pointer;
+}
+
+.shelfgrid-mm-modal__close:hover {
+	color: #d63638;
+}
+
+.shelfgrid-mm-modal__body {
+	padding: 20px;
+}
+
+.shelfgrid-mm-modal__footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 20px;
+	border-top: 1px solid #dcdcde;
+}
+
+.shelfgrid-mm-modal__status {
+	flex: 1;
+	font-size: 12px;
+	color: #00a32a;
+}
+
+.shelfgrid-mm-modal__status.is-error {
+	color: #d63638;
+}
+
+/* Switch */
+
+.shelfgrid-mm-switch {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 18px;
+	cursor: pointer;
+}
+
+.shelfgrid-mm-switch input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+.shelfgrid-mm-switch__track {
+	position: relative;
+	flex-shrink: 0;
+	width: 44px;
+	height: 24px;
+	border-radius: 12px;
+	background: #c3c4c7;
+	transition: background 0.2s ease;
+}
+
+.shelfgrid-mm-switch__knob {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+	transition: transform 0.2s ease;
+}
+
+.shelfgrid-mm-switch input:checked + .shelfgrid-mm-switch__track {
+	background: #00a32a;
+}
+
+.shelfgrid-mm-switch input:checked + .shelfgrid-mm-switch__track .shelfgrid-mm-switch__knob {
+	transform: translateX(20px);
+}
+
+.shelfgrid-mm-switch input:focus-visible + .shelfgrid-mm-switch__track {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.shelfgrid-mm-switch__label {
+	font-weight: 600;
+}
+
+/* Source */
+
+.shelfgrid-mm-source {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	transition: opacity 0.15s ease;
+}
+
+.shelfgrid-mm-source:disabled {
+	opacity: 0.45;
+}
+
+.shelfgrid-mm-source__option {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 10px 0;
+	border-top: 1px solid #f0f0f1;
+	cursor: pointer;
+}
+
+.shelfgrid-mm-source__option input {
+	margin-top: 2px;
+}
+
+.shelfgrid-mm-source__option strong {
+	display: block;
+}
+
+.shelfgrid-mm-source__option small {
+	color: #646970;
+}
+
+.shelfgrid-mm-source__detail {
+	padding: 4px 0 14px 28px;
+}
+
+.shelfgrid-mm-edit {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 8px;
+	line-height: 1;
+}
+
+.shelfgrid-mm-edit__icon {
+	display: block;
+	flex-shrink: 0;
+}
+
+.shelfgrid-mm-edit__label {
+	display: block;
+}
+
+.shelfgrid-mm-edit__note {
+	margin: 8px 0 0;
+}
+
+/* ---------- Editor frame ---------- */
+
+/* A dimmed backdrop with the editor floating in it, inset like the ElementsKit builder modal. */
+.shelfgrid-mm-editor {
+	position: fixed;
+	inset: 0;
+	z-index: 100001;
+	padding: 40px;
+	box-sizing: border-box;
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.shelfgrid-mm-editor__close {
+	position: absolute;
+	top: 40px;
+	right: 40px;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 40px;
+	padding: 0 14px 0 10px;
+	border: 0;
+	border-radius: 0 4px 0 0;
+	background: #d63638;
+	color: #fff;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.shelfgrid-mm-editor__close:hover {
+	background: #b32d2e;
+}
+
+.shelfgrid-mm-editor__frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 782px) {
+	.shelfgrid-mm-editor {
+		padding: 12px;
+	}
+
+	.shelfgrid-mm-editor__close {
+		top: 12px;
+		right: 12px;
+	}
+}
+
+body.shelfgrid-mm-modal-open,
+body.shelfgrid-mm-editor-open {
+	overflow: hidden;
+}
+
+/* Panel size (desktop): width + position. */
+.shelfgrid-mm-layout {
+	margin: 20px 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.shelfgrid-mm-layout:disabled {
+	opacity: 0.5;
+}
+
+.shelfgrid-mm-layout__legend {
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+
+.shelfgrid-mm-layout p {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0;
+}
+
+.shelfgrid-mm-layout label {
+	min-width: 80px;
+}

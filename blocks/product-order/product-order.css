@@ -1,0 +1,28 @@
+/*
+ * Product Quick Order: behaviour and structure only. Every colour, size, spacing and the column
+ * template are Style tab control defaults in block.php (written per block into the post CSS).
+ * Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns (a stronger rule would beat the user's setting); tablets and phones use the
+ * controls' tablet / mobile values (General > Stacked Rows rearranges the row grid).
+ */
+
+/* The sheet: header and rows share the column template; the last row has no divider. */
+.shelfgrid-order__table { overflow: hidden; }
+.shelfgrid-order__head { align-items: center; }
+.shelfgrid-product-order .shelfgrid-order__rows { display: block; }
+.shelfgrid-order { height: auto; transition: background-color .15s; }
+.shelfgrid-product-order .shelfgrid-order.shelfgrid-kc:last-child { border-bottom: 0; }
+.shelfgrid-order__row { align-items: center; }
+.shelfgrid-order__name { min-width: 0; }
+.shelfgrid-order__meta { flex-wrap: wrap; }
+.shelfgrid-order__sku { font-variant-numeric: tabular-nums; }
+
+/* Inline, so a range stays on one line; the old price sits under the new one. */
+.shelfgrid-order .shelfgrid-kc__price { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shelfgrid-order .shelfgrid-kc__price del { display: block; }
+
+/* Button + icons; "Add to cart" grows to fill the cell, no theme border. */
+.shelfgrid-order__add { align-items: center; }
+.shelfgrid-order .shelfgrid-kc__cart--pill { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; margin: 0; border: 0; box-shadow: none; white-space: nowrap; transition: background-color .2s; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-order .shelfgrid-kc__cart.shelfgrid-kc__cart--pill { display: inline-flex; }

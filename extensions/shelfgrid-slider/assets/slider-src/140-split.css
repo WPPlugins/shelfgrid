@@ -1,0 +1,102 @@
+/* ------------------------------------------------------------------ */
+/* Split Scroll Slider (Norebro split screen / multiScroll)             */
+/* ------------------------------------------------------------------ */
+
+/* Split Scroll Slider + Split Scroll Item: behaviour and structure only. Every colour, size and
+   spacing is a Style tab control default in blocks/split/block.php and blocks/split-item/block.php
+   (written per block into the post CSS). Don't add a look here: give it a control with a default.
+   No rule here may set a value a control owns (a stronger rule would beat the user's setting);
+   phones use the controls' mobile values. */
+.shelfgrid-psp {
+	position: relative;
+	overflow: hidden;
+	outline: none;
+}
+.shelfgrid-psp--media-left .shelfgrid-psp { flex-direction: row-reverse; }
+.shelfgrid-psp__col.splide {
+	position: relative;
+	height: 100%;
+	visibility: visible;
+}
+.shelfgrid-psp__col--content { flex-grow: 0; flex-shrink: 0; }
+.shelfgrid-psp__col--media { flex: 1 1 auto; min-width: 0; }
+.shelfgrid-psp__col .splide__track { height: 100%; overflow: hidden; }
+.shelfgrid-psp__col .splide__list { height: 100%; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-psp__col:not(.is-initialized) .splide__list { display: block; }
+.shelfgrid-psp__col .splide__slide { height: 100%; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-psp__col:not(.is-initialized) .splide__slide:not(:first-child) { display: none; }
+.shelfgrid-psp__col--rev:not(.is-initialized) .splide__slide:first-child { display: none; }
+.shelfgrid-psp__col--rev:not(.is-initialized) .splide__slide:last-child { display: block; }
+.shelfgrid-psp__img {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	background-position: center;
+	background-size: cover;
+}
+.shelfgrid-psp__img::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.shelfgrid-psp__col--content.is-dragging,
+.shelfgrid-psp__col--media.is-dragging { cursor: grabbing; }
+.shelfgrid-ps-split-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-split-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+:where(.shelfgrid-ps-split-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-psp .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-psp .shelfgrid-layer { opacity: 1; }
+}
+/* Stacked on phones (the extra .shelfgrid-psp beats the Content Width control). */
+@media (max-width: 767px) {
+	.shelfgrid-psp--stack-yes .shelfgrid-psp,
+	.shelfgrid-psp--stack-yes.shelfgrid-psp--media-left .shelfgrid-psp { flex-direction: column-reverse; }
+	.shelfgrid-psp--stack-yes .shelfgrid-psp .shelfgrid-psp__col--content { flex: 1 1 auto; width: 100%; min-height: 0; }
+	.shelfgrid-psp--stack-yes .shelfgrid-psp .shelfgrid-psp__col--media { flex-grow: 0; flex-shrink: 0; width: 100%; }
+}
+
+/* Editor canvas: one item at a time, its image on the image half. */
+.editor-styles-wrapper .shelfgrid-nested--ps-split { position: relative; overflow: hidden; }
+.editor-styles-wrapper .shelfgrid-nested--ps-split > .shelfgrid-ps-split-item {
+	max-width: none;
+	margin: 0;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-split > .shelfgrid-ps-split-item::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 100%;
+	width: 100%;
+	background-position: center;
+	background-size: cover;
+	background-repeat: no-repeat;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-split > .shelfgrid-ps-split-item.is-nested-inactive { display: none !important; }
+
+/* Slider arrows: Show Arrows On Hover (Bifrost projects carousel) */
+.shelfgrid-ps--arrows-reveal-yes .shelfgrid-ps-arrows .splide__arrow { transition: opacity 0.3s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease; }
+.shelfgrid-ps--arrows-reveal-yes .shelfgrid-ps-arrows .splide__arrow:disabled { opacity: 0 !important; pointer-events: none; }
+@media (hover: hover) {
+	.shelfgrid-ps--arrows-reveal-yes .shelfgrid-ps-arrows .splide__arrow { opacity: 0; }
+	.shelfgrid-ps--arrows-reveal-yes:hover .shelfgrid-ps-arrows .splide__arrow,
+	.shelfgrid-ps--arrows-reveal-yes:focus-within .shelfgrid-ps-arrows .splide__arrow { opacity: 1; }
+}
+
+

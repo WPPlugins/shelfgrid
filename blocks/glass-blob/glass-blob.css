@@ -1,0 +1,35 @@
+/*
+ * Glass Blob: behaviour and structure only. Colours, size, softness, opacity, drift duration,
+ * overflow, padding and radius are Style / Content control defaults in block.php (written per block
+ * into the post CSS). Don't add a look here: give it a control with a default. No rule here may
+ * set a value a control owns.
+ * The blobs start paused; the Drift switch's rule sets them running.
+ */
+
+.shelfgrid-glass-blob { position: relative; }
+/* Clip: the blobs stay inside the block, under its content. */
+.shelfgrid-glass-blob--clip { isolation: isolate; }
+.shelfgrid-glass-blob--clip > :not(.shelfgrid-glass-blob__blob) { position: relative; z-index: 1; }
+/* Bleed out: no stacking context of its own, so z-index -1 drops the blobs into the parent
+   container's (always isolated) layer, over its background but under every sibling block. */
+.shelfgrid-glass-blob--visible .shelfgrid-glass-blob__blob { z-index: -1; }
+
+/* Placement of the three blobs; Drift Duration sets each one's animation-duration. */
+.shelfgrid-glass-blob__blob {
+	position: absolute; z-index: 0; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+	animation-name: shelfgrid-glass-blob-drift; animation-timing-function: ease-in-out;
+	animation-iteration-count: infinite; animation-direction: alternate; animation-play-state: paused;
+}
+.shelfgrid-glass-blob__blob--1 { top: -20%; left: -10%; }
+.shelfgrid-glass-blob__blob--2 { top: 10%; right: -15%; animation-direction: alternate-reverse; }
+.shelfgrid-glass-blob__blob--3 { bottom: -35%; left: 25%; }
+
+@keyframes shelfgrid-glass-blob-drift {
+	0% { transform: translate(0, 0) scale(1); }
+	50% { transform: translate(12%, 10%) scale(1.15); }
+	100% { transform: translate(-8%, 4%) scale(.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-glass-blob .shelfgrid-glass-blob__blob { animation: none; }
+}

@@ -1,0 +1,9 @@
+/* Product edit screen: "Variation gallery" field in each variation panel. */
+.shelfgrid-vg { clear: both; padding-top: 6px; }
+.shelfgrid-vg__title { margin: 0 0 6px !important; }
+.shelfgrid-vg__list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.shelfgrid-vg__list:empty { display: none; }
+.shelfgrid-vg__list li { position: relative; width: 64px; height: 64px; margin: 0; border: 1px solid #dcdcde; border-radius: 4px; background: #f6f7f7; cursor: move; overflow: hidden; }
+.shelfgrid-vg__list img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shelfgrid-vg__remove { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .65); color: #fff; font-size: 13px; line-height: 18px; cursor: pointer; }
+.shelfgrid-vg__list .ui-sortable-placeholder { visibility: visible !important; border: 1px dashed #8c8f94; background: transparent; }

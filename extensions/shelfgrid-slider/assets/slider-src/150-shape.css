@@ -1,0 +1,183 @@
+/* ------------------------------------------------------------------ */
+/* Slider Shape (SVG decoration) + pointer drift (Marpixel)            */
+/* Behaviour and structure only: scale and the intro timing / start    */
+/* pose are Style tab control defaults in blocks/shape/block.php,      */
+/* written per block into the post CSS.                                */
+/* ------------------------------------------------------------------ */
+.shelfgrid-ps-shape--fit-cover {
+	position: absolute !important;
+	inset: 0;
+	z-index: 0;
+	width: auto !important;
+	max-width: none !important;
+	margin: 0 !important;
+	pointer-events: none;
+}
+.shelfgrid-ps-shape__inner,
+.shelfgrid-ps-shape__inner > svg {
+	display: block;
+	width: 100%;
+}
+.shelfgrid-ps-shape--fit-cover .shelfgrid-ps-shape__inner,
+.shelfgrid-ps-shape--fit-cover .shelfgrid-ps-shape__inner > svg {
+	height: 100%;
+}
+.shelfgrid-ps-shape__inner > svg {
+	overflow: visible;
+}
+/* Off the active slide the intro restarts at once. */
+.splide__slide:not(.is-active) .shelfgrid-ps-shape--intro-yes .shape-line {
+	transition-delay: 0s;
+}
+.splide__slide:not(.is-active) .shelfgrid-ps-shape--intro-yes .shape-color {
+	opacity: 0;
+	transition-delay: 0s;
+}
+[data-shelfgrid-magnet] {
+	transition: translate 3s cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: translate;
+}
+.shelfgrid-ps--drift .shelfgrid-prime-slide > .shelfgrid-ps-bg {
+	scale: 1.05;
+}
+@media (prefers-reduced-motion: reduce) {
+	/* Three classes: beats the per-block transition controls. */
+	.shelfgrid-ps-shape.shelfgrid-ps-shape--intro-yes .shape-line,
+	.shelfgrid-ps-shape.shelfgrid-ps-shape--intro-yes .shape-color { transition: none; }
+}
+
+/* Pagination "track": one bar, the active segment lit (Forgex) */
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__list {
+	flex-wrap: nowrap;
+	gap: 0;
+	min-height: 0;
+	width: var(--shelfgrid-ps-np-bar, 300px);
+	height: var(--shelfgrid-ps-np-size, 4px);
+	border-radius: 8px;
+	background: var(--shelfgrid-ps-np-track, rgba(255, 255, 255, 0.2));
+}
+.shelfgrid-ps-nav-pag--track.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__list {
+	width: var(--shelfgrid-ps-np-size, 4px);
+	height: var(--shelfgrid-ps-np-bar, 300px);
+}
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__list li {
+	flex: 1 1 0;
+	align-self: stretch;
+}
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__item {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border-radius: 8px;
+	background: var(--shelfgrid-ps-np-active, #ffffff);
+	opacity: 0;
+	transform: none;
+	transition: opacity 1s cubic-bezier(0.55, 0.085, 0, 0.99);
+}
+.shelfgrid-ps-nav-pag--track .shelfgrid-ps-nav-pag__item.is-active {
+	background: var(--shelfgrid-ps-np-active, #ffffff);
+	opacity: 1;
+	transform: none;
+}
+
+
+/* Ken Burns once-only entrances (Tekz 4 / Tekz 5) */
+.shelfgrid-ps-kb--spin-settle > .shelfgrid-ps-bg { transform: scale(var(--shelfgrid-ps-kb-from, 1.5)) rotate(var(--shelfgrid-ps-kb-rot, 15deg)); }
+.splide__slide.is-active > .shelfgrid-ps-kb--spin-settle > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--spin-settle > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-spin-settle var(--shelfgrid-ps-kb-dur, 1.5s) ease-in-out var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-spin-settle { from { transform: scale(var(--shelfgrid-ps-kb-from, 1.5)) rotate(var(--shelfgrid-ps-kb-rot, 15deg)); } to { transform: none; } }
+.shelfgrid-ps-kb--unblur > .shelfgrid-ps-bg { transform-origin: left center; transform: scaleX(1.5); filter: blur(108px); }
+.splide__slide.is-active > .shelfgrid-ps-kb--unblur > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--unblur > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-unblur-f var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.4, 0, 0.2, 1) var(--shelfgrid-ps-kb-delay, 0s) both,
+		shelfgrid-ps-kb-unblur-t var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.4, -0.2, 0.1, 0.48) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-unblur-f { from { filter: blur(108px); } to { filter: blur(0); } }
+@keyframes shelfgrid-ps-kb-unblur-t { from { transform: scaleX(1.5); } to { transform: none; } }
+.shelfgrid-ps-kb--unblur, .shelfgrid-ps-kb--spin-settle { overflow: hidden; }
+
+/* Split units grow from their left edge (Blur / Flip Stretch) */
+[data-shelfgrid-anim="blur-stretch"] .shelfgrid-ps-unit,
+[data-shelfgrid-anim="flip-stretch"] .shelfgrid-ps-unit { transform-origin: left center; }
+
+/* Ken Burns "unblur-up" (Cargozen): blurred + stretched up from the bottom, once */
+.shelfgrid-ps-kb--unblur-up > .shelfgrid-ps-bg { transform-origin: center bottom; transform: scaleY(1.5); filter: blur(108px); }
+.splide__slide.is-active > .shelfgrid-ps-kb--unblur-up > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--unblur-up > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-unblur-f var(--shelfgrid-ps-kb-dur, 1s) cubic-bezier(0.4, 0, 0.2, 1) var(--shelfgrid-ps-kb-delay, 0s) both,
+		shelfgrid-ps-kb-unblur-y var(--shelfgrid-ps-kb-dur, 1s) cubic-bezier(0.4, -0.2, 0.1, 0.48) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-unblur-y { from { transform: scaleY(1.5); } to { transform: none; } }
+.shelfgrid-ps-kb--unblur-up { overflow: hidden; }
+[data-shelfgrid-anim="grow-up"] .shelfgrid-ps-unit { transform-origin: center bottom; }
+
+/* Pagination "tabs": slide titles as stacked tabs (Cargozen) */
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__list { gap: var(--shelfgrid-ps-np-gap, 0px); align-items: flex-end; }
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__item {
+	width: var(--shelfgrid-ps-np-tab-w, 175px);
+	height: var(--shelfgrid-ps-np-tab-h, 80px);
+	display: flex;
+	align-items: center;
+	padding: 0 15px 0 48px;
+	border-radius: 5px;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.12));
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	text-align: left;
+	transform: translateX(25px);
+	transition: all 500ms ease-in-out;
+}
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__item.is-active {
+	width: var(--shelfgrid-ps-np-tab-wa, 190px);
+	background: var(--shelfgrid-ps-np-active, #ff3346);
+	transform: translateX(10px);
+}
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__label { position: relative; max-width: 55px; line-height: 1.31; }
+.shelfgrid-ps-nav-pag--tabs .shelfgrid-ps-nav-pag__label::before {
+	content: "";
+	position: absolute;
+	top: 15px;
+	left: -25px;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.36);
+}
+
+/* Pagination "ring" (Agenriver): dots; the active one draws a ring over --shelfgrid-ps-np-ring-dur */
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__list { gap: var(--shelfgrid-ps-np-gap, 3px); }
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: 24px;
+	height: 24px;
+	border-radius: 0;
+	background: none;
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item.is-active { background: none; transform: none; }
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 9px;
+	left: 9px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.4));
+	transition: transform 500ms ease-in-out;
+}
+.shelfgrid-ps-nav-pag--ring .shelfgrid-ps-nav-pag__item.is-active::before { transform: scale(0); }
+.shelfgrid-ps-nav-pag__ring { position: absolute; inset: 0; width: 24px; height: 24px; fill: none; transform: scale(0); transition: transform 500ms ease-in-out; }
+.shelfgrid-ps-nav-pag__ring circle { stroke-width: 2.5; stroke-dasharray: 90px; }
+.shelfgrid-ps-nav-pag__ring circle:first-child { stroke: rgba(255, 255, 255, 0.1); stroke-dashoffset: 0; }
+.shelfgrid-ps-nav-pag__ring circle + circle { stroke: var(--shelfgrid-ps-np-active, #fff); stroke-linecap: round; stroke-dashoffset: 90px; }
+.is-active > .shelfgrid-ps-nav-pag__ring { transform: scale(1); }
+.is-active > .shelfgrid-ps-nav-pag__ring circle + circle {
+	animation: shelfgrid-ps-ring-fill var(--shelfgrid-ps-np-ring-dur, 7s) cubic-bezier(0.216, 0.416, 0.25, 1) var(--shelfgrid-ps-np-ring-delay, 1s) both;
+}
+@keyframes shelfgrid-ps-ring-fill { from { stroke-dashoffset: 90px; } to { stroke-dashoffset: 0; } }
+
+

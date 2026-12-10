@@ -1,0 +1,127 @@
+/* ------------------------------------------------------------------ */
+/* Slider Progress Tabs (Pixify): ring + slide title per tab.          */
+/* Behaviour and structure only: the bar, tab and ring looks are       */
+/* Style-tab control defaults written per block                        */
+/* (blocks/progress/block.php); no rule here may set a value a control */
+/* owns. --shelfgrid-pspt-dur is set by slider.js.                     */
+/* ------------------------------------------------------------------ */
+.shelfgrid-ps-nav-progress { display: flex; justify-content: center; }
+.shelfgrid-pspt__list.shelfgrid-ps-nav-pag__list {
+	display: flex;
+	flex-wrap: nowrap;
+	width: 100%;
+	margin: 0;
+	list-style: none;
+}
+.shelfgrid-pspt--dir-column .shelfgrid-pspt__list { flex-direction: column; width: auto; }
+.shelfgrid-pspt--equal-yes .shelfgrid-pspt__list > li { flex: 1 1 0; min-width: 0; }
+.shelfgrid-pspt__list > li { display: flex; }
+.shelfgrid-pspt__list .shelfgrid-ps-nav-pag__item.shelfgrid-pspt__tab {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: auto;
+	border: 0;
+	font: inherit;
+	text-align: left;
+	transform: none;
+	cursor: pointer;
+	transition: background-color 0.4s cubic-bezier(0.216, 0.416, 0.25, 1), color 0.4s cubic-bezier(0.216, 0.416, 0.25, 1);
+}
+.shelfgrid-pspt__list .shelfgrid-ps-nav-pag__item.shelfgrid-pspt__tab.is-active { transform: none; }
+.shelfgrid-pspt__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shelfgrid-pspt__ring { flex-grow: 0; flex-shrink: 0; fill: none; }
+.shelfgrid-pspt__ring circle { stroke-dasharray: 90px; transition: stroke 0.4s; }
+.shelfgrid-pspt__ring circle:first-child { stroke-dashoffset: 0; }
+.shelfgrid-pspt__ring circle + circle { stroke-linecap: round; stroke-dashoffset: 90px; }
+.is-active > .shelfgrid-pspt__ring circle + circle { animation: shelfgrid-ps-ring-fill var(--shelfgrid-pspt-dur, 5s) cubic-bezier(0.216, 0.416, 0.25, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+	.is-active > .shelfgrid-pspt__ring circle + circle { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Ken Burns "circle-reveal" (Pixify): drops in inside a small circle, then the circle opens */
+.shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg {
+	clip-path: circle(var(--shelfgrid-ps-kb-r0, 20%) at var(--shelfgrid-ps-kb-x0, 70%) 50%);
+	transform: translateY(-100%);
+}
+.splide__slide.is-active > .shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-drop var(--shelfgrid-ps-kb-dur, 1s) cubic-bezier(0.19, 1, 0.22, 1) var(--shelfgrid-ps-kb-delay, 0s) both,
+		shelfgrid-ps-kb-open var(--shelfgrid-ps-kb-dur, 1s) ease calc(var(--shelfgrid-ps-kb-delay, 0s) + var(--shelfgrid-ps-kb-dur, 1s)) both;
+}
+@keyframes shelfgrid-ps-kb-drop { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes shelfgrid-ps-kb-open {
+	from { clip-path: circle(var(--shelfgrid-ps-kb-r0, 20%) at var(--shelfgrid-ps-kb-x0, 70%) 50%); }
+	to { clip-path: circle(var(--shelfgrid-ps-kb-r1, 60.6%) at var(--shelfgrid-ps-kb-x1, 67%) 50%); }
+}
+.shelfgrid-ps-kb--circle-reveal > .shelfgrid-ps-bg::after { content: ""; position: absolute; inset: 0; background: var(--shelfgrid-ps-kb-tint, transparent); mix-blend-mode: multiply; }
+[data-shelfgrid-anim="tilt-up"], [data-shelfgrid-anim="tilt-up"] .shelfgrid-ps-unit { transform-origin: left bottom; }
+
+[data-shelfgrid-anim="stretch-in"], [data-shelfgrid-anim="stretch-in"] .shelfgrid-ps-unit { transform-origin: left center; }
+
+/* Ken Burns "soft-focus" (Agenriver financial): slightly zoomed + blurred from the left, settles */
+.shelfgrid-ps-kb--soft-focus > .shelfgrid-ps-bg { transform-origin: left center; transform: scale(var(--shelfgrid-ps-kb-from, 1.1)); filter: blur(5px); }
+.splide__slide.is-active > .shelfgrid-ps-kb--soft-focus > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--soft-focus > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-soft var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.2, 0.8, 0.2, 1) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-soft { from { transform: scale(var(--shelfgrid-ps-kb-from, 1.1)); filter: blur(5px); } to { transform: none; filter: blur(0); } }
+
+/* Pagination "pill" (Appica): dots; the active one stretches and a fill runs with the autoplay */
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__list { gap: var(--shelfgrid-ps-np-gap, 8px); justify-content: flex-start; }
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: var(--shelfgrid-ps-np-size, 6px);
+	height: var(--shelfgrid-ps-np-size, 6px);
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.25));
+	transform: none;
+	transition: width 0.4s ease;
+}
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__item.is-active { width: var(--shelfgrid-ps-np-pill, 40px); background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.25)); transform: none; }
+.shelfgrid-ps-nav-pag--pill .shelfgrid-ps-nav-pag__item.is-active::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--shelfgrid-ps-np-active, #fff);
+	animation: shelfgrid-ps-pill-fill var(--shelfgrid-ps-np-fill-dur, 0ms) linear both;
+}
+@keyframes shelfgrid-ps-pill-fill { from { transform: translateX(-100%); } to { transform: none; } }
+
+/* Transition "cards" (Swiper cards effect): one stacked deck */
+.shelfgrid-ps--cards .shelfgrid-ps-splide { perspective: 1200px; }
+.shelfgrid-ps--cards .splide__track { overflow: visible; }
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__list { position: relative; transform-style: preserve-3d; }
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__slide,
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__slide.is-active {
+	position: absolute !important;
+	top: 0;
+	left: 50% !important;
+	width: var(--shelfgrid-ps-card-w, 400px) !important;
+	margin-left: calc(var(--shelfgrid-ps-card-w, 400px) / -2) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	transform: none !important;
+	transform-style: preserve-3d;
+	transition: none !important;
+}
+.shelfgrid-ps--cards .shelfgrid-ps-splide .splide__slide.is-active { position: relative !important; }
+.shelfgrid-ps--cards .splide__slide.is-card-hidden { visibility: hidden !important; }
+.shelfgrid-ps--cards .shelfgrid-prime-slide { overflow: hidden; backface-visibility: hidden; will-change: transform; transform-origin: center bottom; }
+.shelfgrid-ps-cards-shadow { position: absolute; inset: 0; z-index: 20; opacity: 0; pointer-events: none; border-radius: inherit; }
+
+/* Cards › Fan: no inner shading, clickable side cards, ghosts never active */
+.shelfgrid-ps--fan-on .splide__slide:not(.is-active) { cursor: pointer; }
+.shelfgrid-ps--fan-on .shelfgrid-ps-fan-ghost { pointer-events: auto; }
+.shelfgrid-ps--fan-on .shelfgrid-ps-cards-shadow { display: none; }
+
+/* Fade in boxes (Slider Revolution random boxes) */
+.shelfgrid-ps--boxes-on .splide__slide { transition: none !important; }
+.shelfgrid-ps--boxes-on .splide__slide.is-boxes-under { opacity: 1 !important; visibility: visible !important; z-index: 0 !important; }
+.shelfgrid-ps--boxes-on .splide__slide.is-active { z-index: 1; }
+.shelfgrid-ps--boxes-on .is-boxes-under .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-boxes) { filter: opacity(0); transition: filter .6s ease; }
+.shelfgrid-ps-boxes { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.shelfgrid-ps-boxes > div { position: absolute; overflow: hidden; }
+.shelfgrid-ps-boxes > div > div { position: absolute; will-change: transform, opacity; }

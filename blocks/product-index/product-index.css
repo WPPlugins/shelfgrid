@@ -1,0 +1,64 @@
+/*
+ * Product Index: behaviour and structure only. Every colour, size, spacing and font of the index
+ * look is a Style tab control default in block.php (written per block into the post CSS). Don't
+ * add a look here: give it a control with a default. No rule here may set a value a control owns
+ * (a stronger rule would beat the user's setting); phones use the controls' mobile values.
+ *
+ * Kept here: the row grid (and its touch / phone variants), the floating preview that follows the
+ * pointer (pointer-fx.js writes --px / --py into each row), the hover dimming's timing.
+ */
+
+.shelfgrid-index { grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; height: auto; transition: opacity .3s; }
+.shelfgrid-index__num { font-variant-numeric: tabular-nums; }
+
+.shelfgrid-index__name { flex-wrap: wrap; align-items: baseline; min-width: 0; }
+.shelfgrid-index .shelfgrid-kc__badges { position: static; flex-direction: row; }
+
+/* Plain inline text, so a range keeps its spaces; the old price drops to its own line. */
+.shelfgrid-index .shelfgrid-kc__price { display: block; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.shelfgrid-index .shelfgrid-kc__price del { display: block; }
+
+/* Actions: bare icons + an underlined "Add to cart" (no theme button look). */
+.shelfgrid-index__actions { align-items: center; }
+.shelfgrid-index .shelfgrid-kc__cart--text { display: inline-flex; align-items: center; border: 0; box-shadow: none; white-space: nowrap; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-index .shelfgrid-kc__cart.shelfgrid-kc__cart--text { display: inline-flex; }
+.shelfgrid-index .shelfgrid-kc__cart--text svg { transition: transform .2s; }
+.shelfgrid-index .shelfgrid-kc__cart--text:hover .shelfgrid-kc__i-cart { transform: translateX(3px); }
+
+/* ---- Floating preview (mouse / pen) -------------------------------------- */
+@media (hover: hover) {
+	.shelfgrid-index:hover,
+	.shelfgrid-index:focus-within { z-index: 2; }
+	/* Centred above the pointer, trailing it a little (left / top transition). Keyboard focus
+	   without a pointer position shows it near the row's end. */
+	.shelfgrid-index__thumb {
+		position: absolute; z-index: 5; top: var(--py, 50%); left: var(--px, 70%); pointer-events: none;
+		opacity: 0; transform: translate(-50%, calc(-100% - 14px)) scale(.9) rotate(-3deg); transform-origin: 50% 100%;
+		transition: opacity .25s, transform .4s cubic-bezier(.2, .8, .2, 1), left .3s cubic-bezier(.2, .8, .2, 1), top .3s cubic-bezier(.2, .8, .2, 1);
+	}
+	.shelfgrid-index:hover .shelfgrid-index__thumb,
+	.shelfgrid-index:focus-within .shelfgrid-index__thumb { opacity: 1; transform: translate(-50%, calc(-100% - 14px)); }
+	/* The list keeps a floating photo from widening the page. */
+	.shelfgrid-index__list { overflow-x: clip; overflow-y: visible; }
+}
+
+/* ---- Touch screens: a small thumbnail at the start of each row ----------- */
+@media (hover: none) {
+	.shelfgrid-index { grid-template-columns: auto 64px minmax(0, 1fr) auto auto; }
+	/* The thumbnail column is part of the touch layout, so it outranks Preview Width. */
+	.shelfgrid-product-index .shelfgrid-index__list .shelfgrid-index .shelfgrid-index__thumb { width: 64px; }
+}
+
+/* ---- Phones: name and price, actions underneath ---------------------------- */
+@media (max-width: 767px) {
+	.shelfgrid-index { grid-template-columns: minmax(0, 1fr) auto; }
+	.shelfgrid-index__num { display: none; }
+	/* Lines the first icon's glyph up with the name (the icon box has room round its glyph). */
+	.shelfgrid-index__actions { grid-column: 1 / -1; margin-left: -8px; }
+}
+@media (max-width: 767px) and (hover: none) {
+	.shelfgrid-index { grid-template-columns: 64px minmax(0, 1fr) auto; }
+	.shelfgrid-index__thumb { grid-row: span 2; align-self: start; }
+	.shelfgrid-index__actions { grid-column: 2 / -1; }
+}

@@ -1,0 +1,26 @@
+/*
+ * Image (Elementor Image): behaviour and structure only. Alignment, max width, transition time,
+ * hover animation, caption spacing and the lazy-load placeholder colour are Style tab control
+ * defaults in block.php (written per block into the post CSS). Don't add a look here: give it a
+ * control with a default. No rule here may set a value a control owns.
+ * Loaded only where the block is used; the lightbox <dialog> is created by image.js.
+ */
+/* :where() keeps these below the generated Width / Height rules. */
+:where(.shelfgrid-image) img { display: inline-block; height: auto; vertical-align: middle; transition-property: opacity, filter, transform; }
+.shelfgrid-image a { display: inline-block; }
+.shelfgrid-image .shelfgrid-image__figure { margin: 0; }
+.shelfgrid-image .shelfgrid-image__caption { display: block; }
+
+/* Lightbox: one shared <dialog> on <body> (image.js), outside every block, so not per-block controls. */
+.shelfgrid-image-dialog { max-width: 92vw; max-height: 92vh; padding: 0; border: 0; overflow: visible; background: transparent; }
+.shelfgrid-image-dialog::backdrop { background: rgba(0, 0, 0, .85); }
+.shelfgrid-image-dialog img { display: block; max-width: 92vw; max-height: 88vh; width: auto; height: auto; }
+.shelfgrid-image-dialog__close { position: absolute; top: -44px; right: 0; padding: 0 8px; border: 0; background: none; color: #fff; font-size: 36px; line-height: 40px; cursor: pointer; }
+/* One class stronger than the Transition Duration control's rule. */
+@media (prefers-reduced-motion: reduce) { .shelfgrid-gb.shelfgrid-image img { transition: none; } }
+
+/* Vertical parallax (parallax.js sets --shelfgrid-py / --shelfgrid-ps; `translate`/`scale` leave hover `transform` free). */
+.shelfgrid-image__parallax { display: contents; }
+.shelfgrid-image__parallax.is-clip { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: middle; line-height: 0; }
+.shelfgrid-image__parallax img { translate: 0 var(--shelfgrid-py, 0); scale: var(--shelfgrid-ps, 1); will-change: translate; }
+.shelfgrid-image .shelfgrid-image__parallax img { transition-property: opacity, filter, transform; } /* never ease the scroll-driven translate */

@@ -1,0 +1,9 @@
+/* Admin for Swatches: term image picker, product → Swatches tab. */
+.shelfgrid-sw-media { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shelfgrid-sw-media__preview:empty { display: none; }
+.shelfgrid-sw-media__preview img { display: block; width: 48px; height: 48px; border-radius: 4px; object-fit: cover; }
+#shelfgrid_swatches_data .shelfgrid-sw-panel__intro,
+#shelfgrid_swatches_data .shelfgrid-sw-panel__empty { margin: 12px; padding: 0 0 0 0; color: #50575e; }
+#shelfgrid_swatches_data .shelfgrid-sw-panel__colors .form-field { padding-top: 4px !important; padding-bottom: 4px !important; }
+#shelfgrid_swatches_data .shelfgrid-sw-panel__colors .description { margin: 4px 12px 12px 162px; }
+#shelfgrid_swatches_data .wp-picker-container { display: inline-block; }

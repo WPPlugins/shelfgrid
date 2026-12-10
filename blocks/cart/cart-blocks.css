@@ -1,0 +1,221 @@
+/*
+ * Cart blocks (blocks/cart/block.php): behaviour and structure only. Every colour, size, spacing,
+ * radius and font of the cart parts is a Style tab control default in block.php (written per block
+ * into the post CSS). Don't add a look here: give it a control with a default. No rule here may set
+ * a value a control owns (a stronger rule would beat the user's setting); phones use the controls'
+ * mobile values.
+ * Kept here as structure: the cart items' grid template and the narrow-column container query
+ * (the generator writes media queries, not container queries).
+ * The last part keeps the old look for blocks of other families that reuse cart markup (the
+ * checkout summary's code chip, the thank-you recommendations' product cards).
+ */
+
+.shelfgrid-cart *, [class*="shelfgrid-cart-"] *, [class*="shelfgrid-cart-"] *::before, [class*="shelfgrid-cart-"] *::after { box-sizing: border-box; }
+.shelfgrid-ico { flex: none; width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+.shelfgrid-cart .screen-reader-text, [class*="shelfgrid-cart-"] .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
+
+/* ---- Cart wrapper: state, updating, notices -------------------------- */
+.shelfgrid-cart { position: relative; }
+.shelfgrid-cart.is-empty .shelfgrid-show-filled,
+.shelfgrid-cart.has-items .shelfgrid-show-empty { display: none !important; }
+.shelfgrid-cart__body { transition: opacity .2s; }
+.shelfgrid-cart.is-updating .shelfgrid-cart__body { opacity: .55; pointer-events: none; }
+.shelfgrid-cart.is-updating::after {
+	content: ""; position: fixed; top: 50%; left: 50%; z-index: 50; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+	border-width: 3px; border-style: solid; border-radius: 50%; animation: shelfgrid-cart-spin .7s linear infinite;
+}
+@keyframes shelfgrid-cart-spin { to { transform: rotate(360deg); } }
+.shelfgrid-cart__notices:empty { display: none; }
+.shelfgrid-cart-undo { align-items: center; justify-content: space-between; }
+.shelfgrid-cart .shelfgrid-cart-undo__btn,
+.shelfgrid-cart .shelfgrid-cart-undo__btn:hover,
+.shelfgrid-cart .shelfgrid-cart-undo__btn:focus { margin: 0; background: transparent; font-family: inherit; font-size: inherit; line-height: inherit; cursor: pointer; }
+.shelfgrid-cart-hidden-note { margin: 0; padding: 10px 12px; border: 1px dashed #c3c4c7; color: #50575e; font-size: 12px; }
+
+/* ---- Steps ----------------------------------------------------------- */
+.shelfgrid-cart-steps .shelfgrid-steps__list { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-cart-steps .shelfgrid-steps__step { align-items: center; margin: 0; }
+.shelfgrid-cart-steps .shelfgrid-steps__link { display: inherit; align-items: inherit; gap: inherit; color: inherit; text-decoration: none; }
+.shelfgrid-steps__dot { display: none; }
+.shelfgrid-steps--numbers .shelfgrid-steps__dot { display: inline-flex; align-items: center; justify-content: center; border-style: solid; }
+.shelfgrid-steps--numbers .shelfgrid-steps__step + .shelfgrid-steps__step::before { content: ""; }
+@media (max-width: 520px) {
+	.shelfgrid-steps--numbers .shelfgrid-steps__list { flex-wrap: nowrap; }
+}
+.shelfgrid-steps--bar .shelfgrid-steps__list { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; }
+.shelfgrid-steps--bar .shelfgrid-steps__step { flex-direction: column; align-items: flex-start; }
+.shelfgrid-steps--bar .shelfgrid-steps__step::before { content: ""; width: 100%; }
+.shelfgrid-steps--minimal .shelfgrid-steps__step + .shelfgrid-steps__step::before { content: "›"; }
+
+/* ---- Items ----------------------------------------------------------- */
+.shelfgrid-ci__head { flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+.shelfgrid-cart-items .shelfgrid-ci__title { margin: 0; padding: 0; font-family: inherit; }
+.shelfgrid-cart-items .shelfgrid-ci__continue { align-items: center; text-decoration: none; }
+.shelfgrid-ci__form { margin: 0; }
+.shelfgrid-cart-items .shelfgrid-ci__list { margin: 0; padding: 0; list-style: none; }
+/* Row grid: photo | name … | quantity | total | remove, lined up with the column labels. */
+.shelfgrid-cart-items .shelfgrid-ci__item { grid-template-columns: auto minmax(0, 1fr) 118px 96px 36px; grid-template-areas: "thumb info qty total remove";
+	align-items: center; gap: 4px 18px; margin: 0;
+}
+.shelfgrid-ci__thumb { grid-area: thumb; display: block; aspect-ratio: 1 / 1; overflow: hidden; }
+.shelfgrid-cart-items .shelfgrid-ci__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+.shelfgrid-ci__info { grid-area: info; min-width: 0; }
+.shelfgrid-cart-items .shelfgrid-ci__name { display: block; text-decoration: none; }
+.shelfgrid-ci__meta dl { display: flex; flex-wrap: wrap; margin: 0; }
+.shelfgrid-ci__meta dt, .shelfgrid-ci__meta dd { display: inline; margin: 0; font-weight: inherit; }
+.shelfgrid-ci__meta dd p { display: inline; margin: 0; }
+.shelfgrid-ci__meta dd::after { content: ""; }
+.shelfgrid-ci__qty { grid-area: qty; justify-self: start; align-items: center; }
+.shelfgrid-cart-items .shelfgrid-ci__step,
+.shelfgrid-cart-items .shelfgrid-ci__step:hover,
+.shelfgrid-cart-items .shelfgrid-ci__step:focus { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; cursor: pointer; }
+.shelfgrid-cart-items .shelfgrid-ci__step:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.shelfgrid-cart-items .shelfgrid-ci__input {
+	margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+	font-family: inherit; font-size: inherit; line-height: inherit; text-align: center; -moz-appearance: textfield;
+}
+.shelfgrid-ci__input::-webkit-outer-spin-button, .shelfgrid-ci__input::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+.shelfgrid-ci__total { grid-area: total; text-align: right; }
+.shelfgrid-cart-items .shelfgrid-ci__remove { grid-area: remove; align-items: center; justify-content: center; justify-self: end; text-decoration: none; transition: color .15s, background-color .15s; }
+.shelfgrid-cart-items .shelfgrid-ci__remove--text { text-decoration: underline; }
+.shelfgrid-ci__cols { display: none; }
+.shelfgrid-cart.is-js .shelfgrid-ci__update-row button { display: none; }
+.shelfgrid-cart-items .shelfgrid-ci__update { font-family: inherit; font-size: inherit; line-height: inherit; cursor: pointer; }
+
+/* rows: column labels on the same tracks as the rows */
+.shelfgrid-ci--rows .shelfgrid-ci__cols { display: grid; grid-template-columns: minmax(0, 1fr) 118px 96px 36px; gap: 18px; }
+.shelfgrid-ci--rows .shelfgrid-ci__cols span:nth-child(3) { text-align: right; }
+/* cards */
+.shelfgrid-ci--cards .shelfgrid-ci__list { display: flex; flex-direction: column; }
+
+/* Narrow block (phones, or a narrow column): photo + name / remove on top, stepper + total below.
+   A container query, so it follows the column the block sits in, not the screen. */
+.shelfgrid-ci { container: shelfgrid-ci / inline-size; }
+@container shelfgrid-ci (max-width: 600px) {
+	.shelfgrid-cart-items .shelfgrid-ci .shelfgrid-ci__item {
+		grid-template-columns: auto auto minmax(0, 1fr) 32px; grid-template-areas: "thumb info info remove" "thumb qty total total";
+		align-items: start; gap: 10px 14px;
+	}
+	.shelfgrid-cart-items .shelfgrid-ci .shelfgrid-ci__thumb { max-width: 76px; }
+	.shelfgrid-ci__qty { justify-self: start; }
+	.shelfgrid-ci__total { align-self: center; }
+	.shelfgrid-ci__cols { display: none !important; }
+}
+
+/* ---- Summary --------------------------------------------------------- */
+.shelfgrid-cart-summary .shelfgrid-cs__title { padding: 0; font-family: inherit; }
+.shelfgrid-cart-summary .shelfgrid-cs__rows { margin: 0; padding: 0; }
+.shelfgrid-cs__row { align-items: flex-start; justify-content: space-between; }
+.shelfgrid-cart-summary .shelfgrid-cs__row dt,
+.shelfgrid-cart-summary .shelfgrid-cs__row dd { margin: 0; padding: 0; }
+.shelfgrid-cs__row dd { text-align: right; }
+.shelfgrid-cs__chip { align-items: center; }
+.shelfgrid-cs__methods { display: grid; padding: 0; border: 0; }
+.shelfgrid-cs__method { align-items: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.shelfgrid-cs__method input { margin: 0; }
+.shelfgrid-cs__method-name { flex: 1; }
+.shelfgrid-calc > summary { cursor: pointer; list-style: none; }
+.shelfgrid-calc > summary::-webkit-details-marker { display: none; }
+.shelfgrid-calc__form { grid-template-columns: 1fr 1fr auto; }
+.shelfgrid-cart-summary .shelfgrid-calc__country,
+.shelfgrid-cart-summary .shelfgrid-calc__postcode { width: 100%; min-width: 0; margin: 0; font-family: inherit; line-height: inherit; }
+.shelfgrid-cart-summary .shelfgrid-calc__btn,
+.shelfgrid-cart-summary .shelfgrid-calc__btn:hover,
+.shelfgrid-cart-summary .shelfgrid-calc__btn:focus { margin: 0; font-family: inherit; line-height: inherit; cursor: pointer; }
+.shelfgrid-cs__total { display: flex; align-items: baseline; justify-content: space-between; }
+.shelfgrid-cs__total-amount small { display: block; }
+.shelfgrid-cart-summary .shelfgrid-cs__checkout,
+.shelfgrid-cart-summary .shelfgrid-cs__checkout:focus {
+	display: flex; align-items: center; justify-content: center; width: 100%; text-decoration: none;
+	transition: background-color .2s, transform .1s;
+}
+.shelfgrid-cart-summary .shelfgrid-cs__checkout:active { transform: translateY(1px); }
+.shelfgrid-cs__secure { align-items: center; justify-content: center; }
+.shelfgrid-cart-summary .shelfgrid-cs__pay { display: flex; flex-wrap: wrap; justify-content: center; padding: 0; list-style: none; }
+.shelfgrid-cs__pay li { margin: 0; }
+.shelfgrid-cs--sticky-yes { position: sticky; align-self: flex-start; width: 100%; }
+@media (min-width: 768px) {
+	/* In a ShelfGrid container the container column sticks; its top is the Sticky Offset control. */
+	.shelfgrid-econ:has(> .shelfgrid-cs--sticky-yes) { --position: sticky; --align-self: flex-start; --z-index: 1; }
+	.shelfgrid-econ > .shelfgrid-cs--sticky-yes { position: static; }
+}
+
+/* Phone checkout bar: slides in until the summary scrolls into view (cart.js). */
+.shelfgrid-cs-bar { display: none; }
+@media (max-width: 767px) {
+	.shelfgrid-cs--sticky-yes { position: static; }
+	.shelfgrid-cs-bar {
+		position: fixed; right: 0; bottom: 0; left: 0; z-index: 90; display: flex; align-items: center; justify-content: space-between;
+		transform: translateY(110%); transition: transform .25s ease;
+	}
+	.shelfgrid-cs-bar.is-visible { transform: none; }
+	.shelfgrid-cs-bar__total { display: flex; flex-direction: column; }
+	.shelfgrid-cs-bar__total small { display: none; }
+	.shelfgrid-cart-summary .shelfgrid-cs-bar .shelfgrid-cs-bar__btn { width: auto; flex: 1; }
+}
+
+/* ---- Coupon (summary and standalone) --------------------------------- */
+.shelfgrid-coupon__toggle { align-items: center; cursor: pointer; list-style: none; }
+.shelfgrid-coupon__toggle::-webkit-details-marker { display: none; }
+.shelfgrid-coupon__form { margin: 0; }
+[class*="shelfgrid-cart-"] .shelfgrid-coupon__input { flex: 1; min-width: 0; margin: 0; font-family: inherit; line-height: inherit; }
+[class*="shelfgrid-cart-"] .shelfgrid-coupon__input::placeholder { text-transform: none; letter-spacing: 0; }
+[class*="shelfgrid-cart-"] .shelfgrid-coupon__apply,
+[class*="shelfgrid-cart-"] .shelfgrid-coupon__apply:hover,
+[class*="shelfgrid-cart-"] .shelfgrid-coupon__apply:focus { margin: 0; font-family: inherit; line-height: inherit; cursor: pointer; }
+
+/* ---- Free shipping bar ----------------------------------------------- */
+.shelfgrid-sb__msg { align-items: center; }
+.shelfgrid-sb__track { overflow: hidden; }
+.shelfgrid-sb__fill { display: block; height: 100%; border-radius: inherit; transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* ---- Product mini cards (cross-sells, empty state) ------------------- */
+.shelfgrid-cart-cross-sells .shelfgrid-xs__title,
+.shelfgrid-cart-empty .shelfgrid-xs__title { padding: 0; font-family: inherit; }
+[class*="shelfgrid-cart-"] .shelfgrid-xs__grid { display: grid; margin: 0; padding: 0; list-style: none; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini { display: flex; flex-direction: column; margin: 0; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini__media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini__media a:first-child { display: block; height: 100%; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini__media img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; transition: transform .4s; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini .shelfgrid-pcard-mini__qv { position: absolute; display: inline-flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini:hover .shelfgrid-pcard-mini__qv, [class*="shelfgrid-cart-"] .shelfgrid-pcard-mini__qv:focus-visible { opacity: 1; }
+@media (hover: none) { [class*="shelfgrid-cart-"] .shelfgrid-pcard-mini .shelfgrid-pcard-mini__qv { opacity: 1; } }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini__gap { position: absolute; display: inline-flex; align-items: center; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini .shelfgrid-pcard-mini__name { text-decoration: none; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini__price ins { text-decoration: none; }
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add,
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add:hover,
+[class*="shelfgrid-cart-"] .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add:focus { display: inline-flex; align-items: center; justify-content: center; margin: auto 0 0; text-decoration: none; }
+.shelfgrid-pcard-mini .shelfgrid-pcard-mini__add.loading { opacity: .6; }
+.shelfgrid-pcard-mini .shelfgrid-pcard-mini__add.added::after { content: "✓"; }
+.shelfgrid-pcard-mini .added_to_cart { display: none; }
+
+/* ---- Trust ----------------------------------------------------------- */
+.shelfgrid-cart-trust .shelfgrid-trust { flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-trust__item { align-items: center; margin: 0; }
+.shelfgrid-trust__icon { align-items: center; justify-content: center; flex: none; }
+.shelfgrid-trust__text { flex-direction: column; }
+.shelfgrid-trust--row .shelfgrid-trust { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.shelfgrid-trust--tiles .shelfgrid-trust { display: grid; }
+
+/* ---- Empty state ----------------------------------------------------- */
+.shelfgrid-ce { flex-direction: column; align-items: center; text-align: center; }
+.shelfgrid-ce__bag { stroke-linejoin: round; }
+.shelfgrid-ce__handle, .shelfgrid-ce__mouth { stroke-linecap: round; }
+.shelfgrid-cart-empty .shelfgrid-ce__title { padding: 0; font-family: inherit; }
+.shelfgrid-cart-empty .shelfgrid-ce__btn,
+.shelfgrid-cart-empty .shelfgrid-ce__btn:focus { display: inline-flex; align-items: center; text-decoration: none; }
+.shelfgrid-ce__products { align-self: stretch; text-align: left; }
+
+/* Editor: links and forms in previews don't navigate. */
+.block-editor-block-list__block [class*="shelfgrid-cart-"] a,
+.block-editor-block-list__block [class*="shelfgrid-cart-"] form,
+.block-editor-block-list__block [class*="shelfgrid-cart-"] button,
+.block-editor-block-list__block [class*="shelfgrid-cart-"] input { pointer-events: none; }
+.block-editor-block-list__block .shelfgrid-cs-bar,
+.block-editor-block-list__block .shelfgrid-ci__update-row { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-sb__fill, .shelfgrid-cs-bar, .shelfgrid-pcard-mini__media img { transition: none; }
+	.shelfgrid-cart.is-updating::after { animation-duration: 2s; }
+}

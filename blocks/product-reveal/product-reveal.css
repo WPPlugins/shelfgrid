@@ -1,0 +1,78 @@
+/*
+ * Product Reveal: behaviour and structure only. Every colour, size, spacing and shadow of the
+ * poster look is a Style tab control default in block.php (written per block into the post CSS).
+ * Don't add a look here: give it a control with a default. No rule here may set a value a control
+ * owns (a stronger rule would beat the user's setting).
+ *
+ * Kept here: the duotone's blend structure (the photo in greyscale, then a layer blended with
+ * "lighten" that replaces the blacks and one blended with "darken" that replaces the whites; the
+ * Duotone controls colour them), the circular true-colour reveal (--rx / --ry, the pointer over the
+ * photo in %, come from assets/js/pointer-fx.js and default to the centre), the icons popping in,
+ * positioning and motion.
+ */
+
+.shelfgrid-reveal { transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s; }
+.shelfgrid-reveal__top { position: relative; }
+
+/* ---- Photo: duotone base, true-colour copy revealed in a circle ------ */
+.shelfgrid-reveal .shelfgrid-kc__media { isolation: isolate; }
+.shelfgrid-reveal .shelfgrid-kc__img { filter: grayscale(1) contrast(1.35) brightness(1.06); }
+/* No z-index here: a stacking context would isolate the two blend layers from the photo. */
+.shelfgrid-reveal__tone { position: absolute; inset: 0; pointer-events: none; }
+.shelfgrid-reveal__tone::before,
+.shelfgrid-reveal__tone::after { content: ""; position: absolute; inset: 0; }
+.shelfgrid-reveal__tone::before { mix-blend-mode: lighten; }
+.shelfgrid-reveal__tone::after { mix-blend-mode: darken; }
+.shelfgrid-reveal .shelfgrid-kc__media .shelfgrid-reveal__color {
+	position: absolute; z-index: 2; inset: 0;
+	clip-path: circle(0% at var(--rx, 50%) var(--ry, 50%));
+}
+@media (hover: hover) {
+	.shelfgrid-reveal:hover .shelfgrid-kc__media .shelfgrid-reveal__color,
+	.shelfgrid-reveal:focus-within .shelfgrid-kc__media .shelfgrid-reveal__color { clip-path: circle(150% at var(--rx, 50%) var(--ry, 50%)); }
+}
+/* No hover to reveal with: show the true colours. */
+@media (hover: none) {
+	.shelfgrid-reveal .shelfgrid-kc__media .shelfgrid-reveal__color { clip-path: none; }
+}
+
+/* ---- Badges + icons over the photo ------------------------------------- */
+.shelfgrid-reveal .shelfgrid-kc__badges { z-index: 3; }
+.shelfgrid-reveal__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-reveal .shelfgrid-reveal__icons .shelfgrid-kc__icon { opacity: 0; transform: scale(.8); }
+.shelfgrid-reveal .shelfgrid-reveal__icons .shelfgrid-kc__icon:nth-child(2) { transition-delay: .05s; }
+.shelfgrid-reveal:hover .shelfgrid-reveal__icons .shelfgrid-kc__icon,
+.shelfgrid-reveal:focus-within .shelfgrid-reveal__icons .shelfgrid-kc__icon,
+.shelfgrid-reveal .shelfgrid-reveal__icons .shelfgrid-kc__wish.is-active { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-reveal .shelfgrid-reveal__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+/* Tooltips open to the left of the icon column. */
+@media (hover: hover) {
+	.shelfgrid-reveal .shelfgrid-reveal__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-reveal .shelfgrid-reveal__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* ---- Body ------------------------------------------------------------- */
+.shelfgrid-reveal__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-reveal__meta { align-items: center; justify-content: space-between; }
+.shelfgrid-reveal .shelfgrid-kc__cat { text-decoration: none; }
+.shelfgrid-reveal .shelfgrid-kc__title { margin: 0; transition: color .3s; }
+.shelfgrid-reveal .shelfgrid-kc__title a { color: inherit; text-decoration: none; }
+.shelfgrid-reveal__foot { align-items: center; justify-content: space-between; margin-top: auto; }
+.shelfgrid-reveal .shelfgrid-kc__price ins { text-decoration: none; }
+.shelfgrid-reveal .shelfgrid-kc__cart--round:hover,
+.shelfgrid-reveal .shelfgrid-kc__cart--round:focus { transform: rotate(90deg); }
+
+/* ---- Reduced motion: a cross-fade instead of the circle, no lift. One class stronger than the
+ * controls (Reveal Speed, Hover Zoom, Lift), so these win. */
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-product-reveal .shelfgrid-reveal.shelfgrid-kc .shelfgrid-kc__media .shelfgrid-reveal__color { transition: opacity .3s; clip-path: none; opacity: 0; }
+	.shelfgrid-product-reveal .shelfgrid-reveal.shelfgrid-kc:hover .shelfgrid-kc__media .shelfgrid-reveal__color,
+	.shelfgrid-product-reveal .shelfgrid-reveal.shelfgrid-kc:focus-within .shelfgrid-kc__media .shelfgrid-reveal__color { opacity: 1; transform: none; }
+	.shelfgrid-product-reveal .shelfgrid-reveal.shelfgrid-kc,
+	.shelfgrid-product-reveal .shelfgrid-reveal.shelfgrid-kc:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: none) {
+	.shelfgrid-product-reveal .shelfgrid-reveal.shelfgrid-kc .shelfgrid-kc__media .shelfgrid-reveal__color { opacity: 1; }
+}

@@ -1,0 +1,233 @@
+/*
+ * Product card kit: the base every designed card block builds on (see
+ * includes/trait-product-card-kit.php for the markup). Colours come from the --kc-* variables
+ * (defaults in each block's stylesheet). Buttons and links use normal specificity, not :where(),
+ * so themes' global button / button:hover styles can't recolour them.
+ */
+
+.shelfgrid-kc,
+.shelfgrid-kc *,
+.shelfgrid-kc *::before,
+.shelfgrid-kc *::after { box-sizing: border-box; }
+
+/* ---- Heading row ----------------------------------------------------- */
+.shelfgrid-kc-head { flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
+/* The heading sits on the page, not on a card: --kc-head (falls back to --kc-ink). */
+.shelfgrid-kc-head .shelfgrid-kc-head__title { margin: 0; padding: 0; color: var(--kc-head, var(--kc-ink)); font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.shelfgrid-kc-head .shelfgrid-kc-head__link { align-items: center; gap: 6px; color: var(--kc-head, var(--kc-ink)); font-size: 14px; font-weight: 600; text-decoration: none; }
+.shelfgrid-kc-head .shelfgrid-kc-head__link svg { width: 16px; height: 16px; transition: transform .25s; }
+.shelfgrid-kc-head .shelfgrid-kc-head__link:hover { color: var(--kc-accent); }
+.shelfgrid-kc-head .shelfgrid-kc-head__link:hover svg { transform: translateX(4px); }
+
+/* ---- Card ------------------------------------------------------------ */
+.shelfgrid-kc { position: relative; flex-direction: column; height: 100%; min-width: 0; color: var(--kc-ink); container: kc / inline-size; }
+
+/* Image: main + second image fading in on hover (pointer devices only). */
+.shelfgrid-kc .shelfgrid-kc__media { position: relative; display: block; overflow: hidden; aspect-ratio: 1 / 1; background-color: var(--kc-media); border-radius: var(--kc-media-radius); }
+.shelfgrid-kc .shelfgrid-kc__media img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; transition: opacity .45s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.shelfgrid-kc .shelfgrid-kc__img2 { position: absolute; inset: 0; opacity: 0; }
+@media (hover: hover) {
+	.shelfgrid-kc:hover .shelfgrid-kc__media.has-second .shelfgrid-kc__img2 { opacity: 1; }
+	.shelfgrid-kc:hover .shelfgrid-kc__media.has-second .shelfgrid-kc__img { opacity: 0; }
+}
+
+/* Badges. */
+.shelfgrid-kc__badges { position: absolute; z-index: 3; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+.shelfgrid-kc__badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.4; letter-spacing: .02em; text-transform: uppercase; }
+.shelfgrid-kc__badge--sale { background: var(--kc-accent, #111); color: #fff; }
+.shelfgrid-kc__badge--hot { background: #ff5a36; color: #fff; }
+.shelfgrid-kc__badge--new { background: #111; color: #fff; }
+
+/* Icon buttons (wishlist, quick view, icon / round add to cart). */
+.shelfgrid-kc .shelfgrid-kc__icon {
+	position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+	width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+	background: var(--kc-btn); color: var(--kc-btn-ink); box-shadow: none;
+	font: inherit; line-height: 1; text-decoration: none; cursor: pointer;
+	transition: background-color .2s, color .2s, transform .2s, opacity .3s, box-shadow .2s;
+}
+.shelfgrid-kc .shelfgrid-kc__icon:hover,
+.shelfgrid-kc .shelfgrid-kc__icon:focus { background: var(--kc-btn); color: var(--kc-accent); }
+.shelfgrid-kc .shelfgrid-kc__icon:active { transform: scale(.92); }
+.shelfgrid-kc .shelfgrid-kc__icon svg { width: 18px; height: 18px; }
+.shelfgrid-kc .shelfgrid-kc__icon:focus-visible,
+.shelfgrid-kc .shelfgrid-kc__cart:focus-visible,
+.shelfgrid-kc .shelfgrid-kc__title a:focus-visible { outline: 2px solid var(--kc-accent, #111); outline-offset: 2px; }
+
+/* Tooltips on icon buttons (pointer devices). */
+@media (hover: hover) {
+	.shelfgrid-kc .shelfgrid-kc__icon[data-tip]::after {
+		content: attr(data-tip); position: absolute; z-index: 5; bottom: calc(100% + 8px); left: 50%;
+		padding: 5px 9px; border-radius: 6px; background: #111; color: #fff;
+		font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; letter-spacing: 0; text-transform: none;
+		opacity: 0; transform: translate(-50%, 4px); pointer-events: none; transition: opacity .15s, transform .15s;
+	}
+	.shelfgrid-kc .shelfgrid-kc__icon[data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Wishlist: the heart fills when chosen (assets/js/card-kit.js). */
+.shelfgrid-kc .shelfgrid-kc__wish.is-active,
+.shelfgrid-kc .shelfgrid-kc__wish.is-active:hover { color: #e5484d; }
+.shelfgrid-kc__wish.is-active svg { fill: currentColor; }
+.shelfgrid-kc__wish.is-pop svg { animation: shelfgrid-kc-pop .35s ease; }
+@keyframes shelfgrid-kc-pop { 40% { transform: scale(1.35); } }
+
+/* Add to cart states (wc-add-to-cart.js adds .loading / .added). */
+.shelfgrid-kc .shelfgrid-kc__cart { text-decoration: none; }
+.shelfgrid-kc__cart .shelfgrid-kc__i-done { display: none; }
+.shelfgrid-kc__cart.added .shelfgrid-kc__i-cart { display: none; }
+.shelfgrid-kc__cart.added .shelfgrid-kc__i-done { display: block; }
+.shelfgrid-kc__cart.loading { pointer-events: none; opacity: .7; }
+.shelfgrid-kc__cart.loading .shelfgrid-kc__i-cart { animation: shelfgrid-kc-pulse .8s ease-in-out infinite; }
+@keyframes shelfgrid-kc-pulse { 50% { transform: scale(.82); } }
+/* wc-add-to-cart.js appends a "View cart" link after the button; the cards have no room. */
+.shelfgrid-kc .added_to_cart { display: none; }
+
+/* ---- Text ------------------------------------------------------------ */
+.shelfgrid-kc .shelfgrid-kc__cat { color: var(--kc-muted); font-size: 12px; line-height: 1.4; text-decoration: none; transition: color .2s; }
+.shelfgrid-kc .shelfgrid-kc__cat:hover { color: var(--kc-accent); }
+.shelfgrid-kc .shelfgrid-kc__title { margin: 0; padding: 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.shelfgrid-kc .shelfgrid-kc__title a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: inherit; text-decoration: none; transition: color .2s; }
+.shelfgrid-kc .shelfgrid-kc__title a:hover { color: var(--kc-accent); }
+.shelfgrid-kc .shelfgrid-kc__excerpt { margin: 0; color: var(--kc-muted); font-size: 14px; line-height: 1.6; }
+
+.shelfgrid-kc__rating { align-items: center; gap: 4px; color: var(--kc-muted); font-size: 13px; line-height: 1; }
+.shelfgrid-kc__rating > svg { width: 14px; height: 14px; fill: #f5b301; }
+.shelfgrid-kc__rating b { color: var(--kc-ink); font-weight: 700; }
+.shelfgrid-kc__rating--stars { position: relative; line-height: 0; }
+.shelfgrid-kc__stars-off,
+.shelfgrid-kc__stars-on { gap: 2px; }
+.shelfgrid-kc__stars-on { position: absolute; top: 0; left: 0; overflow: hidden; white-space: nowrap; }
+.shelfgrid-kc__rating--stars svg { width: 13px; height: 13px; }
+.shelfgrid-kc__stars-off svg { fill: color-mix(in srgb, var(--kc-muted, #6b7280) 40%, transparent); }
+.shelfgrid-kc__stars-on svg { fill: #f5b301; }
+
+.shelfgrid-kc .shelfgrid-kc__price { flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0; color: var(--kc-ink); font-size: 16px; font-weight: 700; line-height: 1.3; }
+.shelfgrid-kc .shelfgrid-kc__price ins { order: 1; background: none; color: inherit; text-decoration: none; font-weight: inherit; }
+.shelfgrid-kc .shelfgrid-kc__price del { order: 2; background: none; color: var(--kc-muted); font-size: .85em; font-weight: 500; opacity: 1; text-decoration: line-through; }
+.shelfgrid-kc__price .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.shelfgrid-kc__swatches { align-items: center; gap: 5px; }
+.shelfgrid-kc__swatch { display: block; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), 0 0 0 2px var(--kc-card, #fff); }
+.shelfgrid-kc__swatch-more { color: var(--kc-muted); font-size: 12px; }
+
+/* ---- Deal parts (savings, countdown, stock bar) ---------------------- */
+.shelfgrid-kc__save { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--kc-accent, #111) 12%, transparent); color: var(--kc-accent); font-size: 12px; font-weight: 700; line-height: 1.4; }
+.shelfgrid-kc__save .amount { color: inherit; }
+.shelfgrid-kc__countdown { flex-wrap: wrap; align-items: center; gap: 6px; }
+.shelfgrid-kc__cd-label { margin-right: 2px; color: var(--kc-muted); font-size: 12px; font-weight: 600; }
+.shelfgrid-kc__cd-unit { flex-direction: column; align-items: center; min-width: 38px; padding: 5px 4px; border-radius: 8px; background: var(--kc-ink, #111); color: #fff; line-height: 1; }
+.shelfgrid-kc__cd-unit b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.shelfgrid-kc__cd-unit i { margin-top: 3px; font-size: 9px; font-style: normal; letter-spacing: .06em; opacity: .7; text-transform: uppercase; }
+.shelfgrid-kc__cd-ended { display: none; color: var(--kc-muted); font-size: 13px; font-weight: 600; }
+.shelfgrid-kc__countdown.is-ended .shelfgrid-kc__cd-unit,
+.shelfgrid-kc__countdown.is-ended .shelfgrid-kc__cd-label { display: none; }
+.shelfgrid-kc__countdown.is-ended .shelfgrid-kc__cd-ended { display: inline; }
+.shelfgrid-kc__stockbar { flex-direction: column; gap: 6px; }
+.shelfgrid-kc__stockbar-text { display: flex; justify-content: space-between; gap: 8px; color: var(--kc-muted); font-size: 12px; }
+.shelfgrid-kc__stockbar-text b { color: var(--kc-ink); }
+.shelfgrid-kc__stockbar-track { position: relative; height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--kc-muted, #6b7280) 18%, transparent); }
+.shelfgrid-kc__stockbar-track span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--kc-accent, #111) 70%, #ffb200), var(--kc-accent, #111)); }
+
+/* ---- Quick add chips ----------------------------------------------------- */
+.shelfgrid-kc__chips { flex-wrap: wrap; gap: 6px; }
+.shelfgrid-kc .shelfgrid-kc__chip {
+	position: relative; align-items: center; justify-content: center; gap: 6px;
+	min-width: 40px; height: 34px; margin: 0; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--kc-ink, #111) 18%, transparent); border-radius: 999px;
+	font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s;
+}
+.shelfgrid-kc .shelfgrid-kc__chip,
+.shelfgrid-kc .shelfgrid-kc__chip:focus { background: #fff; color: var(--kc-ink); }
+.shelfgrid-kc .shelfgrid-kc__chip:hover { border-color: var(--kc-ink, #111); background: var(--kc-ink, #111); color: #fff; }
+.shelfgrid-kc .shelfgrid-kc__chip.is-unavailable { color: var(--kc-muted); text-decoration: line-through; cursor: not-allowed; opacity: .6; }
+.shelfgrid-kc .shelfgrid-kc__chip.is-unavailable:hover { border-color: color-mix(in srgb, var(--kc-ink, #111) 18%, transparent); background: #fff; color: var(--kc-muted); }
+.shelfgrid-kc__chip-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.shelfgrid-kc .shelfgrid-kc__chip.added { border-color: #1f9d55; background: #1f9d55; color: #fff; }
+.shelfgrid-kc__chip .shelfgrid-kc__i-done { width: 14px; height: 14px; }
+
+/* ---- Spec parts (key attributes, stock, compare) ------------------------ */
+.shelfgrid-kc__specs { gap: 4px; margin: 0; padding: 0; font-size: 12px; line-height: 1.4; }
+.shelfgrid-kc__specs > div { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 8px; }
+.shelfgrid-kc__specs dt { margin: 0; color: var(--kc-muted); font-weight: 500; }
+.shelfgrid-kc__specs dd { margin: 0; overflow: hidden; color: var(--kc-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.shelfgrid-kc__stock { align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.shelfgrid-kc__stock::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent); }
+.shelfgrid-kc__stock.is-in { color: #1f9d55; }
+.shelfgrid-kc__stock.is-low { color: #d97706; }
+.shelfgrid-kc__stock.is-out { color: #dc2626; }
+.shelfgrid-kc .shelfgrid-kc__compare {
+	display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 0; border: 0;
+	font: inherit; font-size: 12px; font-weight: 600; line-height: 1; cursor: pointer;
+}
+.shelfgrid-kc .shelfgrid-kc__compare,
+.shelfgrid-kc .shelfgrid-kc__compare:hover,
+.shelfgrid-kc .shelfgrid-kc__compare:focus { background: transparent; color: var(--kc-muted); }
+.shelfgrid-kc .shelfgrid-kc__compare:hover,
+.shelfgrid-kc .shelfgrid-kc__compare.is-active { color: var(--kc-ink); }
+.shelfgrid-kc__compare-box { align-items: center; justify-content: center; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; }
+.shelfgrid-kc__compare-box svg { display: none; width: 12px; height: 12px; }
+.shelfgrid-kc__compare.is-active .shelfgrid-kc__compare-box { border-color: var(--kc-accent, #111); background: var(--kc-accent, #111); color: #fff; }
+.shelfgrid-kc__compare.is-active .shelfgrid-kc__compare-box svg { display: block; }
+
+/* ---- Quantity stepper (list blocks) -------------------------------------- */
+.shelfgrid-kc__qty { align-items: stretch; height: 38px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--kc-ink, #111) 20%, transparent); border-radius: 8px; background: #fff; }
+.shelfgrid-kc .shelfgrid-kc__qty-btn {
+	width: 32px; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+	font: inherit; font-size: 16px; line-height: 1; cursor: pointer; transition: background-color .15s;
+}
+.shelfgrid-kc .shelfgrid-kc__qty-btn,
+.shelfgrid-kc .shelfgrid-kc__qty-btn:focus { background: transparent; color: var(--kc-ink); }
+.shelfgrid-kc .shelfgrid-kc__qty-btn:hover { background: color-mix(in srgb, var(--kc-ink, #111) 8%, transparent); color: var(--kc-ink); }
+.shelfgrid-kc .shelfgrid-kc__qty-input {
+	width: 40px; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+	color: var(--kc-ink); font: inherit; font-size: 14px; font-weight: 600; text-align: center; -moz-appearance: textfield; appearance: textfield;
+}
+.shelfgrid-kc__qty-input::-webkit-outer-spin-button,
+.shelfgrid-kc__qty-input::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+.shelfgrid-kc .shelfgrid-kc__qty-btn:focus-visible,
+.shelfgrid-kc .shelfgrid-kc__qty-input:focus-visible { outline: 2px solid var(--kc-accent, #111); outline-offset: -2px; }
+
+.shelfgrid-kc-empty { margin: 0; padding: 24px; text-align: center; }
+
+/* Editor preview: links don't navigate. */
+.block-editor-block-list__block .shelfgrid-kc a,
+.block-editor-block-list__block .shelfgrid-kc-head a { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-kc *, .shelfgrid-kc *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   Category filter tabs + pagination (Product_Card_Kit paging, assets/js/kit-paging.js).
+   Fallback colours; the Category Filter / Pagination style controls write their own on the block.
+   ------------------------------------------------------------------ */
+.shelfgrid-kc-paged { position: relative; }
+.shelfgrid-kc-results { transition: opacity .2s ease; }
+.shelfgrid-kc-paged.is-loading .shelfgrid-kc-results { opacity: .45; pointer-events: none; }
+
+.shelfgrid-kc-filter { flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.shelfgrid-kc-filter__tab { align-items: center; padding: 8px 18px; border-radius: 999px;
+	font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
+	color: inherit; background: rgba(127, 127, 127, .12);
+	transition: color .15s ease, background .15s ease;
+}
+.shelfgrid-kc-filter__tab:hover,
+.shelfgrid-kc-filter__tab.is-active { color: #fff; background: #111; }
+
+.shelfgrid-kc-pagination { flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 32px; }
+.shelfgrid-kc-page { align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 14px;
+	border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none;
+	color: inherit; background: rgba(127, 127, 127, .12);
+	transition: color .15s ease, background .15s ease, opacity .15s ease;
+}
+a.shelfgrid-kc-page:hover,
+.shelfgrid-kc-page.is-active { color: #fff; background: #111; }
+.shelfgrid-kc-page--dots { background: none; min-width: 0; padding: 0 4px; }
+.shelfgrid-kc-page.is-disabled { opacity: .4; pointer-events: none; }
+.shelfgrid-kc-more { padding: 0 28px; height: 46px; }
+.shelfgrid-kc-pagination--infinite .shelfgrid-kc-more { opacity: .7; }
+.shelfgrid-kc-paged.is-loading .shelfgrid-kc-more::after {
+	content: ""; width: 14px; height: 14px; margin-left: 10px; border: 2px solid currentColor; border-right-color: transparent;
+	border-radius: 50%; animation: shelfgrid-kc-spin .7s linear infinite;
+}
+@keyframes shelfgrid-kc-spin { to { transform: rotate(360deg); } }

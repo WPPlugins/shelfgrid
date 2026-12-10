@@ -1,0 +1,50 @@
+/*
+ * Product Shop: behaviour and structure only. Every colour, size, spacing and font of the Ecomus
+ * look is a Style tab control default in block.php (written per block into the post CSS,
+ * including the touch-screen values). Don't add a look here: give it a control with
+ * a default. No rule here may set a value a control owns (a stronger rule would beat the user's
+ * setting); narrow screens use the controls' tablet / mobile values.
+ */
+
+/* ---- Card ---- */
+.shelfgrid-pshop__top { position: relative; overflow: hidden; }
+.shelfgrid-product-shop .shelfgrid-kc__media img { transition: opacity .5s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
+.shelfgrid-product-shop .shelfgrid-kc__media img.is-swapping { opacity: .35; }
+
+/* "Sold out" mark, centred on the photo. */
+.shelfgrid-pshop__sold { position: absolute; z-index: 2; top: 50%; left: 50%; align-items: center; justify-content: center; text-align: center; transform: translate(-50%, -50%); pointer-events: none; }
+
+/* Hover tray + sizes strip: the buttons rise one after another, the strip slides up. */
+.shelfgrid-pshop__tray { position: absolute; z-index: 4; justify-content: center; }
+.shelfgrid-product-shop .shelfgrid-pshop__tray .shelfgrid-pshop__cmp { padding: 0; font-size: 0; }
+.shelfgrid-pshop__sizes { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; flex-wrap: wrap; justify-content: center; text-align: center; }
+@media (hover: hover) {
+	.shelfgrid-pshop__tray .shelfgrid-kc__icon { opacity: 0; transform: translateY(16px); }
+	.shelfgrid-pshop__tray .shelfgrid-kc__icon:nth-child(2) { transition-delay: .03s; }
+	.shelfgrid-pshop__tray .shelfgrid-kc__icon:nth-child(3) { transition-delay: .06s; }
+	.shelfgrid-pshop__tray .shelfgrid-kc__icon:nth-child(4) { transition-delay: .09s; }
+	.shelfgrid-pshop__sizes { transform: translateY(100%); transition: transform .3s ease; }
+	.shelfgrid-pshop__card:hover .shelfgrid-pshop__tray .shelfgrid-kc__icon,
+	.shelfgrid-pshop__card:focus-within .shelfgrid-pshop__tray .shelfgrid-kc__icon { opacity: 1; transform: none; }
+	.shelfgrid-pshop__card:hover .shelfgrid-pshop__sizes,
+	.shelfgrid-pshop__card:focus-within .shelfgrid-pshop__sizes { transform: none; }
+}
+/* Touch screens: the tray stays; the strip gives way to it (Hover Tray > Touch Screens). */
+@media (hover: none) {
+	.shelfgrid-pshop__sizes { display: none; }
+}
+
+/* ---- Text ---- */
+.shelfgrid-pshop__body { flex-direction: column; }
+.shelfgrid-pshop__rating { align-items: center; }
+.shelfgrid-product-shop .shelfgrid-kc__price ins { order: 2; }
+.shelfgrid-product-shop .shelfgrid-kc__price del { order: 1; }
+
+/* Colour dots: hover or pick shows that colour's photo (product-shop.js). */
+.shelfgrid-pshop__dots { flex-wrap: wrap; }
+.shelfgrid-product-shop .shelfgrid-pshop__dots .shelfgrid-pshop__dot,
+.shelfgrid-product-shop .shelfgrid-pshop__dots .shelfgrid-pshop__dot:hover,
+.shelfgrid-product-shop .shelfgrid-pshop__dots .shelfgrid-pshop__dot:focus {
+	display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; box-shadow: none; cursor: pointer; transition: border-color .2s;
+}
+.shelfgrid-pshop__dot span { display: block; }

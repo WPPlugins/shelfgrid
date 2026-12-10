@@ -1,0 +1,101 @@
+/* ------------------------------------------------------------------ */
+/* Layer blocks: Slider Heading / Text / Buttons / Image               */
+/* Behaviour and structure only. Every size, colour, font and spacing  */
+/* is a Style tab control default in the block's block.php (presets    */
+/* too), written per block into the post CSS. No rule here may set a   */
+/* value a control owns.                                               */
+/* ------------------------------------------------------------------ */
+
+/* Resets against theme heading / paragraph / link rules. */
+.shelfgrid-ps-heading__title,
+.shelfgrid-ps-text__body {
+	margin: 0;
+}
+.shelfgrid-ps-text__body a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.shelfgrid-ps-buttons__list {
+	flex-wrap: wrap;
+	align-items: center;
+	/* --shelfgrid-ps-align is the slide's alignment (shared variable). */
+	justify-content: var(--shelfgrid-ps-align, center);
+}
+.shelfgrid-ps-btn {
+	align-items: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.shelfgrid-ps-btn:hover,
+.shelfgrid-ps-btn:focus-visible {
+	transform: translateY(-2px);
+}
+/* Filled reads the shared --shelfgrid-ps-btn-* variables (the Expanding circle variant reads them too). */
+.shelfgrid-ps-btn--filled {
+	background: var(--shelfgrid-ps-btn-bg, var(--shelfgrid-ps-accent));
+	border-color: var(--shelfgrid-ps-btn-bg, var(--shelfgrid-ps-accent));
+	color: var(--shelfgrid-ps-btn-fg, #111);
+}
+.shelfgrid-ps-btn--filled:hover,
+.shelfgrid-ps-btn--filled:focus-visible {
+	color: var(--shelfgrid-ps-btn-fg-hover, var(--shelfgrid-ps-btn-fg, #111));
+}
+/* Outline and Text link take the slide text colour, not the theme link colour. */
+.shelfgrid-ps-btn--outline,
+.shelfgrid-ps-btn--text {
+	color: inherit;
+}
+.shelfgrid-ps-btn__icon {
+	line-height: 1;
+}
+.shelfgrid-ps-btn__icon svg {
+	display: block;
+	transition: transform 0.25s ease;
+}
+.shelfgrid-ps-btn:hover .shelfgrid-ps-btn__icon svg {
+	transform: translateX(3px);
+}
+
+.shelfgrid-ps-image {
+	max-width: 100%;
+	line-height: 0;
+}
+.shelfgrid-ps-image__img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+.shelfgrid-ps-image__inner a {
+	display: block;
+}
+.shelfgrid-ps-image--float-yes .shelfgrid-ps-image__inner {
+	animation: shelfgrid-ps-float 6s ease-in-out infinite;
+}
+@keyframes shelfgrid-ps-float {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(-14px); }
+}
+/* Editor-only placeholder for an image layer with no image. */
+.shelfgrid-ps-image__empty {
+	place-items: center;
+	width: 260px;
+	height: 180px;
+	border: 1px dashed currentColor;
+	border-radius: 12px;
+	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	line-height: 180px;
+	opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-image--float-yes .shelfgrid-ps-image__inner { animation: none; }
+}
+
+/* Split text units */
+.shelfgrid-ps-word {
+	white-space: nowrap;
+}
+.shelfgrid-ps-unit {
+	will-change: transform, opacity;
+}

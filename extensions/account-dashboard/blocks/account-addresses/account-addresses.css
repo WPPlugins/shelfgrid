@@ -1,0 +1,40 @@
+/*
+ * Account Addresses: structure only. Columns, sizes, colours, fonts, spacing and the form's field
+ * looks are Style tab control defaults in block.php.
+ */
+.shelfgrid-account-addresses .shelfgrid-account-addr__intro { margin-top: 0; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__card { flex-direction: column; align-items: flex-start; min-width: 0; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__head { align-items: center; gap: 12px; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__title { margin: 0; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__icon { align-items: center; justify-content: center; flex: none; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__icon svg { width: 1em; height: 1em; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__address { margin: 0; font-style: normal; overflow-wrap: anywhere; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__contact { display: block; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__contact:first-of-type { margin-top: .5em; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__none { margin: 0; }
+/* The button sits at the bottom, so cards of different heights line their buttons up. */
+.shelfgrid-account-addresses .shelfgrid-account-addr__edit { margin-top: auto; text-decoration: none; transition: color .2s, background-color .2s; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__edit:hover { text-decoration: none; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__card > :nth-last-child(2) { margin-bottom: 18px; }
+
+.shelfgrid-account-addresses .shelfgrid-account-addr__back { text-decoration: none; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__back:hover { text-decoration: underline; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form h2,
+.shelfgrid-account-addresses .shelfgrid-account-addr__form h3 { margin-top: 0; }
+/* WooCommerce's form rows: first/last halves side by side, the rest full width. */
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .woocommerce-address-fields__field-wrapper { display: flex; flex-wrap: wrap; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .form-row { flex: 1 1 100%; float: none; width: auto; margin: 0; padding: 0; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .form-row-first,
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .form-row-last { flex-basis: 220px; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form label { display: block; margin-bottom: 6px; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .input-text,
+.shelfgrid-account-addresses .shelfgrid-account-addr__form select { width: 100%; box-sizing: border-box; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .select2-container { width: 100% !important; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .select2-container .select2-selection { box-sizing: border-box; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .select2-container .select2-selection__rendered { padding-top: 0; padding-bottom: 0; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form .select2-container .select2-selection__arrow { top: 1px; }
+.shelfgrid-account-addresses .shelfgrid-account-addr__form button[name="save_address"] { margin-top: 20px; border: 0; cursor: pointer; transition: color .2s, background-color .2s; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-addresses .shelfgrid-account-addr__edit,
+	.shelfgrid-account-addresses .shelfgrid-account-addr__form button[name="save_address"] { transition: none; }
+}

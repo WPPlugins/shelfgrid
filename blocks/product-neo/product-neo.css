@@ -1,0 +1,33 @@
+/*
+ * Product Neo: behaviour and structure only. Every colour, size, spacing, outline and shadow of
+ * the neubrutalist look (and the photo palette) is a Style tab control default in block.php
+ * (written per block into the post CSS). Don't add a look here: give it a control with a
+ * default. No rule here may set a value a control owns (a stronger rule would beat the user's
+ * setting); narrow screens use the controls' tablet / mobile values.
+ *
+ * Shadows are solid (no blur), so "pressing" is moving the element onto its shadow.
+ */
+
+.shelfgrid-neo { transition: transform .15s ease, box-shadow .15s ease; }
+.shelfgrid-neo__top { position: relative; }
+
+/* Square buttons on the photo, always visible. Tooltips open to the left. */
+.shelfgrid-neo__icons { position: absolute; z-index: 3; flex-direction: column; }
+@media (hover: hover) {
+	.shelfgrid-neo .shelfgrid-neo__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-neo .shelfgrid-neo__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Text: a column that fills the card, price pushed to the bottom. */
+.shelfgrid-neo__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-neo__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 18px; }
+.shelfgrid-neo__foot { margin-top: auto; }
+
+/* Chunky add to cart: motion. */
+.shelfgrid-neo .shelfgrid-kc__cart--pill { transition: transform .1s, box-shadow .1s, background-color .15s; }
+
+/* Pressed: the button moves onto its shadow (stronger than the outline / shadow controls, so the
+   pressed look wins for that moment). */
+.shelfgrid-product-neo .shelfgrid-neo.shelfgrid-kc .shelfgrid-neo__icons .shelfgrid-kc__icon:active { transform: translate(2px, 2px); box-shadow: none; }
+.shelfgrid-product-neo .shelfgrid-neo.shelfgrid-kc .shelfgrid-kc__cart--pill:active,
+.shelfgrid-product-neo .shelfgrid-neo.shelfgrid-kc .shelfgrid-kc__cart--pill.loading { transform: translate(4px, 4px); box-shadow: none; }

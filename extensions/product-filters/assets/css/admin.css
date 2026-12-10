@@ -1,0 +1,499 @@
+/* Product Filters admin: section tabs, Settings header and the tabbed settings page.
+   Same look as LessonKiln's admin screens (lk- classes, renamed sgpf-). */
+
+/* ---------- Shell: Settings header and section tabs, printed above the content ---------- */
+.sgpf-dashbar,
+.sgpf-sectionbar,
+.sgpf-settings {
+	--sgpf-text: #1d2327;
+	--sgpf-muted: #646970;
+	--sgpf-line: #e2e4e7;
+	--sgpf-soft: #f6f7f7;
+	--sgpf-accent: var(--wp-admin-theme-color, #3858e9);
+	--sgpf-accent-soft: rgba(56, 88, 233, 0.08);
+	--sgpf-accent-soft: color-mix(in srgb, var(--sgpf-accent) 9%, transparent);
+	--sgpf-radius: 10px;
+	--sgpf-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+	color: var(--sgpf-text);
+}
+
+.sgpf-dashbar,
+.sgpf-sectionbar {
+	display: flex;
+	flex-wrap: wrap;
+	margin-inline-start: -20px; /* Out to the sidebar, past #wpcontent's padding. */
+	padding: 0 28px;
+	background: #fff;
+	border-bottom: 1px solid var(--sgpf-line);
+}
+
+@media (max-width: 782px) {
+	.sgpf-dashbar,
+	.sgpf-sectionbar {
+		margin-inline-start: -10px;
+		padding: 0 16px;
+	}
+}
+
+.sgpf-dashbar {
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 16px;
+	padding-block: 14px;
+}
+
+.sgpf-dashbar__brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.sgpf-dashbar .sgpf-dashbar__logo {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 38px;
+	height: 38px;
+	border-radius: 9px;
+	background: var(--sgpf-accent);
+	color: #fff;
+	font-size: 22px;
+}
+
+.sgpf-dashbar h1 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--sgpf-text);
+}
+
+.sgpf-dashbar p {
+	margin: 2px 0 0;
+	font-size: 12px;
+	color: var(--sgpf-muted);
+}
+
+.sgpf-dashbar__version {
+	padding: 1px 7px;
+	border: 1px solid var(--sgpf-line);
+	border-radius: 999px;
+	background: var(--sgpf-soft);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.5;
+	color: var(--sgpf-muted);
+}
+
+.sgpf-dashbar__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* 10px + a tab's 12px: the first tab's text lines up with the page title below. */
+.sgpf-sectionbar {
+	padding: 0 10px;
+}
+
+@media (max-width: 782px) {
+	.sgpf-sectionbar {
+		padding: 0;
+	}
+}
+
+.sgpf-sectionbar__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sgpf-sectionbar__tabs li {
+	display: flex;
+	margin: 0;
+}
+
+.sgpf-sectionbar__tabs a {
+	display: flex;
+	align-items: center;
+	min-height: 46px;
+	padding: 0 12px;
+	font-size: 13px;
+	color: var(--sgpf-muted);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.sgpf-sectionbar__tabs a:hover {
+	color: var(--sgpf-text);
+}
+
+.sgpf-sectionbar__tabs a.is-current {
+	color: var(--sgpf-text);
+	font-weight: 600;
+	box-shadow: inset 0 -2px 0 var(--sgpf-accent);
+}
+
+.sgpf-sectionbar__tabs a:focus-visible {
+	outline: 2px solid var(--sgpf-accent);
+	outline-offset: -2px;
+}
+
+.sgpf-sectionbar__tabs a.is-current:focus {
+	box-shadow: inset 0 -2px 0 var(--sgpf-accent);
+}
+
+@media screen and (max-width: 600px) {
+	/* On phones the toolbar is absolute and #wpbody leaves room for it; the bar comes first, so it does that
+	   instead (as padding: a margin would collapse through #wpcontent and push the toolbar down too). */
+	.sgpf-dashbar {
+		padding-top: 60px;
+	}
+
+	.sgpf-sectionbar {
+		padding-top: 46px;
+	}
+
+	.sgpf-dashbar ~ #wpbody,
+	.sgpf-sectionbar ~ #wpbody {
+		padding-top: 0;
+	}
+}
+
+.sgpf-box {
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid var(--sgpf-line);
+	border-radius: var(--sgpf-radius);
+	box-shadow: var(--sgpf-shadow);
+}
+
+.sgpf-box__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--sgpf-line);
+}
+
+.sgpf-box__head h2 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--sgpf-text);
+}
+
+.sgpf-box__head a,
+.sgpf-box__meta {
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.sgpf-box__head a {
+	text-decoration: none;
+}
+
+.sgpf-box__head a:hover {
+	text-decoration: underline;
+}
+
+/* Settings */
+/* The header comes from Admin_UI::section_bar() (.sgpf-dashbar). Below it: the tabs down the left, the tab's
+   sections as cards on the right, each setting a row with its explanation on the left and its control on the right. */
+.wrap.sgpf-settings {
+	max-width: 1120px;
+	margin: 24px 0 0;
+	margin-inline: 8px 28px;
+}
+
+.sgpf-settings__layout {
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr);
+	gap: 28px;
+	align-items: start;
+}
+
+.sgpf-settings__nav {
+	position: sticky;
+	top: 56px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.sgpf-settings__nav a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	padding: 0 12px;
+	border-radius: 8px;
+	font-size: 14px;
+	color: #3c434a;
+	text-decoration: none;
+}
+
+.sgpf-settings__nav a .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+	color: #8c8f94;
+}
+
+.sgpf-settings__nav a:hover {
+	background: #e7e8ea;
+	color: var(--sgpf-text);
+}
+
+.sgpf-settings__nav a.is-current {
+	background: #fff;
+	box-shadow: var(--sgpf-shadow), 0 0 0 1px var(--sgpf-line);
+	font-weight: 600;
+	color: var(--sgpf-text);
+}
+
+.sgpf-settings__nav a.is-current .dashicons {
+	color: var(--sgpf-accent);
+}
+
+.sgpf-settings__nav a:focus {
+	box-shadow: 0 0 0 2px var(--sgpf-accent);
+	outline: 0;
+}
+
+.sgpf-settings__form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+.sgpf-settings__help {
+	margin: 0;
+	padding: 14px 20px 4px;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.sgpf-setting {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 32px;
+	padding: 16px 20px;
+	border-top: 1px solid var(--sgpf-line);
+}
+
+.sgpf-box__head + .sgpf-setting,
+.sgpf-setting:first-child {
+	border-top: 0;
+}
+
+.sgpf-setting__text {
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+.sgpf-setting__text label {
+	display: block;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--sgpf-text);
+}
+
+.sgpf-setting__text p {
+	max-width: 62ch;
+	margin: 3px 0 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--sgpf-muted);
+}
+
+.sgpf-setting__control {
+	display: flex;
+	flex: 0 1 auto;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+	min-width: 0;
+}
+
+.sgpf-setting__control select,
+.sgpf-setting__control input[type="text"],
+.sgpf-setting__control input[type="number"] {
+	min-height: 36px;
+	margin: 0;
+	border-color: #c3c4c7;
+	border-radius: 6px;
+}
+
+.sgpf-setting__control select,
+.sgpf-setting__control input[type="text"] {
+	width: 280px;
+	max-width: 100%;
+}
+
+.sgpf-setting__control input[type="number"] {
+	width: 110px;
+}
+
+.sgpf-setting__url {
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: var(--sgpf-soft);
+	font-size: 12px;
+	color: var(--sgpf-muted);
+	overflow-wrap: anywhere;
+}
+
+.sgpf-setting .sgpf-toggle {
+	flex-direction: row-reverse;
+}
+
+.sgpf-setting .sgpf-toggle__text {
+	min-width: 1.8em;
+	font-size: 13px;
+	color: var(--sgpf-muted);
+	text-align: right;
+}
+
+.sgpf-settings__foot {
+	display: flex;
+	justify-content: flex-end;
+	padding-bottom: 8px;
+}
+
+.sgpf-settings .button-primary {
+	min-height: 36px;
+	padding: 0 16px;
+	border-radius: 6px;
+}
+
+@media (max-width: 960px) {
+	.sgpf-settings__layout {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+
+	.sgpf-settings__nav {
+		position: static;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	.sgpf-setting {
+		flex-wrap: wrap;
+	}
+
+	.sgpf-setting__control {
+		align-items: flex-start;
+	}
+}
+
+@media (max-width: 782px) {
+	.wrap.sgpf-settings {
+		margin-inline: 6px 16px;
+	}
+}
+
+.sgpf-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+
+.sgpf-toggle input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.sgpf-toggle__track {
+	width: 36px;
+	height: 20px;
+	background: #c3c4c7;
+	border-radius: 10px;
+	position: relative;
+	transition: background .15s;
+}
+
+.sgpf-toggle__track::after {
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: 2px;
+	width: 16px;
+	height: 16px;
+	background: #fff;
+	border-radius: 50%;
+	transition: transform .15s;
+}
+
+.sgpf-toggle input:checked + .sgpf-toggle__track {
+	background: var(--wp-admin-theme-color, #2271b1);
+}
+
+.sgpf-toggle input:checked + .sgpf-toggle__track::after {
+	transform: translateX(16px);
+}
+
+.sgpf-toggle input:focus-visible + .sgpf-toggle__track {
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: 2px;
+}
+
+/* Settings: the header bar first, the section tabs right under it. */
+.sgpf-dashbar + .sgpf-sectionbar {
+	margin-top: 0;
+}
+
+@media screen and (max-width: 600px) {
+	.sgpf-dashbar + .sgpf-sectionbar {
+		padding-top: 0;
+	}
+}
+
+.sgpf-setting__inline {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--sgpf-muted);
+}
+
+.sgpf-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	background: #f0f0f1;
+	color: #3c434a;
+}
+
+.sgpf-badge--ok {
+	background: #e5f5e8;
+	color: #1e7f32;
+}
+
+.sgpf-badge--warn {
+	background: #fff4d6;
+	color: #8a6100;
+}
+
+.sgpf-settings .notice {
+	margin: 0 0 16px;
+}

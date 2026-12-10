@@ -1,0 +1,15 @@
+/* ------------------------------------------------------------------ */
+/* Layers: hidden until they animate (only when JS runs, no flash).    */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-js .shelfgrid-prime-slider .shelfgrid-layer,
+.shelfgrid-ps-js .shelfgrid-ps--auto-layers .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link) {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-prime-slider .shelfgrid-layer,
+	.shelfgrid-ps-js .shelfgrid-ps--auto-layers .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link) {
+		opacity: 1;
+	}
+}
+

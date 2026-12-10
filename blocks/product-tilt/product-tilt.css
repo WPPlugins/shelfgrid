@@ -1,0 +1,66 @@
+/*
+ * Product Tilt: behaviour and structure only. Every colour, size, spacing and shadow of the 3D
+ * look (and the tilt angle) is a control default in block.php (written per block into the post
+ * CSS). Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values.
+ *
+ * assets/js/pointer-fx.js sets --mx / --my (-1 … 1 from the centre) and .is-tilting on the
+ * hovered card. The card root holds the perspective; .shelfgrid-tilt__inner turns (Tilt Angle
+ * control) and keeps its layers in 3D (preserve-3d), each layer pushed forward by translateZ.
+ */
+
+.shelfgrid-tilt { perspective: 1000px; }
+.shelfgrid-tilt__inner {
+	position: relative; flex-direction: column; flex: 1 1 auto;
+	transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .8, .2, 1), box-shadow .5s;
+}
+/* While tilting: quick follow, and the shadow falls away from the pointer (stronger than the Shadow control). */
+.shelfgrid-product-tilt .shelfgrid-tilt.is-tilting .shelfgrid-tilt__inner { transition-duration: .12s, .5s; box-shadow: 0 1px 2px rgba(22, 24, 43, .06), calc(var(--mx, 0) * -18px) calc(26px + var(--my, 0) * -10px) 50px -22px rgba(22, 24, 43, .45); }
+/* Keyboard: a gentle fixed tilt so the card isn't dead to someone tabbing through. */
+.shelfgrid-tilt:has(:focus-visible):not(.is-tilting) .shelfgrid-tilt__inner { transform: rotateX(4deg) rotateY(-5deg); }
+
+/* Stage: the product floats above it. */
+.shelfgrid-tilt__stage { position: relative; transform-style: preserve-3d; }
+.shelfgrid-tilt.shelfgrid-kc .shelfgrid-kc__media { overflow: visible; background: transparent; transform: translateZ(48px); }
+.shelfgrid-tilt__floor {
+	position: absolute; right: 22%; bottom: 9%; left: 22%; height: 14px; border-radius: 50%; pointer-events: none;
+	transform: translateZ(2px) translateX(calc(var(--mx, 0) * -14px)); transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+}
+.shelfgrid-tilt.is-tilting .shelfgrid-tilt__floor { transition-duration: .12s; }
+
+.shelfgrid-tilt .shelfgrid-kc__badges { transform: translateZ(64px); }
+
+/* Icons on the stage: hover / focus, always on touch screens. Tooltips open to the left. */
+.shelfgrid-tilt__icons { position: absolute; z-index: 3; flex-direction: column; transform: translateZ(56px); }
+.shelfgrid-tilt .shelfgrid-tilt__icons .shelfgrid-kc__icon { opacity: 0; transform: scale(.8); }
+.shelfgrid-tilt:hover .shelfgrid-tilt__icons .shelfgrid-kc__icon,
+.shelfgrid-tilt:focus-within .shelfgrid-tilt__icons .shelfgrid-kc__icon,
+.shelfgrid-tilt .shelfgrid-tilt__icons .shelfgrid-kc__wish.is-active { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-tilt .shelfgrid-tilt__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+@media (hover: hover) {
+	.shelfgrid-tilt .shelfgrid-tilt__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-tilt .shelfgrid-tilt__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Text: a column that fills the card, price row pushed to the bottom. */
+.shelfgrid-tilt__body { flex-direction: column; flex: 1 1 auto; transform: translateZ(24px); }
+.shelfgrid-tilt__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 16px; }
+.shelfgrid-tilt__foot { align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+
+/* Round "+": sits forward in 3D in every state (the hover turn is a control). */
+.shelfgrid-tilt .shelfgrid-kc__cart--round { transform: translateZ(10px); }
+.shelfgrid-product-tilt .shelfgrid-tilt.shelfgrid-kc .shelfgrid-kc__cart--round:active {transform: translateZ(10px) scale(.9); }
+.shelfgrid-product-tilt .shelfgrid-tilt.shelfgrid-kc .shelfgrid-kc__cart--round.added { transform: translateZ(10px); }
+
+/* Sheen: a light on the card surface where the pointer is. */
+.shelfgrid-tilt__sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light; opacity: 0; transform: translateZ(1px); transition: opacity .4s; }
+.shelfgrid-tilt.is-tilting .shelfgrid-tilt__sheen { opacity: 1; }
+
+/* Flat for reduced motion (the kit already drops transitions). */
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-tilt .shelfgrid-tilt__inner { transform: none !important; }
+	.shelfgrid-tilt__sheen { display: none; }
+}

@@ -1,0 +1,89 @@
+/*
+ * Product Grid (Supgor shop loop): behaviour and structure only. Every colour, size, spacing and
+ * font of the look is a Style tab control default in block.php (written per block into the post
+ * CSS); a meta row's own Style fields override its type's section. Don't add a look here: give it
+ * a control with a default. No rule here may set a value a control owns (a stronger rule would
+ * beat the user's setting); narrow screens use the controls' tablet / mobile values. Loaded after
+ * card-kit.css / carousel.css (category filter, pagination).
+ */
+
+.shelfgrid-product-grid *,
+.shelfgrid-product-grid *::before,
+.shelfgrid-product-grid *::after { box-sizing: border-box; }
+/* ---- Grid / list ----------------------------------------------------- */
+.shelfgrid-product-grid .shelfgrid-products--list { grid-template-columns: minmax(0, 1fr); }
+.shelfgrid-product { position: relative; min-width: 0; }
+
+/* ---- Card ------------------------------------------------------------ */
+.shelfgrid-product__inner { position: relative; flex-direction: column; height: 100%; transition: transform .35s cubic-bezier(.3, 1, .3, 1), box-shadow .35s cubic-bezier(.3, 1, .3, 1), border-color .2s, background-color .2s; }
+
+.shelfgrid-product__thumb { position: relative; overflow: hidden; }
+.shelfgrid-product__media { display: block; }
+.shelfgrid-product-grid .shelfgrid-product__media img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; transition: transform .6s cubic-bezier(.3, 1, .3, 1); }
+
+/* List view: image left, meta right (General > Image Width / Image Spacing). */
+.shelfgrid-product-grid .shelfgrid-products--list .shelfgrid-product__inner { display: grid; align-items: start; }
+
+/* ---- Badges: a column in the image corner ------------------------------ */
+.shelfgrid-product__badges { position: absolute; z-index: 3; flex-direction: column; align-items: flex-start; pointer-events: none; }
+.shelfgrid-badge { align-items: center; justify-content: center; }
+
+/* ---- Actions (view / wishlist), shown on hover or always ------------- */
+.shelfgrid-product__actions { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-product-grid .shelfgrid-action { align-items: center; justify-content: center; padding: 0; border-radius: 50%; text-decoration: none; transition: opacity .5s cubic-bezier(.3, 1, .3, 1), transform .5s cubic-bezier(.3, 1, .3, 1), color .2s, background-color .2s; }
+.shelfgrid-action--wishlist a,
+.shelfgrid-action--wishlist .yith-wcwl-add-to-wishlist { margin: 0 !important; font-size: 0; line-height: 0; color: inherit; }
+.shelfgrid-action--wishlist i,
+.shelfgrid-action--wishlist svg { font-size: 15px; width: 15px; height: 15px; margin: 0 !important; }
+.shelfgrid-actions--hover .shelfgrid-action { opacity: 0; transform: translateX(8px); }
+.shelfgrid-actions--hover .shelfgrid-product__inner:hover .shelfgrid-action,
+.shelfgrid-actions--hover .shelfgrid-product__inner:focus-within .shelfgrid-action { opacity: 1; transform: none; }
+.shelfgrid-actions--hover .shelfgrid-action:nth-child(2) { transition-delay: .05s; }
+@media (hover: none) {
+	.shelfgrid-actions--hover .shelfgrid-action { opacity: 1; transform: none; }
+}
+
+/* ---- Add to cart ----------------------------------------------------- */
+.shelfgrid-product__cart--image { position: absolute; z-index: 3; }
+.shelfgrid-product-grid .shelfgrid-cart-btn {
+	position: relative; display: inline-flex; align-items: center; justify-content: center;
+	margin: 0; border: 0; text-decoration: none; white-space: nowrap;
+	cursor: pointer; transition: color .15s, background-color .15s, transform .15s;
+}
+.shelfgrid-product-grid .shelfgrid-cart-btn--icon .shelfgrid-cart-btn__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shelfgrid-cart-btn svg { flex: none; }
+.shelfgrid-cart-btn__done { display: none; }
+.shelfgrid-cart-btn.loading { pointer-events: none; opacity: .6; }
+.shelfgrid-cart-btn.loading .shelfgrid-cart-btn__icon { animation: shelfgrid-spin .8s linear infinite; }
+.shelfgrid-cart-btn.added .shelfgrid-cart-btn__icon { display: none; }
+.shelfgrid-cart-btn.added .shelfgrid-cart-btn__done { display: block; }
+.shelfgrid-cart-btn--text.added .shelfgrid-cart-btn__done { display: none; }
+.shelfgrid-product__cart--body .shelfgrid-cart-btn:not(.shelfgrid-cart-btn--icon) { width: 100%; }
+/* wc-add-to-cart.js appends a "View cart" link after the button. */
+.shelfgrid-product__cart--image .added_to_cart { display: none; }
+.shelfgrid-product__cart--body .added_to_cart { display: inline-block; margin-top: 6px; }
+@keyframes shelfgrid-spin { to { transform: rotate(360deg); } }
+
+/* ---- Body / meta rows ------------------------------------------------ */
+.shelfgrid-product__body { flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.shelfgrid-product-grid .shelfgrid-meta { margin: 0; padding: 0; }
+.shelfgrid-product-grid .shelfgrid-meta__link { color: inherit; text-decoration: none; transition: color .15s; }
+
+/* Title: clamp lines (Max Lines sets -webkit-line-clamp). */
+.shelfgrid-product-grid .shelfgrid-meta--title .shelfgrid-meta__link { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Rating: stars drawn twice, the fill layer clipped to the average. */
+.shelfgrid-meta--rating { display: flex; align-items: center; justify-content: flex-start; }
+.shelfgrid-stars { position: relative; flex: none; line-height: 0; }
+.shelfgrid-stars__fill { position: absolute; top: 0; left: 0; overflow: hidden; white-space: nowrap; }
+.shelfgrid-stars svg { flex: none; }
+.shelfgrid-rating__text { position: relative; top: 1px; }
+
+/* Price: Supgor puts the sale price first and the old price after it. */
+.shelfgrid-meta--price .price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; font: inherit; color: inherit; }
+.shelfgrid-product-grid .shelfgrid-meta--price ins { order: 1; background: none; text-decoration: none; font-weight: inherit; }
+.shelfgrid-product-grid .shelfgrid-meta--price del { order: 2; background: none; opacity: 1; text-decoration: line-through; }
+.shelfgrid-meta--price .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Editor preview: links don't navigate. */
+.block-editor-block-list__block .shelfgrid-product-grid a { pointer-events: none; }

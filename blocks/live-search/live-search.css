@@ -1,0 +1,168 @@
+/*
+ * Live Search block: behaviour and structure only. Every size, colour, spacing, font, radius and
+ * shadow is a Style tab control default in block.php, written per block into the post CSS; no rule
+ * here may set a value a control owns. The panel's rows are printed by live-search.js.
+ */
+
+.shelfgrid-live-search {
+	width: 100%;
+}
+
+.shelfgrid-live-search *,
+.shelfgrid-live-search *::before,
+.shelfgrid-live-search *::after {
+	box-sizing: border-box;
+}
+
+.shelfgrid-live-search [hidden] {
+	display: none !important;
+}
+
+.shelfgrid-live-search__box {
+	position: relative;
+}
+
+/* Field */
+
+.shelfgrid-live-search__field {
+	align-items: center;
+	transition: border-color .15s, box-shadow .15s;
+}
+
+/* Magnifier drawn in CSS (no icon request); size, ring and colour are controls. */
+.shelfgrid-live-search__glass {
+	position: relative;
+	flex: none;
+	border-radius: 50%;
+}
+
+.shelfgrid-live-search__glass span {
+	position: absolute;
+	right: -4px;
+	bottom: -6px;
+	width: 2px;
+	height: 8px;
+	border-radius: 1px;
+	transform: rotate(-45deg);
+}
+
+/* The input is transparent inside the field: theme input styles reset. */
+.shelfgrid-live-search .shelfgrid-live-search__input,
+.shelfgrid-live-search .shelfgrid-live-search__input:focus {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	outline: 0;
+	box-shadow: none;
+	font-family: inherit;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.shelfgrid-live-search__input::-webkit-search-decoration,
+.shelfgrid-live-search__input::-webkit-search-cancel-button,
+.shelfgrid-live-search__input::-webkit-search-results-button,
+.shelfgrid-live-search__input::-webkit-search-results-decoration {
+	display: none;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.shelfgrid-live-search .shelfgrid-live-search__clear {
+	flex: none;
+	border: 0;
+	font-family: inherit;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background .15s;
+}
+
+.shelfgrid-live-search__key {
+	flex: none;
+	background: none;
+	font-family: inherit;
+	box-shadow: none;
+}
+
+/* Panel */
+
+.shelfgrid-live-search__panel {
+	position: absolute;
+	z-index: 90;
+	left: 0;
+	right: 0;
+	overflow: hidden auto;
+	text-align: left;
+	animation: shelfgridLsFadeUp .12s ease-out;
+}
+
+@keyframes shelfgridLsFadeUp {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-live-search__panel { animation: none; }
+	.shelfgrid-live-search__field { transition: none; }
+}
+
+.shelfgrid-live-search__row {
+	align-items: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.shelfgrid-live-search__thumb {
+	flex: none;
+	overflow: hidden;
+}
+
+.shelfgrid-live-search__thumb img {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	border-radius: 0;
+}
+
+.shelfgrid-live-search__text {
+	flex: 1;
+	min-width: 0;
+	align-items: baseline;
+	justify-content: space-between;
+}
+
+.shelfgrid-live-search__title {
+	min-width: 0;
+}
+
+.shelfgrid-live-search__title mark {
+	padding: 0;
+	background: transparent;
+}
+
+.shelfgrid-live-search__date {
+	flex: none;
+	white-space: nowrap;
+}
+
+.shelfgrid-live-search__empty p {
+	margin: 0;
+}
+
+.shelfgrid-live-search__all {
+	display: block;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/* The "/" hint is for keyboards: hidden on phones. */
+@media (max-width: 600px) {
+	.shelfgrid-live-search__key { display: none; }
+}

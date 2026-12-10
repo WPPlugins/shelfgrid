@@ -1,0 +1,42 @@
+/* ------------------------------------------------------------------ */
+/* Active slide scale + inactive slides (Fiestar)                       */
+/* ------------------------------------------------------------------ */
+
+/* The slide inside the Splide item scales (the item stays flat for Splide's maths). */
+.shelfgrid-ps--active-scale .splide__slide > .shelfgrid-prime-slide {
+	transition: transform 0.4s cubic-bezier(0.645, 0.045, 0.355, 1), filter 0.4s ease;
+	transform-origin: center center;
+}
+.shelfgrid-ps--active-scale .splide__slide.is-active {
+	z-index: 2;
+}
+/* The grown card may rise above and below the track: clip sideways only. */
+.shelfgrid-ps--active-scale .splide__track {
+	overflow: hidden;
+	overflow: clip visible;
+}
+
+/* Inactive slides: overlay and layers only on the active slide. */
+.shelfgrid-ps--inactive-hide .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-grayscale .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-dim .shelfgrid-ps-overlay {
+	transition: opacity 0.5s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+.shelfgrid-ps--inactive-hide .splide__slide:not(.is-active) .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-grayscale .splide__slide:not(.is-active) .shelfgrid-ps-overlay,
+.shelfgrid-ps--inactive-dim .splide__slide:not(.is-active) .shelfgrid-ps-overlay {
+	opacity: 0 !important;
+}
+.shelfgrid-ps-js .shelfgrid-ps--inactive-hide .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link),
+.shelfgrid-ps-js .shelfgrid-ps--inactive-layers .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link),
+.shelfgrid-ps-js .shelfgrid-ps--inactive-grayscale .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link),
+.shelfgrid-ps-js .shelfgrid-ps--inactive-dim .splide__slide:not(.is-active) .shelfgrid-prime-slide > :not(.shelfgrid-ps-bg):not(.shelfgrid-ps-overlay):not(.shelfgrid-ps-link) {
+	visibility: hidden;
+}
+.shelfgrid-ps--inactive-grayscale .splide__slide > .shelfgrid-prime-slide,
+.shelfgrid-ps--inactive-dim .splide__slide > .shelfgrid-prime-slide {
+	transition: transform 0.4s cubic-bezier(0.645, 0.045, 0.355, 1), filter 0.4s ease;
+}
+.shelfgrid-ps--inactive-grayscale .splide__slide:not(.is-active) > .shelfgrid-prime-slide { filter: grayscale(1); }
+.shelfgrid-ps--inactive-dim .splide__slide:not(.is-active) > .shelfgrid-prime-slide { filter: brightness(0.55); }
+

@@ -1,0 +1,67 @@
+/*
+ * Related Posts: layout only — a CSS grid of cards. Columns, gaps, image
+ * sizes and every colour come from the block's Style controls.
+ */
+
+.sgb-rel {
+	display: grid;
+}
+
+.sgb-rel-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.sgb-rel-thumb {
+	display: block;
+	overflow: hidden;
+}
+
+.sgb-rel-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.4s ease;
+}
+
+.sgb-rel-item:hover .sgb-rel-img {
+	transform: scale(1.04);
+}
+
+/* Image beside the text. */
+.sgb-rel.is-list .sgb-rel-item {
+	flex-direction: row;
+	align-items: center;
+}
+
+.sgb-rel.is-list .sgb-rel-thumb {
+	flex: 0 0 auto;
+}
+
+.sgb-rel.is-list .excerpt-wrap {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Text over the image: the caption sits on the bottom of the photo. */
+.sgb-rel.is-overlay .sgb-rel-item {
+	overflow: hidden;
+}
+
+.sgb-rel.is-overlay .sgb-rel-item::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.sgb-rel.is-overlay .excerpt-wrap {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 1;
+}

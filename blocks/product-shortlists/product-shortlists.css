@@ -1,0 +1,26 @@
+/*
+ * Product Shortlists: behaviour and structure only. Every colour, size, spacing and the photo column
+ * are Style tab control defaults in block.php (written per block into the post CSS). Don't add a
+ * look here: give it a control with a default. Columns use the carousel stylesheet's .shelfgrid-grid
+ * (--shelfgrid-cols / --shelfgrid-gap, from General > Columns / Gap).
+ */
+
+.shelfgrid-shortlist { min-width: 0; }
+.shelfgrid-shortlist__title { position: relative; }
+.shelfgrid-shortlist__title::after { content: ""; position: absolute; bottom: -1px; left: 0; }
+.shelfgrid-shortlist__items { flex-direction: column; }
+
+.shelfgrid-sl { height: auto; transition: background-color .2s; }
+.shelfgrid-sl__row { align-items: center; }
+.shelfgrid-product-shortlists .shelfgrid-kc__media img { transition: transform .4s ease; }
+
+.shelfgrid-sl__info { flex-direction: column; align-items: flex-start; min-width: 0; }
+.shelfgrid-sl__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; width: 100%; }
+/* Small icon buttons. Add to cart always shows; the heart and quick view appear on hover / focus
+   with a mouse, and always on touch screens. */
+@media (hover: hover) {
+	.shelfgrid-sl .shelfgrid-sl__actions .shelfgrid-kc__icon:not(.shelfgrid-kc__cart) { opacity: 0; transform: translateY(4px); }
+	.shelfgrid-sl:hover .shelfgrid-sl__actions .shelfgrid-kc__icon,
+	.shelfgrid-sl:focus-within .shelfgrid-sl__actions .shelfgrid-kc__icon,
+	.shelfgrid-sl .shelfgrid-sl__actions .shelfgrid-kc__wish.is-active { opacity: 1; transform: none; }
+}

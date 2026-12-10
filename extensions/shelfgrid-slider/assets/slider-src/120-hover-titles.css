@@ -1,0 +1,89 @@
+/* ------------------------------------------------------------------ */
+/* Hover Title Slider (Grenada)                                         */
+/* Behaviour and structure only: height, background, image panel,      */
+/* shade, zoom and fade timing, title / number / pretitle looks and     */
+/* spacing are control defaults written per block into the post CSS,   */
+/* so no rule here may set a value a control owns.                     */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-pho {
+	position: relative;
+	overflow: hidden;
+}
+.shelfgrid-pho__media {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	overflow: hidden;
+}
+.shelfgrid-pho__media::after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	inset: 0;
+	pointer-events: none;
+}
+.shelfgrid-pho__img {
+	position: absolute;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+	opacity: 0;
+}
+.shelfgrid-pho__img.is-active { z-index: 1; opacity: 1; transform: scale(1); }
+
+.shelfgrid-pho__strip.splide {
+	position: absolute;
+	z-index: 3;
+	left: 0;
+	right: 0;
+	visibility: visible;
+	translate: 0 -50%;
+}
+.shelfgrid-pho__strip .splide__track { overflow: visible; }
+.shelfgrid-pho__strip:not(.is-initialized) .splide__list { display: flex; }
+.shelfgrid-pho__strip .splide__slide { width: auto; }
+.shelfgrid-pho__item {
+	position: relative;
+	display: block;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	outline: none;
+}
+.shelfgrid-pho__item:focus-visible .shelfgrid-pho__title { text-decoration: underline; text-underline-offset: 0.12em; }
+.shelfgrid-pho__num {
+	position: absolute;
+}
+.shelfgrid-pho__title {
+	display: block;
+	transition: color 0.3s ease, opacity 0.3s ease, -webkit-text-fill-color 0.3s ease;
+}
+.shelfgrid-pho--inactive-outline .shelfgrid-pho__item:not(.is-active) .shelfgrid-pho__title {
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+}
+
+.shelfgrid-pho__pre {
+	display: block;
+	transition: opacity 0.3s ease;
+}
+.shelfgrid-pho__item.is-active .shelfgrid-pho__pre { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-pho__img { transition-duration: 0.01ms !important; transform: none !important; }
+}
+
+
+/* Hover Title Slider: Centered layout (Grenada "Centered Slider"); size and shadow are controls. */
+.shelfgrid-pho--layout-center .shelfgrid-pho__media {
+	top: 50%;
+	right: auto;
+	bottom: auto;
+	left: 50%;
+	translate: -50% -50%;
+}
+
+/* Hover Title Slider: Fullscreen layout (Grenada "Fullscreen Slider") */
+.shelfgrid-pho--layout-full .shelfgrid-pho__media { inset: 0; }

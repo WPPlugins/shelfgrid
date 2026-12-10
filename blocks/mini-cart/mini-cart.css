@@ -1,0 +1,17 @@
+/*
+ * Mini Cart: behaviour and structure only. Every size, colour, font, spacing and the count's
+ * offset are Style tab control defaults in block.php. Don't add a look here.
+ */
+.shelfgrid-mini-cart .shelfgrid-mini-cart__link { align-items: center; text-decoration: none; color: inherit; }
+.shelfgrid-mini-cart .shelfgrid-mini-cart__icon { position: relative; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box; transition: color .3s, background-color .3s, border-color .3s; }
+.shelfgrid-mini-cart .shelfgrid-mini-cart__icon svg,
+.shelfgrid-mini-cart .shelfgrid-mini-cart__icon img { width: 1em; height: 1em; }
+/* The count sits on the icon box's top right corner (offsets are controls). */
+.shelfgrid-mini-cart .shelfgrid-mini-cart__count { position: absolute; z-index: 2; box-sizing: border-box; text-align: center; white-space: nowrap; }
+.shelfgrid-mini-cart .shelfgrid-mini-cart__text { flex-direction: column; white-space: nowrap; }
+.shelfgrid-mini-cart .shelfgrid-mini-cart__label,
+.shelfgrid-mini-cart .shelfgrid-mini-cart__total { display: block; transition: color .3s; }
+.shelfgrid-mini-cart .shelfgrid-mini-cart__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-mini-cart .shelfgrid-mini-cart__icon, .shelfgrid-mini-cart .shelfgrid-mini-cart__label, .shelfgrid-mini-cart .shelfgrid-mini-cart__total { transition: none; }
+}

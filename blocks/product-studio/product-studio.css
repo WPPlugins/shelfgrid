@@ -1,0 +1,34 @@
+/*
+ * Product Studio: behaviour and structure only. Every colour, size, spacing and font of the
+ * store-tile look is a Style tab control default in block.php (written per block into the post
+ * CSS). Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values.
+ */
+
+.shelfgrid-studio { gap: 0; transition: box-shadow .35s, transform .35s; }
+
+/* Heart: quiet, in the tile's corner. */
+.shelfgrid-studio .shelfgrid-kc__wish { position: absolute; z-index: 3; }
+
+.shelfgrid-studio__head { flex-direction: column; width: 100%; }
+/* Badges as one line of text ("New · −20%"): no pills, a dot between them. */
+.shelfgrid-studio .shelfgrid-kc__badges { position: static; flex-direction: row; gap: 0; }
+.shelfgrid-studio .shelfgrid-kc__badge + .shelfgrid-kc__badge::before { content: "·"; }
+
+.shelfgrid-studio .shelfgrid-kc__media img { transition: opacity .45s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+
+.shelfgrid-studio__foot { flex-direction: column; width: 100%; margin-top: auto; }
+.shelfgrid-studio__buttons { flex-wrap: wrap; align-items: center; }
+
+/* Add to cart: a pill with the label only (the tick shows once added). */
+.shelfgrid-studio .shelfgrid-kc__cart--pill { display: inline-flex; align-items: center; margin: 0; border: 0; box-shadow: none; transition: background-color .2s; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-studio .shelfgrid-kc__cart.shelfgrid-kc__cart--pill { display: inline-flex; }
+.shelfgrid-studio .shelfgrid-kc__cart--pill .shelfgrid-kc__i-cart { display: none; }
+
+/* "Quick view ›": a text link, not an icon button; the tooltip pseudo-element becomes the chevron. */
+.shelfgrid-studio .shelfgrid-kc__qv { width: auto; height: auto; border-radius: 0; }
+.shelfgrid-studio .shelfgrid-kc__qv svg { display: none; }
+.shelfgrid-studio .shelfgrid-kc__qv[data-tip]::after,
+.shelfgrid-studio .shelfgrid-kc__qv[data-tip]:hover::after { content: "›"; position: static; margin-left: 4px; padding: 0; background: none; color: inherit; font-size: 1.2em; font-weight: 400; line-height: 1; opacity: 1; transform: none; }

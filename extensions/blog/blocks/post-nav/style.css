@@ -1,0 +1,41 @@
+/*
+ * Post Navigation: layout only. Sizes, colours and type come from the
+ * block's Style controls.
+ */
+
+.sgb-pnav {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+
+.sgb-pnav-item {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 260px;
+	max-width: 100%;
+	text-decoration: none;
+}
+
+.sgb-pnav-item.is-next {
+	align-items: flex-end;
+	text-align: right;
+}
+
+.sgb-pnav-item.is-next .sgb-pnav-body {
+	flex-direction: row-reverse;
+}
+
+.sgb-pnav-label {
+	display: block;
+}
+
+.sgb-pnav-body {
+	display: flex;
+	align-items: center;
+}
+
+.sgb-pnav-thumb {
+	flex: 0 0 auto;
+	object-fit: cover;
+}

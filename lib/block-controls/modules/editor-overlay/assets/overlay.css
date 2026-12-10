@@ -1,0 +1,258 @@
+/**
+ * Elementor-style hover overlay for the block editor canvas. Colours are
+ * Elementor's editor-preview tokens (--e-p-border-con, -con-in, -widget).
+ * The layer is fixed over the visible canvas; boxes are absolute inside it and
+ * follow their block's viewport rect.
+ */
+.shelfgrid-ov {
+	--shelfgrid-ov-con: #f3bafd;
+	--shelfgrid-ov-con-hover: #f0abfc;
+	--shelfgrid-ov-con-in: #9da5ae;
+	--shelfgrid-ov-con-in-hover: #818a96;
+	--shelfgrid-ov-widget: #f3bafd;
+	--shelfgrid-ov-widget-hover: #f0abfc;
+	--shelfgrid-ov-ink: #0c0d0e;
+	position: fixed;
+	inset: 0;
+	z-index: 25;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.shelfgrid-ov__box {
+	position: absolute;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+/* ---- outlines ---------------------------------------------------------- */
+.shelfgrid-ov__box--con {
+	box-shadow: inset 0 0 0 1px var(--shelfgrid-ov-con);
+}
+.shelfgrid-ov__box--con.is-selected {
+	box-shadow: inset 0 0 0 2px var(--shelfgrid-ov-con);
+}
+.shelfgrid-ov__box--con-in {
+	outline: 1px dashed var(--shelfgrid-ov-con-in);
+	outline-offset: -1px;
+}
+.shelfgrid-ov__box--con-in.is-selected {
+	outline: 2px solid var(--shelfgrid-ov-con-in);
+	outline-offset: -2px;
+}
+.shelfgrid-ov__box--widget {
+	box-shadow: 0 0 0 1px var(--shelfgrid-ov-widget);
+}
+.shelfgrid-ov__box--widget.is-selected {
+	box-shadow: 0 0 0 2px var(--shelfgrid-ov-widget);
+}
+
+/* ---- handles ----------------------------------------------------------- */
+.shelfgrid-ov__handle {
+	position: absolute;
+	display: flex;
+	pointer-events: auto;
+	font: 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.shelfgrid-ov__btn {
+	all: unset;
+	box-sizing: border-box;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 25px;
+	height: 24px;
+	color: var(--shelfgrid-ov-ink);
+	cursor: pointer;
+	transition: background-color 0.3s;
+}
+.shelfgrid-ov__btn svg {
+	width: 12px;
+	height: 12px;
+	fill: currentColor;
+	display: block;
+}
+.shelfgrid-ov__btn:focus-visible {
+	outline: 2px solid var(--shelfgrid-ov-ink);
+	outline-offset: -2px;
+}
+
+/* Top-level container: tab centred on the top edge, sloped ends. */
+.shelfgrid-ov__handle--con {
+	top: 1px;
+	left: 50%;
+	transform: translate(-50%, -100%);
+	height: 24px;
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn {
+	background: var(--shelfgrid-ov-con);
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:hover {
+	background: var(--shelfgrid-ov-con-hover);
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:first-child {
+	border-top-left-radius: 5px;
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:last-child {
+	border-top-right-radius: 5px;
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:first-child::before,
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:last-child::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	border-top: 22px solid transparent;
+	transition: border-color 0.3s;
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:first-child::before {
+	right: calc(100% - 1px);
+	border-right: 12px solid var(--shelfgrid-ov-con);
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:last-child::after {
+	left: calc(100% - 1px);
+	border-left: 12px solid var(--shelfgrid-ov-con);
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:first-child:hover::before {
+	border-right-color: var(--shelfgrid-ov-con-hover);
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn:last-child:hover::after {
+	border-left-color: var(--shelfgrid-ov-con-hover);
+}
+.shelfgrid-ov__handle--con .shelfgrid-ov__btn--edit svg {
+	width: 16px;
+	height: 16px;
+}
+/* No room above (container at the top of the canvas): tab hangs inside. */
+.shelfgrid-ov__box.is-flush-top .shelfgrid-ov__handle--con {
+	top: 0;
+	transform: translateX(-50%);
+}
+.shelfgrid-ov__box.is-flush-top .shelfgrid-ov__handle--con .shelfgrid-ov__btn:first-child::before,
+.shelfgrid-ov__box.is-flush-top .shelfgrid-ov__handle--con .shelfgrid-ov__btn:last-child::after {
+	display: none;
+}
+.shelfgrid-ov__box.is-flush-top .shelfgrid-ov__handle--con .shelfgrid-ov__btn:first-child {
+	border-radius: 0 0 0 5px;
+}
+.shelfgrid-ov__box.is-flush-top .shelfgrid-ov__handle--con .shelfgrid-ov__btn:last-child {
+	border-radius: 0 0 5px 0;
+}
+
+/* Nested container: grey corner handle; duplicate / delete slide out on hover. */
+.shelfgrid-ov__handle--con-in {
+	top: 0;
+	left: 0;
+	z-index: 1; /* own stacking context for the slide-out buttons */
+	border-bottom-right-radius: 3px;
+	overflow: hidden;
+}
+.shelfgrid-ov__handle--con-in .shelfgrid-ov__btn {
+	background: var(--shelfgrid-ov-con-in);
+	color: #fff;
+}
+.shelfgrid-ov__handle--con-in .shelfgrid-ov__btn:hover {
+	background: var(--shelfgrid-ov-con-in-hover);
+}
+.shelfgrid-ov__handle--con-in .shelfgrid-ov__btn--edit svg {
+	width: 16px;
+	height: 16px;
+}
+.shelfgrid-ov__handle--con-in .shelfgrid-ov__btn:not(.shelfgrid-ov__btn--edit) {
+	margin-left: -25px;
+	z-index: -1;
+	transition: margin-left 0.3s, background-color 0.3s;
+}
+.shelfgrid-ov__handle--con-in:hover .shelfgrid-ov__btn:not(.shelfgrid-ov__btn--edit),
+.shelfgrid-ov__handle--con-in:focus-within .shelfgrid-ov__btn:not(.shelfgrid-ov__btn--edit) {
+	margin-left: 0;
+}
+
+/* Block: pencil square in the top-right corner, only while hovered.
+   Duplicate / Delete sit behind it (row-reverse) and slide out to the left
+   while the handle is hovered, like the nested-container handle. */
+.shelfgrid-ov__box--widget:not(.is-hovered) .shelfgrid-ov__handle {
+	display: none;
+}
+.shelfgrid-ov__handle--widget {
+	top: -1px;
+	right: -1px;
+	z-index: 1; /* own stacking context for the slide-out buttons */
+	flex-direction: row-reverse;
+	border-bottom-left-radius: 3px;
+	overflow: hidden;
+}
+.shelfgrid-ov__handle--widget .shelfgrid-ov__btn:not(.shelfgrid-ov__btn--edit) {
+	margin-right: -22px;
+	z-index: -1;
+	transition: margin-right 0.3s, background-color 0.3s;
+}
+.shelfgrid-ov__handle--widget:hover .shelfgrid-ov__btn:not(.shelfgrid-ov__btn--edit),
+.shelfgrid-ov__handle--widget:focus-within .shelfgrid-ov__btn:not(.shelfgrid-ov__btn--edit) {
+	margin-right: 0;
+}
+.shelfgrid-ov__handle--widget .shelfgrid-ov__btn {
+	width: 22px;
+	height: 22px;
+	background: var(--shelfgrid-ov-widget);
+}
+.shelfgrid-ov__handle--widget .shelfgrid-ov__btn:hover {
+	background: var(--shelfgrid-ov-widget-hover);
+}
+.shelfgrid-ov__handle--widget .shelfgrid-ov__btn svg {
+	width: 11px;
+	height: 11px;
+}
+
+/* ---- drag to move (container handle) ----------------------------------- */
+.shelfgrid-ov__btn.is-drag-handle {
+	cursor: grab;
+	touch-action: none;
+}
+.shelfgrid-ov.is-dragging .shelfgrid-ov__box {
+	visibility: hidden; /* kept in the DOM: the handle holds the pointer capture */
+}
+html.shelfgrid-ov-dragging,
+html.shelfgrid-ov-dragging * {
+	cursor: grabbing !important;
+	user-select: none !important;
+}
+.shelfgrid-ov-drag-source {
+	opacity: 0.35;
+}
+.shelfgrid-ov__drop {
+	position: absolute;
+	z-index: 2;
+	box-sizing: border-box;
+	border-radius: 3px;
+	background: #f0abfc; /* Elementor --e-p-draggable-color */
+	opacity: 0.9;
+	pointer-events: none;
+}
+.shelfgrid-ov__drop.is-into {
+	background: rgba(240, 171, 252, 0.25);
+	outline: 2px dashed #f0abfc;
+	outline-offset: -2px;
+	opacity: 1;
+}
+.shelfgrid-ov__ghost {
+	position: absolute;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	background: #fff;
+	border: 1px solid #f0abfc;
+	border-radius: 4px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	color: #0c0d0e;
+	font: 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.shelfgrid-ov__ghost svg {
+	width: 14px;
+	height: 14px;
+	fill: currentColor;
+}

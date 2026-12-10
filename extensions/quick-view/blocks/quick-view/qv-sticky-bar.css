@@ -1,0 +1,48 @@
+/*
+ * QV Sticky Add to Cart (sticky-bar.php): behaviour and structure only. Every colour, size, spacing
+ * and font is a Style tab control default in sticky-bar.php (written per block into the post CSS).
+ * Don't add a look here: give it a control with a default. No rule here may set a value a control
+ * owns. Modifier classes on the block wrapper: .shelfgrid-sbar--{top|bottom}, .shelfgrid-sbar-m--{compact|full|hide}.
+ */
+.shelfgrid-qv-sticky-bar { margin-left: 0; margin-right: 0; }
+
+.shelfgrid-sbar {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 990;
+	visibility: hidden;
+	transform: translateY(110%);
+	transition: transform .35s cubic-bezier(.2, .7, .2, 1), visibility .35s;
+}
+.shelfgrid-sbar--top .shelfgrid-sbar {
+	top: var(--wp-admin--admin-bar--height, 0px);
+	bottom: auto;
+	transform: translateY(-110%);
+}
+.shelfgrid-sbar.is-visible { visibility: visible; transform: none; }
+/* Editor / template preview: a static bar so it can be styled. */
+.shelfgrid-sbar.is-preview { position: relative; visibility: visible; transform: none; }
+
+.shelfgrid-sbar__inner { align-items: center; margin: 0 auto; }
+.shelfgrid-sbar__thumb { flex: none; overflow: hidden; }
+.shelfgrid-sbar__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
+.shelfgrid-sbar__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelfgrid-sbar__price { flex: none; }
+.shelfgrid-sbar__price del { opacity: .5; font-weight: 400; }
+.shelfgrid-sbar__price ins { text-decoration: none; }
+/* Reset of themes' <button> look. */
+.shelfgrid-sbar .shelfgrid-sbar__btn,
+.shelfgrid-sbar .shelfgrid-sbar__btn:focus {
+	flex: none; margin: 0; border: 0; font: inherit; cursor: pointer; transition: background-color .2s;
+}
+
+@media (max-width: 767px) {
+	.shelfgrid-sbar-m--hide .shelfgrid-sbar:not(.is-preview) { display: none; }
+	.shelfgrid-sbar-m--compact .shelfgrid-sbar__thumb,
+	.shelfgrid-sbar-m--compact .shelfgrid-sbar__title { display: none; }
+	.shelfgrid-sbar-m--compact .shelfgrid-sbar__inner { justify-content: space-between; }
+	.shelfgrid-sbar-m--compact .shelfgrid-sbar .shelfgrid-sbar__btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .shelfgrid-sbar { transition: none; } }

@@ -1,0 +1,158 @@
+/* Swatches (class-swatches.php). Design values are CSS vars the QV Add to Cart block sets:
+ * --sw-size --sw-gap --sw-radius --sw-line --sw-active --sw-btn-bg --sw-btn-ink --sw-btn-on-bg
+ * --sw-btn-on-ink --sw-btn-h. Shape / label / out-of-stock modes are block classes
+ * (shelfgrid-sw-shape--*, shelfgrid-sw-label--*, shelfgrid-sw-oos--*). */
+
+/* Defaults on the block wrapper only, where the controls set them: never re-declared on an inner element. */
+:where(.shelfgrid-qv-add-to-cart) {
+	--sw-size: 34px;
+	--sw-gap: 8px;
+	--sw-radius: 8px;
+	--sw-line: #d1d5db;
+	--sw-active: #111;
+	--sw-btn-bg: #fff;
+	--sw-btn-ink: #111;
+	--sw-btn-on-bg: #111;
+	--sw-btn-on-ink: #fff;
+	--sw-btn-h: 40px;
+	--sw-btn-radius: var(--sw-radius);
+}
+
+/* WooCommerce's select stays in the form as the source of truth, out of sight. */
+.shelfgrid-sw-field select[data-shelfgrid-sw-source] {
+	position: absolute !important;
+	left: 0 !important;
+	width: 1px !important;
+	min-width: 0 !important; /* WooCommerce gives variation selects min-width: 75% */
+	height: 1px !important;
+	margin: -1px !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	clip: rect(0 0 0 0) !important;
+	border: 0 !important;
+	white-space: nowrap !important;
+}
+.shelfgrid-sw-field { position: relative; }
+
+.shelfgrid-sw { flex-wrap: wrap; gap: var(--sw-gap); margin: 0; padding: 2px 0; }
+
+.shelfgrid-sw .shelfgrid-sw__item,
+.shelfgrid-sw .shelfgrid-sw__item:hover,
+.shelfgrid-sw .shelfgrid-sw__item:focus {
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	line-height: 1.2;
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+	cursor: pointer;
+}
+.shelfgrid-sw .shelfgrid-sw__item:focus-visible { outline: 2px solid var(--sw-active); outline-offset: 3px; }
+
+/* Colour + image swatches. */
+.shelfgrid-sw .shelfgrid-sw__swatch {
+	position: relative;
+	display: block;
+	width: var(--sw-size);
+	height: var(--sw-size);
+	overflow: hidden;
+	border-radius: var(--sw-radius);
+	background-color: var(--sw-color, #eee);
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset, 0 0 0 2px #fff, 0 0 0 3px transparent;
+	transition: box-shadow .15s, transform .15s;
+}
+.shelfgrid-sw-shape--circle .shelfgrid-sw .shelfgrid-sw__swatch { border-radius: 50%; }
+.shelfgrid-sw-shape--square .shelfgrid-sw .shelfgrid-sw__swatch { border-radius: 2px; }
+.shelfgrid-sw .shelfgrid-sw__item--image .shelfgrid-sw__swatch { height: var(--sw-img-h, var(--sw-size)); }
+.shelfgrid-sw .shelfgrid-sw__swatch img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
+.shelfgrid-sw .shelfgrid-sw__item:hover .shelfgrid-sw__swatch { box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset, 0 0 0 2px #fff, 0 0 0 3px var(--sw-line); }
+.shelfgrid-sw .shelfgrid-sw__item.is-selected .shelfgrid-sw__swatch { box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset, 0 0 0 2px #fff, 0 0 0 4px var(--sw-active); }
+
+/* Labels under colour / image swatches: tooltip (default), below, or none. */
+.shelfgrid-sw .shelfgrid-sw__item--color .shelfgrid-sw__label,
+.shelfgrid-sw .shelfgrid-sw__item--image .shelfgrid-sw__label {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	z-index: 5;
+	padding: 4px 8px;
+	border-radius: 4px;
+	background: #111;
+	color: #fff;
+	font-size: 12px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transform: translate(-50%, 4px);
+	transition: opacity .15s, transform .15s;
+}
+.shelfgrid-sw .shelfgrid-sw__item--color:hover .shelfgrid-sw__label,
+.shelfgrid-sw .shelfgrid-sw__item--image:hover .shelfgrid-sw__label,
+.shelfgrid-sw .shelfgrid-sw__item--color:focus-visible .shelfgrid-sw__label,
+.shelfgrid-sw .shelfgrid-sw__item--image:focus-visible .shelfgrid-sw__label { opacity: 1; transform: translate(-50%, 0); }
+.shelfgrid-sw-label--below .shelfgrid-sw .shelfgrid-sw__item--color .shelfgrid-sw__label,
+.shelfgrid-sw-label--below .shelfgrid-sw .shelfgrid-sw__item--image .shelfgrid-sw__label {
+	position: static;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-size: 12px;
+	opacity: .8;
+	transform: none;
+}
+.shelfgrid-sw-label--below .shelfgrid-sw .shelfgrid-sw__item.is-selected .shelfgrid-sw__label { opacity: 1; font-weight: 600; }
+.shelfgrid-sw-label--none .shelfgrid-sw .shelfgrid-sw__item--color .shelfgrid-sw__label,
+.shelfgrid-sw-label--none .shelfgrid-sw .shelfgrid-sw__item--image .shelfgrid-sw__label { display: none; }
+
+/* Button swatches. */
+.shelfgrid-sw .shelfgrid-sw__item--button .shelfgrid-sw__label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--sw-btn-h);
+	height: var(--sw-btn-h);
+	padding: 0 14px;
+	border: 1px solid var(--sw-line);
+	border-radius: var(--sw-btn-radius);
+	background-color: var(--sw-btn-bg);
+	color: var(--sw-btn-ink);
+	font-size: 14px;
+	font-weight: 500;
+	transition: border-color .15s, background-color .15s, color .15s;
+}
+:where(.shelfgrid-sw-shape--circle) { --sw-btn-radius: 999px; } /* on the wrapper too: the Button Radius control still wins */
+:where(.shelfgrid-sw-shape--square) { --sw-btn-radius: 2px; }
+.shelfgrid-sw .shelfgrid-sw__item--button:hover .shelfgrid-sw__label { border-color: var(--sw-active); }
+.shelfgrid-sw .shelfgrid-sw__item--button.is-selected .shelfgrid-sw__label { border-color: var(--sw-btn-on-line, var(--sw-btn-on-bg)); background-color: var(--sw-btn-on-bg); color: var(--sw-btn-on-ink); }
+
+/* Not available with the current picks / out of stock. */
+.shelfgrid-sw .shelfgrid-sw__item.is-unavailable { cursor: not-allowed; opacity: .3; }
+.shelfgrid-sw-oos--hide .shelfgrid-sw .shelfgrid-sw__item.is-unavailable { display: none; }
+.shelfgrid-sw .shelfgrid-sw__item.is-oos .shelfgrid-sw__swatch,
+.shelfgrid-sw .shelfgrid-sw__item--button.is-oos .shelfgrid-sw__label { opacity: .55; }
+.shelfgrid-sw-oos--cross .shelfgrid-sw .shelfgrid-sw__item.is-oos .shelfgrid-sw__swatch::after,
+.shelfgrid-sw-oos--cross .shelfgrid-sw .shelfgrid-sw__item--button.is-oos .shelfgrid-sw__label {
+	background-image: linear-gradient(to top left, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px));
+}
+.shelfgrid-sw-oos--cross .shelfgrid-sw .shelfgrid-sw__item.is-oos .shelfgrid-sw__swatch::after { content: ""; position: absolute; inset: 0; color: rgba(0, 0, 0, .55); }
+.shelfgrid-sw-oos--cross .shelfgrid-sw .shelfgrid-sw__item--button.is-oos .shelfgrid-sw__label { color: var(--sw-btn-ink); }
+.shelfgrid-sw-oos--hide .shelfgrid-sw .shelfgrid-sw__item.is-oos { display: none; }
+
+/* "Color: Navy" in the attribute label. */
+.shelfgrid-sw-current:not(:empty)::before { content: ": "; }
+.shelfgrid-sw-current { font-weight: 400; opacity: .75; }
+.shelfgrid-qv-add-to-cart:not(.shelfgrid-sw-current--yes) .shelfgrid-sw-current { display: none; } /* an off switcher adds no class */
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-sw .shelfgrid-sw__swatch, .shelfgrid-sw .shelfgrid-sw__label { transition: none; }
+}

@@ -1,0 +1,68 @@
+/* ------------------------------------------------------------------ */
+/* Arrows (structure; size, icon size, border, blur, radius by Shape   */
+/* and the Normal / Hover colours are ShelfGrid Slider control defaults)   */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 5;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--shelfgrid-ps-arrow-size);
+	height: var(--shelfgrid-ps-arrow-size);
+	margin: 0;
+	padding: 0;
+	border-style: solid;
+	cursor: pointer;
+	transform: translateY(-50%);
+	transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+	opacity: 1;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow svg {
+	fill: currentColor;
+	transform: none;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow svg[fill="none"] {
+	fill: none;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow--prev { left: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-prime-slider .shelfgrid-ps-arrows .splide__arrow--next { right: var(--shelfgrid-ps-arrow-offset); }
+
+/* Shape "Icon only": no button box (its colour controls are hidden). */
+.shelfgrid-ps--arrow-plain .shelfgrid-ps-arrows .splide__arrow {
+	border-color: transparent;
+	background: transparent;
+}
+
+/* Grouped arrow positions */
+.shelfgrid-ps--arrows-bottom-left .shelfgrid-ps-arrows,
+.shelfgrid-ps--arrows-bottom-center .shelfgrid-ps-arrows,
+.shelfgrid-ps--arrows-bottom-right .shelfgrid-ps-arrows,
+.shelfgrid-ps--arrows-right-stack .shelfgrid-ps-arrows {
+	position: absolute;
+	z-index: 5;
+	display: flex;
+}
+.shelfgrid-ps--arrows-bottom-left .shelfgrid-ps-arrows .splide__arrow,
+.shelfgrid-ps--arrows-bottom-center .shelfgrid-ps-arrows .splide__arrow,
+.shelfgrid-ps--arrows-bottom-right .shelfgrid-ps-arrows .splide__arrow,
+.shelfgrid-ps--arrows-right-stack .shelfgrid-ps-arrows .splide__arrow {
+	position: static;
+	transform: none;
+}
+.shelfgrid-ps--arrows-bottom-left .shelfgrid-ps-arrows { left: var(--shelfgrid-ps-arrow-offset); bottom: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--arrows-bottom-right .shelfgrid-ps-arrows { right: var(--shelfgrid-ps-arrow-offset); bottom: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--arrows-bottom-center .shelfgrid-ps-arrows { left: 50%; bottom: var(--shelfgrid-ps-arrow-offset); transform: translateX(-50%); }
+.shelfgrid-ps--arrows-right-stack .shelfgrid-ps-arrows { right: var(--shelfgrid-ps-arrow-offset); top: 50%; transform: translateY(-50%); flex-direction: column; }
+
+/* Vertical slider: prev on top, next at the bottom */
+.shelfgrid-ps--vertical.shelfgrid-ps--arrows-sides .shelfgrid-ps-arrows .splide__arrow { left: 50%; right: auto; transform: translateX(-50%) rotate(90deg); }
+.shelfgrid-ps--vertical.shelfgrid-ps--arrows-sides .shelfgrid-ps-arrows .splide__arrow--prev { top: var(--shelfgrid-ps-arrow-offset); }
+.shelfgrid-ps--vertical.shelfgrid-ps--arrows-sides .shelfgrid-ps-arrows .splide__arrow--next { top: auto; bottom: var(--shelfgrid-ps-arrow-offset); }
+

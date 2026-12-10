@@ -1,0 +1,683 @@
+/**
+ * ShelfGrid Product Filters: structure and behaviour only. Every colour, size, spacing and font
+ * is a Style tab control default of the block that owns it.
+ */
+
+/* Box and title ------------------------------------------------------------------------- */
+
+.shelfgrid-filter-active:has(> .shelfgrid-pf[hidden]) {
+	display: none;
+}
+
+.shelfgrid-pf__head {
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+summary.shelfgrid-pf__head {
+	cursor: pointer;
+	list-style: none;
+}
+
+summary.shelfgrid-pf__head::-webkit-details-marker {
+	display: none;
+}
+
+.shelfgrid-pf__caret {
+	flex-shrink: 0;
+	transition: transform .2s ease;
+}
+
+details:not([open]) > .shelfgrid-pf__head {
+	margin-bottom: 0 !important;
+}
+
+details:not([open]) > .shelfgrid-pf__head .shelfgrid-pf__caret {
+	transform: rotate(-90deg);
+}
+
+.shelfgrid-pf__note {
+	margin: 0;
+	padding: 12px;
+	border: 1px dashed #c3c4c7;
+	font-size: 13px;
+	color: #646970;
+}
+
+/* Check box / radio lists ---------------------------------------------------------------- */
+
+.shelfgrid-pf__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.shelfgrid-pf__item {
+	margin: 0;
+}
+
+.shelfgrid-pf__item[hidden],
+.shelfgrid-pf__item.is-miss,
+.shelfgrid-pf__list.is-collapsed:not(.is-finding) > .is-extra {
+	display: none;
+}
+
+/* Expandable tree: a parent's sub-list opens with its +/− (or arrow) button. */
+.shelfgrid-pf__item.has-kids:not([hidden]):not(.is-miss) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.shelfgrid-pf__item.has-kids > .shelfgrid-pf__option {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.shelfgrid-pf__item.has-kids > .shelfgrid-pf__list {
+	flex-basis: 100%;
+	display: none;
+}
+
+.shelfgrid-pf__item.has-kids.is-open > .shelfgrid-pf__list,
+.shelfgrid-pf__list.is-finding .shelfgrid-pf__item.has-kids > .shelfgrid-pf__list {
+	display: block;
+}
+
+.shelfgrid-pf__toggle {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition: color .15s ease, background-color .15s ease;
+}
+
+.shelfgrid-pf__toggle svg {
+	transition: transform .2s ease;
+}
+
+.shelfgrid-pf__item.is-open > .shelfgrid-pf__toggle--plus .shelfgrid-pf__toggle-v {
+	display: none;
+}
+
+.shelfgrid-pf__item.is-open > .shelfgrid-pf__toggle--chevron svg {
+	transform: rotate(180deg);
+}
+
+.shelfgrid-pf__option {
+	align-items: center;
+	cursor: pointer;
+	transition: color .15s ease;
+}
+
+.shelfgrid-pf__input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	pointer-events: none;
+}
+
+.shelfgrid-pf__mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	color: transparent;
+	transition: background-color .15s ease, border-color .15s ease;
+}
+
+/* The tick. */
+.shelfgrid-pf__mark::after {
+	content: "";
+	width: 35%;
+	height: 60%;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: translateY(-10%) rotate(45deg);
+}
+
+.shelfgrid-pf__input[type="radio"] + .shelfgrid-pf__mark::after {
+	width: 40%;
+	height: 40%;
+	border: 0;
+	border-radius: 50%;
+	background: currentColor;
+	transform: none;
+}
+
+.shelfgrid-pf__input:focus-visible + .shelfgrid-pf__mark,
+.shelfgrid-pf__input:focus-visible + .shelfgrid-pf__switch {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.shelfgrid-pf__name {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.shelfgrid-pf__count {
+	flex-shrink: 0;
+	margin-left: auto;
+}
+
+.shelfgrid-pf__more,
+.shelfgrid-pf__clear {
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	font: inherit;
+}
+
+.shelfgrid-pf__more[hidden] {
+	display: none;
+}
+
+.shelfgrid-pf__find {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* Rating stars --------------------------------------------------------------------------- */
+
+.shelfgrid-pf__stars,
+.shelfgrid-pf-card__stars {
+	position: relative;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.shelfgrid-pf__stars-fill,
+.shelfgrid-pf-card__stars-fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	overflow: hidden;
+}
+
+.shelfgrid-pf--rating .shelfgrid-pf__option {
+	gap: 8px;
+}
+
+.shelfgrid-pf--rating .shelfgrid-pf__stars + .shelfgrid-pf__name {
+	flex: 0 1 auto;
+}
+
+/* Dropdown and sort ------------------------------------------------------------------------ */
+
+.shelfgrid-pf__select-wrap {
+	position: relative;
+	align-items: center;
+	max-width: 100%;
+}
+
+.shelfgrid-pf__select {
+	width: 100%;
+	max-width: 100%;
+	appearance: none;
+	-webkit-appearance: none;
+	cursor: pointer;
+	line-height: 1.3;
+}
+
+.shelfgrid-pf__select-arrow {
+	position: absolute;
+	right: 12px;
+	width: 16px;
+	height: 16px;
+	pointer-events: none;
+}
+
+/* Dropdown, several: a button over a check-box list. */
+.shelfgrid-pf__dd {
+	position: relative;
+}
+
+.shelfgrid-pf__dd .shelfgrid-pf__select-wrap {
+	display: flex;
+}
+
+.shelfgrid-pf__dd-btn {
+	display: block;
+	font: inherit;
+	text-align: left;
+}
+
+.shelfgrid-pf__dd-label {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.shelfgrid-pf__dd .shelfgrid-pf__select-arrow {
+	transition: transform .2s ease;
+}
+
+.shelfgrid-pf__dd.is-open .shelfgrid-pf__select-arrow {
+	transform: rotate(180deg);
+}
+
+.shelfgrid-pf__dd-menu {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 60;
+	box-sizing: border-box;
+}
+
+.shelfgrid-pf__dd-menu[hidden] {
+	display: none;
+}
+
+.shelfgrid-pf__sort {
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+/* Swatches ---------------------------------------------------------------------------------- */
+
+.shelfgrid-pf__swatches {
+	flex-wrap: wrap;
+}
+
+.shelfgrid-pf__swatches[hidden],
+.shelfgrid-pf__swatch.is-drill-off {
+	display: none;
+}
+
+.shelfgrid-pf__swatch {
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+	line-height: 1.2;
+	transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.shelfgrid-pf__swatch[hidden] {
+	display: none;
+}
+
+.shelfgrid-pf__dot {
+	display: block;
+	flex-shrink: 0;
+	object-fit: cover;
+}
+
+.shelfgrid-pf__swatch .shelfgrid-pf__count {
+	margin-left: 6px;
+}
+
+.shelfgrid-pf--swatches-button .shelfgrid-pf__swatch {
+	justify-content: center;
+	box-sizing: border-box;
+}
+
+.shelfgrid-pf--swatches-swatch .shelfgrid-pf__swatch.is-text {
+	padding: 4px 8px;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+}
+
+.shelfgrid-pf--swatches-swatch .shelfgrid-pf__swatch.is-text[aria-pressed="true"] {
+	background: currentColor;
+}
+
+.shelfgrid-pf--swatches-swatch .shelfgrid-pf__swatch.is-text[aria-pressed="true"] .shelfgrid-pf__name {
+	color: #fff;
+}
+
+/* Price slider ------------------------------------------------------------------------------ */
+
+.shelfgrid-pf__range {
+	position: relative;
+	align-items: center;
+}
+
+.shelfgrid-pf__track {
+	position: relative;
+	width: 100%;
+}
+
+.shelfgrid-pf__fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-radius: inherit;
+}
+
+.shelfgrid-pf__handle {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	background: none;
+	pointer-events: none;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+.shelfgrid-pf__handle::-webkit-slider-runnable-track {
+	background: none;
+	border: 0;
+}
+
+.shelfgrid-pf__handle::-moz-range-track {
+	background: none;
+	border: 0;
+}
+
+.shelfgrid-pf__handle::-webkit-slider-thumb {
+	box-sizing: border-box;
+	border-radius: 50%;
+	cursor: grab;
+	pointer-events: auto;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.shelfgrid-pf__handle::-moz-range-thumb {
+	box-sizing: border-box;
+	border-radius: 50%;
+	cursor: grab;
+	pointer-events: auto;
+}
+
+.shelfgrid-pf__price-inputs {
+	align-items: center;
+}
+
+.shelfgrid-pf__num {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	-moz-appearance: textfield;
+}
+
+.shelfgrid-pf__num::-webkit-inner-spin-button,
+.shelfgrid-pf__num::-webkit-outer-spin-button {
+	margin: 0;
+	-webkit-appearance: none;
+}
+
+/* Toggle -------------------------------------------------------------------------------------- */
+
+.shelfgrid-pf__toggle {
+	position: relative;
+	align-items: center;
+	cursor: pointer;
+}
+
+.shelfgrid-pf__switch {
+	position: relative;
+	display: inline-block;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	transition: background-color .2s ease;
+}
+
+/* The knob: currentColor (Knob Color), inset 2px, slides to the right when on. */
+.shelfgrid-pf__switch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	bottom: 2px;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: currentColor;
+	transition: transform .2s ease, left .2s ease;
+}
+
+.shelfgrid-pf__input:checked + .shelfgrid-pf__switch::after {
+	left: calc(100% - 2px);
+	transform: translateX(-100%);
+}
+
+/* Search ------------------------------------------------------------------------------------ */
+
+.shelfgrid-pf__search {
+	position: relative;
+	align-items: center;
+	margin: 0;
+}
+
+.shelfgrid-pf__search-icon {
+	position: absolute;
+	pointer-events: none;
+}
+
+.shelfgrid-pf__search-input {
+	width: 100%;
+	box-sizing: border-box;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+/* Active filters ---------------------------------------------------------------------------- */
+
+.shelfgrid-pf__chips {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.shelfgrid-pf__chip {
+	align-items: center;
+	gap: 6px;
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+	line-height: 1.3;
+	transition: background-color .15s ease;
+}
+
+.shelfgrid-pf__chip svg {
+	flex-shrink: 0;
+}
+
+/* Filtered products ------------------------------------------------------------------------- */
+
+.shelfgrid-pf-results {
+	position: relative;
+	transition: opacity .15s ease;
+}
+
+.shelfgrid-pf-results.is-loading {
+	opacity: .55;
+	pointer-events: none;
+}
+
+.shelfgrid-pf-results__empty[hidden],
+.shelfgrid-pf-results__count[hidden],
+.shelfgrid-pf-results__more[hidden] {
+	display: none;
+}
+
+.shelfgrid-pf-results__empty {
+	text-align: center;
+}
+
+.shelfgrid-pf-card {
+	flex-direction: column;
+	min-width: 0;
+}
+
+.shelfgrid-pf-card__media {
+	position: relative;
+	display: block;
+	overflow: hidden;
+}
+
+.shelfgrid-pf-card__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	transition: transform .4s ease;
+}
+
+.shelfgrid-pf-card__ph {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.shelfgrid-pf-card__badge {
+	position: absolute;
+	line-height: 1.2;
+}
+
+.shelfgrid-pf-card__oos {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	padding: 6px;
+	font-size: 12px;
+	text-align: center;
+}
+
+.shelfgrid-pf-card__body {
+	flex-direction: column;
+	align-items: flex-start;
+	flex: 1 1 auto;
+}
+
+.shelfgrid-pf-card__title,
+.shelfgrid-pf-card__btn {
+	text-decoration: none;
+}
+
+.shelfgrid-pf-card__rating {
+	align-items: center;
+	gap: 6px;
+}
+
+.shelfgrid-pf-card__price del {
+	margin-left: 4px;
+}
+
+.shelfgrid-pf-card__btn {
+	transition: background-color .15s ease, color .15s ease;
+}
+
+.shelfgrid-pf-results__pager {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.shelfgrid-pf-results__pager:empty {
+	display: none;
+}
+
+.shelfgrid-pf-results__page {
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 0 6px;
+	text-decoration: none;
+	transition: background-color .15s ease, color .15s ease;
+}
+
+.shelfgrid-pf-results__more {
+	cursor: pointer;
+	font: inherit;
+	transition: background-color .15s ease, color .15s ease;
+}
+
+/* Saved filter panel + drawer ----------------------------------------------------------------- */
+
+.shelfgrid-pf-embed__open,
+.shelfgrid-pf-embed__bar,
+.shelfgrid-pf-embed__scrim {
+	display: none;
+}
+
+.shelfgrid-pf-embed.is-drawer .shelfgrid-pf-embed__open {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+
+.shelfgrid-pf-embed.is-drawer .shelfgrid-pf-embed__panel {
+	position: fixed;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 100001;
+	max-width: 100vw;
+	box-sizing: border-box;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	visibility: hidden;
+	transform: translateX(-100%);
+	transition: transform .25s ease, visibility 0s linear .25s;
+}
+
+.shelfgrid-pf-embed.is-drawer.is-open .shelfgrid-pf-embed__panel {
+	visibility: visible;
+	transform: none;
+	transition: transform .25s ease;
+}
+
+.shelfgrid-pf-embed.is-drawer .shelfgrid-pf-embed__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.shelfgrid-pf-embed__close {
+	padding: 4px;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.shelfgrid-pf-embed.is-drawer.is-open .shelfgrid-pf-embed__scrim:not([hidden]) {
+	display: block;
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+}
+
+/* Sort block's Filters button: the panel only ever shows as the off-screen sidebar. */
+.shelfgrid-pf-embed--offcanvas:not(.is-drawer) {
+	display: none;
+}
+
+.shelfgrid-pf-embed--right.is-drawer .shelfgrid-pf-embed__panel {
+	left: auto;
+	right: 0;
+	transform: translateX(100%);
+}
+
+.shelfgrid-pf-embed--right.is-drawer.is-open .shelfgrid-pf-embed__panel {
+	transform: none;
+}
+
+html.shelfgrid-pf-lock {
+	overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-pf-embed__panel,
+	.shelfgrid-pf-card__media img,
+	.shelfgrid-pf__switch::after {
+		transition: none !important;
+	}
+}

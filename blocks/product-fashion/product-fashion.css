@@ -1,0 +1,91 @@
+/*
+ * Product Fashion: behaviour and structure only. Every colour, size, spacing and font of the
+ * XStore look (columns, gap, card lines, arrows, toolbar and pagination included) is a Style tab
+ * control default in block.php (written per block into the post CSS, including the touch-screen
+ * values). Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values.
+ *
+ * Shared lines: the grid (or carousel track) draws the top and left edge, each card its right and
+ * bottom edge (::after, above the photo), so neighbouring cards share one line.
+ */
+
+/* ---- Lines ------------------------------------------------------------ */
+.shelfgrid-fs--lines-shared .shelfgrid-fs::after,
+.shelfgrid-fs--lines-cards .shelfgrid-fs::after { content: ""; position: absolute; z-index: 4; inset: 0; pointer-events: none; }
+
+/* ---- Card ------------------------------------------------------------- */
+.shelfgrid-fs__top { position: relative; overflow: hidden; }
+
+/* Heart: top right, scales in on hover. Its tooltip opens to the left. */
+.shelfgrid-fs__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-fs .shelfgrid-kc__icon[data-tip]::after { bottom: auto; top: 50%; left: auto; right: calc(100% + 6px); transform: translate(4px, -50%); }
+.shelfgrid-fs .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+
+/* Quick shop: a bar along the photo's bottom edge. */
+.shelfgrid-product-fashion .shelfgrid-fs .shelfgrid-fs__quick {
+	position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center;
+	border: 0; text-decoration: none; cursor: pointer;
+	transition: opacity .3s linear, transform .3s linear, visibility .3s linear;
+}
+.shelfgrid-fs__quick svg { flex: none; }
+
+@media (hover: hover) {
+	.shelfgrid-fs:not(:hover):not(:focus-within) .shelfgrid-fs__quick { opacity: 0; visibility: hidden; transform: translateY(10px); }
+	.shelfgrid-fs:not(:hover):not(:focus-within) .shelfgrid-fs__icons > * { opacity: 0; visibility: hidden; transform: scale(.7); }
+	.shelfgrid-fs__icons > * { transition: opacity .3s linear, transform .3s linear, visibility .3s linear; }
+	/* A chosen heart stays visible. */
+	.shelfgrid-fs:not(:hover):not(:focus-within) .shelfgrid-fs__icons > .is-active { opacity: 1; visibility: visible; transform: none; }
+}
+/* Touch: the bar shows the eye only (Quick Shop Bar > Touch Screens sizes it). */
+@media (hover: none) {
+	.shelfgrid-fs__quick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ---- Text ------------------------------------------------------------- */
+.shelfgrid-fs__body { flex: 1; flex-direction: column; }
+.shelfgrid-fs .shelfgrid-kc__title { width: 100%; }
+
+/* ---- Swatches --------------------------------------------------------- */
+.shelfgrid-fs__swatches { flex-direction: column; }
+.shelfgrid-fs__sw-row { flex-wrap: wrap; align-items: center; }
+.shelfgrid-product-fashion .shelfgrid-fs__sw,
+.shelfgrid-product-fashion .shelfgrid-fs__sw:hover,
+.shelfgrid-product-fashion .shelfgrid-fs__sw:focus {
+	position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+	margin: 0; box-shadow: none; cursor: pointer; transition: border-color .2s, color .2s;
+}
+.shelfgrid-fs__sw-fill { display: block; width: 100%; height: 100%; background-position: center; background-size: cover; background-repeat: no-repeat; }
+.shelfgrid-fs__sw.is-hidden { display: none !important; }
+/* Values no in-stock variation offers: a diagonal strike, like XStore's. */
+.shelfgrid-fs__sw.is-oos::after { content: ""; position: absolute; top: 50%; left: -2px; right: -2px; height: 1px; background: currentColor; transform: rotate(-45deg); }
+.shelfgrid-product-fashion .shelfgrid-fs__sw-more,
+.shelfgrid-product-fashion .shelfgrid-fs__sw-more:hover,
+.shelfgrid-product-fashion .shelfgrid-fs__sw-more:focus { margin: 0; padding: 0 2px; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.shelfgrid-fs .screen-reader-text,
+.shelfgrid-fs-toolbar .screen-reader-text,
+.shelfgrid-fs-pages .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
+
+/* ---- Archive: toolbar + pagination ------------------------------------ */
+.shelfgrid-fs-toolbar { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.shelfgrid-fs-count { margin-top: 0; margin-bottom: 0; }
+.shelfgrid-fs-sort { margin: 0 0 0 auto; }
+.shelfgrid-fs-sort label { position: relative; display: block; margin: 0; }
+.shelfgrid-product-fashion .shelfgrid-fs-sort select { margin: 0; box-shadow: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.shelfgrid-fs-sort svg { position: absolute; top: 50%; transform: translateY(-50%) rotate(90deg); pointer-events: none; }
+@media (max-width: 600px) {
+	.shelfgrid-fs-sort { width: 100%; }
+	.shelfgrid-product-fashion .shelfgrid-fs-sort select { width: 100%; }
+}
+
+.shelfgrid-fs-pages ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-fs-pages li { margin: 0; padding: 0; }
+.shelfgrid-fs-pages li > .page-numbers { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: border-color .2s, background-color .2s, color .2s; }
+.shelfgrid-product-fashion .shelfgrid-fs-pages li > .page-numbers.dots { border-color: transparent; }
+.shelfgrid-fs-pages svg.is-prev { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-fs .shelfgrid-kc__media img,
+	.shelfgrid-fs__quick,
+	.shelfgrid-fs__icons > * { transition: none; }
+}

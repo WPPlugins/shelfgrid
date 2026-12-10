@@ -1,0 +1,27 @@
+/**
+ * Editor canvas while a ShelfGrid page template is selected: editor.js puts the
+ * template's class on <html> (the iframe's, or the admin page's when the
+ * editor is not iframed). Top-level blocks drop the theme's content width
+ * (theme.json contentSize), matching the edge-to-edge frontend.
+ *
+ * Core prints `.block-editor-block-list__layout.is-root-container > :where(…)
+ * { max-width: <contentSize> }` inline after this file, so these selectors
+ * must out-rank it (0,3,1) rather than tie.
+ */
+html.shelfgrid-template-canvas .block-editor-block-list__layout.is-root-container > *,
+html.shelfgrid-template-full-width .block-editor-block-list__layout.is-root-container > * {
+	max-width: none;
+}
+
+/* Containers keep their own Width control (frontend.css .shelfgrid-econ--parent);
+   Boxed vs Full width then comes from the container's .shelfgrid-econ-inner. */
+html.shelfgrid-template-canvas .block-editor-block-list__layout.is-root-container > .shelfgrid-econ--parent,
+html.shelfgrid-template-full-width .block-editor-block-list__layout.is-root-container > .shelfgrid-econ--parent {
+	max-width: min(100%, var(--width));
+}
+
+html.shelfgrid-template-canvas .editor-styles-wrapper .is-root-container,
+html.shelfgrid-template-full-width .editor-styles-wrapper .is-root-container {
+	padding-left: 0;
+	padding-right: 0;
+}

@@ -1,0 +1,45 @@
+/*
+ * The block editor for a panel post only ever shows inside the Menus screen iframe, so the admin
+ * menu, toolbar and footer go and the editor fills the frame. Room is left top-right for the
+ * frame's own Close button.
+ */
+
+html.wp-toolbar {
+	padding-top: 0 !important;
+}
+
+body.shelfgrid-mm-frame #adminmenumain,
+body.shelfgrid-mm-frame #wpadminbar,
+body.shelfgrid-mm-frame #wpfooter,
+body.shelfgrid-mm-frame #screen-meta,
+body.shelfgrid-mm-frame #screen-meta-links,
+body.shelfgrid-mm-frame .update-nag,
+body.shelfgrid-mm-frame .notice:not(.components-notice) {
+	display: none !important;
+}
+
+body.shelfgrid-mm-frame #wpcontent,
+body.shelfgrid-mm-frame #wpbody-content {
+	margin-left: 0 !important;
+	padding: 0 !important;
+}
+
+body.shelfgrid-mm-frame .interface-interface-skeleton,
+body.shelfgrid-mm-frame .edit-post-layout {
+	top: 0 !important;
+	left: 0 !important;
+}
+
+/* Keep the frame's Close button clear of the editor's Update / settings buttons. */
+body.shelfgrid-mm-frame .interface-interface-skeleton__header {
+	padding-right: 130px;
+}
+
+/* No front-end URL exists for a panel post, so these would 404. */
+body.shelfgrid-mm-frame .editor-post-url,
+body.shelfgrid-mm-frame .editor-post-link,
+body.shelfgrid-mm-frame .editor-post-preview,
+body.shelfgrid-mm-frame .edit-post-fullscreen-mode-close,
+body.shelfgrid-mm-frame .editor-header__back-button {
+	display: none !important;
+}

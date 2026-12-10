@@ -1,0 +1,100 @@
+/*
+ * Quick View popup (assets/js/quick-view.js): a native <dialog> sized by the template's
+ * "Popup width" (--shelfgrid-qv-w). The close button stays put while the box scrolls. Phones get a
+ * bottom sheet. Buttons use two classes to beat themes' global button styles.
+ *
+ * Side panel (.shelfgrid-qv--side + --right / --left, "Opens as" in Popup Settings): full height,
+ * slides in from that edge, with a round close button outside the panel (XStore's quick shop).
+ * .is-closing plays the way out before the script closes the dialog.
+ */
+
+html.shelfgrid-qv-lock { overflow: hidden; }
+
+.shelfgrid-qv {
+	--shelfgrid-qv-w: 960px;
+	position: fixed; inset: 0; box-sizing: border-box;
+	width: min(var(--shelfgrid-qv-w), calc(100vw - 32px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px);
+	margin: auto; padding: 0; overflow: visible; border: 0; border-radius: 16px;
+	background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .25); color: #111;
+}
+.shelfgrid-qv[open] { animation: shelfgrid-qv-in .28s cubic-bezier(.2, .8, .2, 1); }
+.shelfgrid-qv::backdrop { background: rgba(17, 17, 17, .55); backdrop-filter: blur(2px); }
+.shelfgrid-qv[open]::backdrop { animation: shelfgrid-qv-fade .28s ease; }
+@keyframes shelfgrid-qv-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@keyframes shelfgrid-qv-fade { from { opacity: 0; } }
+.shelfgrid-qv.is-closing { animation: shelfgrid-qv-out .2s ease forwards; }
+.shelfgrid-qv.is-closing::backdrop { animation: shelfgrid-qv-fade-out .2s ease forwards; }
+@keyframes shelfgrid-qv-out { to { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes shelfgrid-qv-fade-out { to { opacity: 0; } }
+
+.shelfgrid-qv__box { box-sizing: border-box; max-height: calc(100dvh - 32px); padding: 36px; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
+.shelfgrid-qv__body { min-height: 120px; }
+.shelfgrid-qv-content > :first-child { margin-top: 0; }
+.shelfgrid-qv-content > :last-child { margin-bottom: 0; }
+.shelfgrid-qv-content .wp-block-columns { margin-bottom: 0; }
+
+.shelfgrid-qv .shelfgrid-qv__close,
+.shelfgrid-qv .shelfgrid-qv__close:hover,
+.shelfgrid-qv .shelfgrid-qv__close:focus {
+	position: absolute; top: 12px; right: 12px; z-index: 10; display: flex; align-items: center; justify-content: center;
+	width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+	background: #f3f4f6; box-shadow: none; color: #111; cursor: pointer; transition: background-color .2s, transform .2s;
+}
+.shelfgrid-qv .shelfgrid-qv__close:hover { background: #e5e7eb; transform: rotate(90deg); }
+.shelfgrid-qv .shelfgrid-qv__close:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.shelfgrid-qv__close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* Loading */
+.shelfgrid-qv.is-loading { width: min(420px, calc(100vw - 32px)); }
+.shelfgrid-qv__spinner { place-items: center; min-height: 220px; }
+.shelfgrid-qv__spinner > span:first-child { width: 36px; height: 36px; border: 3px solid #e5e7eb; border-top-color: #111; border-radius: 50%; animation: shelfgrid-qv-spin .7s linear infinite; }
+@keyframes shelfgrid-qv-spin { to { transform: rotate(360deg); } }
+.shelfgrid-qv .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
+.shelfgrid-qv__error { margin: 40px 0; color: #991b1b; text-align: center; }
+
+/* ---- Side panel -------------------------------------------------------- */
+.shelfgrid-qv.shelfgrid-qv--side {
+	inset: 0 0 0 auto; width: min(var(--shelfgrid-qv-w), calc(100vw - 56px)); height: 100dvh; max-height: none;
+	margin: 0 0 0 auto; border-radius: 0; box-shadow: none;
+}
+.shelfgrid-qv.shelfgrid-qv--left { inset: 0 auto 0 0; margin: 0 auto 0 0; }
+.shelfgrid-qv--side::backdrop { background: rgba(0, 0, 0, .4); backdrop-filter: none; }
+.shelfgrid-qv--side[open] { animation: shelfgrid-qv-from-right .4s ease-in-out; }
+.shelfgrid-qv--left[open] { animation-name: shelfgrid-qv-from-left; }
+.shelfgrid-qv--side[open]::backdrop { animation: shelfgrid-qv-fade .4s ease-in-out; }
+.shelfgrid-qv--side.is-closing { animation: shelfgrid-qv-to-right .3s ease-in-out forwards; }
+.shelfgrid-qv--left.is-closing { animation-name: shelfgrid-qv-to-left; }
+.shelfgrid-qv--side.is-closing::backdrop { animation: shelfgrid-qv-fade-out .3s ease-in-out forwards; }
+@keyframes shelfgrid-qv-from-right { from { transform: translateX(100%); } }
+@keyframes shelfgrid-qv-from-left { from { transform: translateX(-100%); } }
+@keyframes shelfgrid-qv-to-right { to { transform: translateX(100%); } }
+@keyframes shelfgrid-qv-to-left { to { transform: translateX(-100%); } }
+.shelfgrid-qv--side .shelfgrid-qv__box { height: 100%; max-height: none; padding: 15px; border-radius: 0; }
+.shelfgrid-qv--side.is-loading { width: min(var(--shelfgrid-qv-w), calc(100vw - 56px)); }
+.shelfgrid-qv--side .shelfgrid-qv__spinner { min-height: calc(100dvh - 30px); }
+/* Close: a white circle just outside the panel's top corner. */
+.shelfgrid-qv.shelfgrid-qv--side .shelfgrid-qv__close,
+.shelfgrid-qv.shelfgrid-qv--side .shelfgrid-qv__close:hover,
+.shelfgrid-qv.shelfgrid-qv--side .shelfgrid-qv__close:focus {
+	top: 9px; right: calc(100% + 9px); width: 37px; height: 37px;
+	border: 1px solid #e1e1e1; background: #fff; color: #777;
+}
+.shelfgrid-qv.shelfgrid-qv--left .shelfgrid-qv__close,
+.shelfgrid-qv.shelfgrid-qv--left .shelfgrid-qv__close:hover,
+.shelfgrid-qv.shelfgrid-qv--left .shelfgrid-qv__close:focus { right: auto; left: calc(100% + 9px); }
+.shelfgrid-qv.shelfgrid-qv--side .shelfgrid-qv__close:hover { color: #111; }
+.shelfgrid-qv--side .shelfgrid-qv__close svg { width: 13px; height: 13px; stroke-width: 1.6; }
+
+/* Phones: bottom sheet (side panels stay side panels). */
+@media (max-width: 600px) {
+	.shelfgrid-qv:not(.shelfgrid-qv--side) { inset: auto 0 0; width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; }
+	.shelfgrid-qv:not(.shelfgrid-qv--side).is-loading { width: 100vw; }
+	.shelfgrid-qv:not(.shelfgrid-qv--side)[open] { animation-name: shelfgrid-qv-up; }
+	.shelfgrid-qv:not(.shelfgrid-qv--side) .shelfgrid-qv__box { max-height: 92dvh; padding: 56px 16px 24px; }
+	@keyframes shelfgrid-qv-up { from { transform: translateY(40%); opacity: .6; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-qv[open], .shelfgrid-qv[open]::backdrop, .shelfgrid-qv.is-closing, .shelfgrid-qv.is-closing::backdrop { animation: none; }
+	.shelfgrid-qv__spinner > span:first-child { animation-duration: 2s; }
+}

@@ -1,0 +1,131 @@
+/*
+ * Vertical Menu (WoodMart "Browse Categories"): behaviour and structure only. Every colour, size,
+ * spacing, font and shadow is a Style tab control default in block.php (written per block into the
+ * post CSS). Don't add a look here: give it a control with a default. No rule here may set a value
+ * a control owns (a stronger rule would beat the user's setting).
+ * Desktop (1024px and up): the list drops under the title bar (or sits in the flow when it is
+ * always open) and panels / flyouts open to the right. Below 1024px the title toggles the list
+ * and panels / sub-menus open inside it as an accordion. Controls that only apply to one of the
+ * two layouts write their rule inside the same media query (Vertical_Menu_Block::DESKTOP / ACCORDION).
+ * Loaded only where the block is used.
+ */
+
+.shelfgrid-vertical-menu { max-width: 100%; }
+.shelfgrid-vmenu { position: relative; }
+.shelfgrid-vmenu *,
+.shelfgrid-vmenu *::before,
+.shelfgrid-vmenu *::after { box-sizing: border-box; }
+
+/* ---- Title bar ------------------------------------------------------- */
+/* Normal specificity, not :where(): theme button resets (Hello Elementor's reset.css loads after
+   this file) would otherwise set the margin, border, family and spacing. The style controls' rules
+   have the same specificity and load later (post CSS), so they still win. */
+.shelfgrid-vertical-menu .shelfgrid-vmenu__opener {
+	position: relative; z-index: 2; align-items: center; width: 100%;
+	margin: 0; border: 0; box-shadow: none; text-align: left; cursor: pointer;
+	font-family: inherit; letter-spacing: normal;
+	transition: color .25s, background-color .25s;
+}
+.shelfgrid-vmenu__opener-icon { flex: none; }
+.shelfgrid-vmenu__title { flex: 1 1 auto; min-width: 0; }
+.shelfgrid-vmenu__opener-arrow { flex: none; margin-left: auto; transition: transform .25s; }
+.shelfgrid-vmenu.is-open .shelfgrid-vmenu__opener-arrow { transform: rotate(180deg); }
+
+/* ---- List ------------------------------------------------------------ */
+.shelfgrid-vmenu__dropdown { position: relative; }
+.shelfgrid-vertical-menu .shelfgrid-vmenu__list,
+.shelfgrid-vertical-menu .shelfgrid-vmenu__sub { margin: 0; padding: 0; list-style: none; }
+/* Border and divider widths / colours: List and Items controls. */
+.shelfgrid-vertical-menu .shelfgrid-vmenu__list { border-style: solid; }
+.shelfgrid-vertical-menu .shelfgrid-vmenu__item { position: static; margin: 0; padding: 0; }
+.shelfgrid-vertical-menu .shelfgrid-vmenu__list > .shelfgrid-vmenu__item { border-bottom-style: solid; }
+.shelfgrid-vertical-menu .shelfgrid-vmenu__list > .shelfgrid-vmenu__item:last-child { border-bottom-width: 0; }
+
+.shelfgrid-vertical-menu .shelfgrid-vmenu__link {
+	position: relative; align-items: center; width: 100%;
+	text-decoration: none; transition: color .25s, background-color .25s;
+}
+.shelfgrid-vmenu__link:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.shelfgrid-vmenu__icon { flex: none; object-fit: contain; }
+.shelfgrid-vmenu__text { flex: 1 1 auto; min-width: 0; }
+.shelfgrid-vmenu__arrow { flex: none; margin-left: auto; transition: transform .25s; }
+
+/* List block "No bullets" style (Mega_Menu::register_list_style()); panel HTML comes without its inline CSS. */
+.shelfgrid-vmenu__panel .wp-block-list.is-style-shelfgrid-plain { list-style: none; }
+
+/* Panel loading / error text (panel-loader.js setStatus()); its look is under Mega Panel > Loading Text. */
+.shelfgrid-vmenu__panel .shelfgrid-mm__status { margin: 0; }
+.shelfgrid-vmenu__panel[data-state="loading"] { min-height: 120px; }
+
+/* ---- Desktop --------------------------------------------------------- */
+@media (min-width: 1024px) {
+	/* Hover / click: the list drops over the page under the title bar. */
+	.shelfgrid-vmenu--hover .shelfgrid-vmenu__dropdown,
+	.shelfgrid-vmenu--click .shelfgrid-vmenu__dropdown {
+		position: absolute; z-index: 299; top: 100%; left: 0; right: 0;
+		opacity: 0; visibility: hidden; transform: translateY(15px); pointer-events: none;
+		transition: opacity .4s cubic-bezier(.19, 1, .22, 1), visibility .4s cubic-bezier(.19, 1, .22, 1), transform .4s cubic-bezier(.19, 1, .22, 1);
+	}
+	.shelfgrid-vmenu--hover.is-open .shelfgrid-vmenu__dropdown,
+	.shelfgrid-vmenu--click.is-open .shelfgrid-vmenu__dropdown { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+	.shelfgrid-vmenu--always .shelfgrid-vmenu__opener { cursor: default; }
+	.shelfgrid-vmenu--always .shelfgrid-vmenu__opener-arrow { display: none; }
+	.shelfgrid-vmenu--always .shelfgrid-vmenu__dropdown { z-index: 299; }
+
+	/* Panel: right of the list, top-aligned, at least as tall (min-height control). The script
+	   narrows it to the room left in the viewport (--shelfgrid-vmenu-panel-max). */
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__panel {
+		position: absolute; z-index: 380; top: 0; left: 100%;
+		max-width: var(--shelfgrid-vmenu-panel-max, none); overflow: hidden;
+		opacity: 0; visibility: hidden; pointer-events: none;
+		transition: opacity .4s cubic-bezier(.19, 1, .22, 1), visibility .4s cubic-bezier(.19, 1, .22, 1), transform .4s cubic-bezier(.19, 1, .22, 1);
+	}
+
+	/* Flyout sub-menu: right of its item. */
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__item.has-children { position: relative; }
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__sub {
+		position: absolute; z-index: 380; top: 0; left: 100%;
+		opacity: 0; visibility: hidden; pointer-events: none;
+		transition: opacity .4s cubic-bezier(.19, 1, .22, 1), visibility .4s cubic-bezier(.19, 1, .22, 1), transform .4s cubic-bezier(.19, 1, .22, 1);
+	}
+	.shelfgrid-vmenu--anim-up .shelfgrid-vmenu__panel,
+	.shelfgrid-vmenu--anim-up .shelfgrid-vmenu__sub { transform: translateY(15px); }
+	.shelfgrid-vmenu--anim-side .shelfgrid-vmenu__panel,
+	.shelfgrid-vmenu--anim-side .shelfgrid-vmenu__sub { transform: translateX(15px); }
+	.shelfgrid-vmenu--anim-none .shelfgrid-vmenu__panel,
+	.shelfgrid-vmenu--anim-none .shelfgrid-vmenu__sub { transition: none; }
+
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__item.is-open > .shelfgrid-vmenu__panel,
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__item.is-open > .shelfgrid-vmenu__sub { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+	/* Nested flyouts open on hover / focus too (the script tracks top-level items only). */
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__sub .has-children:hover > .shelfgrid-vmenu__sub,
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__sub .has-children:focus-within > .shelfgrid-vmenu__sub { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+}
+
+/* ---- Tablet / mobile: accordion -------------------------------------- */
+@media (max-width: 1023px) {
+	.shelfgrid-vmenu__dropdown { display: none; }
+	.shelfgrid-vmenu.is-open .shelfgrid-vmenu__dropdown { display: block; }
+	.shelfgrid-vmenu__panel,
+	.shelfgrid-vmenu__sub { display: none; }
+	.shelfgrid-vmenu__item.is-open > .shelfgrid-vmenu__panel,
+	.shelfgrid-vmenu__item.is-open > .shelfgrid-vmenu__sub { display: block; }
+	/* Divider over an open panel / sub-menu: width and colour from Items > Divider. */
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__panel { max-height: 70vh; overflow: auto; border-top-style: solid; }
+	.shelfgrid-vertical-menu .shelfgrid-vmenu__sub { border-top-style: solid; }
+	.shelfgrid-vmenu__item.is-open > .shelfgrid-vmenu__link .shelfgrid-vmenu__arrow { transform: rotate(90deg); }
+	/* A sub-menu's own sub-menus open with it. */
+	.shelfgrid-vmenu__sub .shelfgrid-vmenu__sub { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-vmenu__dropdown,
+	.shelfgrid-vmenu__panel,
+	.shelfgrid-vmenu__sub { transition: none !important; }
+}
+
+/* Editor-only notice when no menu is picked (view.php). */
+.shelfgrid-vmenu__notice { margin: 0; padding: 12px; border: 1px dashed #c3c4c7; color: #50575e; font-size: 13px; }
+
+/* The header / outermost container holding a menu sits above the sections after it (set by vertical-menu.js). */
+.shelfgrid-vmenu-host { z-index: 100; }

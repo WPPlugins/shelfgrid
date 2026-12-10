@@ -1,0 +1,21 @@
+/*
+ * Account Payment Methods: structure only. The row layout per device, colours, fonts and spacing
+ * are Style tab control defaults in block.php.
+ */
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__card { min-width: 0; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__row { align-items: center; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__icon { grid-area: icon; align-items: center; justify-content: center; align-self: start; flex: none; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__icon svg { display: block; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__method { grid-area: method; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__name { overflow-wrap: anywhere; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__badge { line-height: 1.4; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__expires { grid-area: expires; white-space: nowrap; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__actions { grid-area: actions; flex-wrap: wrap; align-items: center; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__action { white-space: nowrap; text-decoration: none; transition: color .2s, background-color .2s, border-color .2s; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__empty { margin: 0; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__footer { margin-bottom: 0; }
+.shelfgrid-account-payment-methods .shelfgrid-acc-pm__add { display: inline-block; text-decoration: none; transition: color .2s, background-color .2s; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-payment-methods .shelfgrid-acc-pm__action,
+	.shelfgrid-account-payment-methods .shelfgrid-acc-pm__add { transition: none; }
+}

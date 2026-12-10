@@ -1,0 +1,211 @@
+
+/* =====================================================================
+   Part 2: canvas
+   ===================================================================== */
+
+/* Core's block gap (:root :where(.is-layout-flow) > * + * { margin-block-start: 24px }) never reaches the
+   frontend; containers keep only their own Margin control here too. */
+.editor-styles-wrapper .shelfgrid-econ {
+	margin-block-start: var(--margin-block-start);
+	margin-block-end: var(--margin-block-end);
+}
+
+/* Editor never hides responsive-hidden or not-yet-animated containers. */
+.editor-styles-wrapper .shelfgrid-econ.shelfgrid-econ--invisible {
+	visibility: visible;
+}
+.editor-styles-wrapper .shelfgrid-econ.shelfgrid-hidden-desktop,
+.editor-styles-wrapper .shelfgrid-econ.shelfgrid-hidden-tablet,
+.editor-styles-wrapper .shelfgrid-econ.shelfgrid-hidden-mobile {
+	display: var(--display) !important;
+}
+.editor-styles-wrapper .shelfgrid-econ.shelfgrid-hidden-desktop:not(.is-selected):not(.is-hovered):not(.is-highlighted):not(.is-multi-selected):not(.has-child-selected):not(:focus)::after,
+.editor-styles-wrapper .shelfgrid-econ.shelfgrid-hidden-tablet:not(.is-selected):not(.is-hovered):not(.is-highlighted):not(.is-multi-selected):not(.has-child-selected):not(:focus)::after,
+.editor-styles-wrapper .shelfgrid-econ.shelfgrid-hidden-mobile:not(.is-selected):not(.is-hovered):not(.is-highlighted):not(.is-multi-selected):not(.has-child-selected):not(:focus)::after {
+	content: "hidden on some devices";
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	z-index: 3;
+	font: 600 10px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #fff;
+	background: rgba(30, 30, 30, 0.7);
+	padding: 4px 6px;
+	border-radius: 3px;
+	pointer-events: none;
+}
+
+/* Empty container */
+.editor-styles-wrapper .shelfgrid-econ.is-empty {
+	min-height: 120px;
+	outline: 1px dashed rgba(56, 88, 233, 0.5);
+	outline-offset: -1px;
+}
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .shelfgrid-econ-inner {
+	min-height: 100px;
+}
+.shelfgrid-bc-structure {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 18px 12px;
+	box-sizing: border-box;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.shelfgrid-bc-structure-title {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #757575;
+}
+.shelfgrid-bc-presets {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	max-width: 560px;
+}
+.shelfgrid-bc-preset {
+	width: 76px;
+	height: 52px;
+	padding: 5px;
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	cursor: pointer;
+	box-sizing: border-box;
+	display: block;
+}
+.shelfgrid-bc-preset:hover {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+}
+.shelfgrid-bc-preset-box {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	gap: 3px;
+}
+.shelfgrid-bc-preset-box.is-column {
+	flex-direction: column;
+}
+.shelfgrid-bc-preset-cell {
+	display: block;
+	min-width: 0;
+	min-height: 0;
+	background: #d7dcf7;
+	border-radius: 2px;
+	flex: 0 1 auto;
+}
+.shelfgrid-bc-preset-cell.is-nested {
+	background: transparent;
+}
+.shelfgrid-bc-structure-or {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11px;
+	color: #757575;
+}
+.components-popover .shelfgrid-bc-structure {
+	width: 360px;
+	padding: 12px;
+}
+
+/* Appender inside a container */
+.editor-styles-wrapper .shelfgrid-econ > .block-list-appender,
+.editor-styles-wrapper .shelfgrid-econ > .shelfgrid-econ-inner > .block-list-appender {
+	margin: 0;
+	align-self: center;
+	justify-self: center;
+	position: relative;
+}
+
+/* Grid outline (Elementor's "Grid Outline" switch) */
+.editor-styles-wrapper .shelfgrid-econ.has-grid-outline.shelfgrid-econ--full > :not(style, .shelfgrid-shape, .block-list-appender),
+.editor-styles-wrapper .shelfgrid-econ.has-grid-outline > .shelfgrid-econ-inner > :not(style, .shelfgrid-shape, .block-list-appender) {
+	outline: 1px dashed rgba(56, 88, 233, 0.55);
+	outline-offset: -1px;
+}
+
+/* Shapes are decorative in the editor */
+.editor-styles-wrapper .shelfgrid-shape {
+	pointer-events: none;
+}
+
+/* Page-bottom structure picker (always visible, like Elementor's add-section zone) */
+.shelfgrid-bc-root-picker {
+	max-width: 760px;
+	margin: 32px auto 48px;
+	border: 2px dashed #c3c4c7;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.6);
+}
+.shelfgrid-bc-root-picker .shelfgrid-bc-structure {
+	padding: 24px 12px;
+}
+
+/* Empty nested container: centred round + appender */
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .block-editor-inserter,
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .shelfgrid-econ-inner > .block-editor-inserter {
+	margin: auto;
+	align-self: center;
+	width: 28px;
+	height: 28px;
+}
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .block-editor-inserter .block-editor-button-block-appender,
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .shelfgrid-econ-inner > .block-editor-inserter .block-editor-button-block-appender {
+	width: 28px;
+	height: 28px;
+	min-width: 0;
+	padding: 0;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	/* Always visible, whatever is behind it: a white disc with a dark + (stands out on
+	   dark backgrounds) plus a dark ring and soft shadow (stand out on light ones).
+	   Not mix-blend-mode: a container with no background paints nothing in its layer
+	   for `difference` to invert, so a white + stayed white on a white page. */
+	color: #1e1e1e;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .block-editor-inserter .block-editor-button-block-appender svg,
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .shelfgrid-econ-inner > .block-editor-inserter .block-editor-button-block-appender svg {
+	width: 18px;
+	height: 18px;
+}
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .block-editor-inserter .block-editor-button-block-appender:hover,
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .shelfgrid-econ-inner > .block-editor-inserter .block-editor-button-block-appender:hover,
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .block-editor-inserter .block-editor-button-block-appender:focus-visible,
+.editor-styles-wrapper .shelfgrid-econ.is-empty > .shelfgrid-econ-inner > .block-editor-inserter .block-editor-button-block-appender:focus-visible {
+	/* WordPress admin blue on hover / keyboard focus. */
+	color: #fff;
+	background: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Sticky preview: Gutenberg gives every block wrapper position: relative
+   (.block-editor-block-list__layout .block-editor-block-list__block). */
+.block-editor-block-list__layout .shelfgrid-econ.shelfgrid-econ--sticky-yes {
+	position: sticky;
+}
+
+/* Server-rendered background video / slideshow (first image, still) in the
+ * canvas: the wrapper has no box, so it is positioned against the container
+ * and sits under the overlay. */
+.editor-styles-wrapper .shelfgrid-econ > .shelfgrid-bc-deco {
+	display: contents;
+}
+.editor-styles-wrapper .shelfgrid-econ > .shelfgrid-bc-deco > .shelfgrid-bg-video,
+.editor-styles-wrapper .shelfgrid-econ > .shelfgrid-bc-deco > .shelfgrid-bg-slideshow {
+	z-index: -2;
+	border-radius: var(--border-radius);
+}

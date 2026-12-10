@@ -1,0 +1,198 @@
+/*
+ * Thank You blocks (blocks/thankyou/block.php): behaviour and structure only. Every colour, size,
+ * spacing, font and radius is a Style tab control default in block.php (written per block into the
+ * post CSS). Don't add a look here: give it a control with a default. No rule here may set a value
+ * a control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values. Borders keep their width and style here; their colour is a control.
+ * Interactive parts use two classes to beat themes' global button / link styles.
+ */
+
+.shelfgrid-ty *, [class*="shelfgrid-ty-"] * { box-sizing: border-box; }
+/* Editor-only placeholder note. */
+.shelfgrid-ty-note { margin: 0; padding: 10px 12px; border: 1px dashed #c3c4c7; color: #50575e; font-size: 12px; }
+[class*="shelfgrid-ty-"] .shelfgrid-ty-h { display: flex; align-items: center; gap: 8px; margin-top: 0; padding: 0; font-family: inherit; }
+.shelfgrid-ty__gateway { margin-top: 24px; }
+
+/* Card frame shared by the boxed parts (colours, radius and padding are controls). */
+.shelfgrid-ty--frame-yes :is(.shelfgrid-tyi, .shelfgrid-tya__card, .shelfgrid-typ, .shelfgrid-tyac, .shelfgrid-tyf, .shelfgrid-tyt) { border-width: 1px; border-style: solid; }
+.shelfgrid-ty--frame-yes:not(.shelfgrid-tyo--inline) .shelfgrid-tyo__item { border-width: 1px; border-style: solid; }
+
+/* Buttons. */
+[class*="shelfgrid-ty-"] .shelfgrid-ty-btn,
+[class*="shelfgrid-ty-"] .shelfgrid-ty-btn:focus {
+	display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0;
+	border-width: 1px; border-style: solid; font-family: inherit; text-decoration: none; cursor: pointer; transition: opacity .2s, background-color .2s;
+}
+[class*="shelfgrid-ty-"] .shelfgrid-ty-btn.shelfgrid-ty-btn--ghost:is(*, :hover, :focus) { background: transparent; }
+[class*="shelfgrid-ty-"] .shelfgrid-ty-btn.shelfgrid-ty-btn--link:is(*, :hover, :focus) { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+[class*="shelfgrid-ty-"] .shelfgrid-ty-btn:focus-visible { outline: 2px solid; outline-offset: 2px; }
+[class*="shelfgrid-ty-"] .shelfgrid-ty-btn[disabled] { opacity: .5; cursor: progress; }
+
+/* ---- Hero --------------------------------------------------------------- */
+.shelfgrid-tyh { flex-direction: column; align-items: center; text-align: center; }
+.shelfgrid-tyh--left .shelfgrid-tyh { align-items: flex-start; text-align: left; }
+.shelfgrid-tyh__badge { position: relative; }
+.shelfgrid-tyh__icon { align-items: center; justify-content: center; border-radius: 50%; }
+.shelfgrid-tyh__icon--check svg { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.shelfgrid-tyh__ring { stroke-dasharray: 152; stroke-dashoffset: 152; animation: shelfgrid-ty-draw .7s .1s cubic-bezier(.65, 0, .45, 1) forwards; }
+.shelfgrid-tyh__tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: shelfgrid-ty-draw .4s .7s cubic-bezier(.65, 0, .45, 1) forwards; }
+@keyframes shelfgrid-ty-draw { to { stroke-dashoffset: 0; } }
+.shelfgrid-tyh__confetti { position: absolute; top: 50%; left: 50%; width: 0; height: 0; pointer-events: none; }
+.shelfgrid-tyh__confetti i { position: absolute; top: -4px; left: -3px; width: 7px; height: 10px; border-radius: 2px; background: var(--c); opacity: 0; transform: rotate(var(--a)) translateY(0); animation: shelfgrid-ty-confetti 1.3s calc(.75s + var(--t)) cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes shelfgrid-ty-confetti {
+	0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(0); }
+	70% { opacity: 1; }
+	100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(var(--r)); }
+}
+.shelfgrid-tyh__eyebrow { margin-top: 0; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyh__title { margin-top: 0; padding: 0; font-family: inherit; }
+.shelfgrid-tyh__text { margin: 0; }
+
+/* ---- Overview ----------------------------------------------------------- */
+[class*="shelfgrid-ty-"] .shelfgrid-tyo { display: grid; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-tyo__item { flex-direction: column; margin: 0; }
+.shelfgrid-tyo__value { align-items: center; gap: 6px; word-break: break-word; }
+.shelfgrid-tyo--inline .shelfgrid-tyo { display: flex; flex-wrap: wrap; gap: 0; }
+.shelfgrid-tyo--inline .shelfgrid-tyo__item { flex: 1 1 auto; border-width: 0; border-radius: 0; }
+.shelfgrid-tyo--inline .shelfgrid-tyo__item + .shelfgrid-tyo__item { border-left-width: 1px; border-left-style: solid; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyo__copy,
+[class*="shelfgrid-ty-"] .shelfgrid-tyo__copy:hover,
+[class*="shelfgrid-ty-"] .shelfgrid-tyo__copy:focus { display: inline-flex; margin: 0; border: 0; cursor: pointer; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyo__copy,
+[class*="shelfgrid-ty-"] .shelfgrid-tyo__copy:focus { background: transparent; }
+
+/* ---- Timeline ----------------------------------------------------------- */
+[class*="shelfgrid-ty-"] .shelfgrid-tyt__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.shelfgrid-tyt__step { position: relative; flex-direction: column; margin: 0; }
+.shelfgrid-tyt__step::before { content: ""; position: absolute; right: -8px; height: 2px; }
+.shelfgrid-tyt__step:last-child::before { display: none; }
+.shelfgrid-tyt__dot { position: relative; z-index: 1; align-items: center; justify-content: center; flex: none; border-width: 2px; border-style: solid; border-radius: 50%; }
+.shelfgrid-tyt__body { flex-direction: column; }
+.shelfgrid-tyt--vertical .shelfgrid-tyt__list { grid-template-columns: 1fr; gap: 0; }
+.shelfgrid-tyt--vertical .shelfgrid-tyt__step { flex-direction: row; }
+.shelfgrid-tyt--vertical .shelfgrid-tyt__step::before { bottom: 0; right: auto; width: 2px; height: auto; }
+/* Narrow: the steps stack (a fixed compact layout). */
+@container shelfgrid-tyt (max-width: 560px) {
+	.shelfgrid-tyt__list { grid-template-columns: 1fr !important; gap: 0 !important; }
+	.shelfgrid-tyt__step { flex-direction: row !important; gap: 14px !important; padding-bottom: 18px; }
+	.shelfgrid-tyt__step::before { top: 40px !important; bottom: 0; left: 19px !important; right: auto !important; width: 2px !important; height: auto !important; }
+}
+.shelfgrid-tyt { container: shelfgrid-tyt / inline-size; }
+
+/* ---- Items -------------------------------------------------------------- */
+[class*="shelfgrid-ty-"] .shelfgrid-tyi__list { display: grid; margin-top: 0; padding: 0; list-style: none; }
+.shelfgrid-tyi__item { align-items: center; margin: 0; }
+.shelfgrid-tyi__thumb { position: relative; flex: none; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyi__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: inherit; object-fit: cover; }
+.shelfgrid-tyi__qty { position: absolute; top: -7px; right: -7px; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; }
+.shelfgrid-tyi__info { flex-direction: column; flex: 1; min-width: 0; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyi__name a { color: inherit; text-decoration: none; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyi__name a:hover { text-decoration: underline; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyi__totals { margin: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; border-top-width: 1px; border-top-style: solid; }
+.shelfgrid-tyi__row { display: flex; justify-content: space-between; gap: 12px; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyi__row dt, [class*="shelfgrid-ty-"] .shelfgrid-tyi__row dd { margin: 0; padding: 0; }
+.shelfgrid-tyi__row dd { text-align: right; }
+.shelfgrid-tyi__row dd small { display: block; font-weight: 400; }
+.shelfgrid-tyi__row--order_total { border-top-width: 1px; border-top-style: solid; }
+.shelfgrid-tyi__extra { border-top-width: 1px; border-top-style: solid; }
+.shelfgrid-tyi__extra-title { margin-top: 0; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyi__extra dl { margin: 0; }
+.shelfgrid-tyi__extra .shelfgrid-tyi__row dd { max-width: 60%; }
+.shelfgrid-tyi__note { margin-bottom: 0; }
+
+/* ---- Addresses ---------------------------------------------------------- */
+.shelfgrid-tya { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shelfgrid-tya--one .shelfgrid-tya { grid-template-columns: 1fr; }
+@media (max-width: 600px) { .shelfgrid-tya { grid-template-columns: 1fr; } }
+.shelfgrid-tya__card { min-width: 0; }
+[class*="shelfgrid-ty-"] .shelfgrid-tya__addr { display: flex; flex-direction: column; margin: 0; font-style: normal; }
+.shelfgrid-tya__contact, .shelfgrid-tya__method { flex-direction: column; }
+.shelfgrid-tya__method::before { content: ""; display: block; width: 28px; height: 1px; }
+
+/* ---- Payment instructions ---------------------------------------------- */
+.shelfgrid-typ__method { display: flex; flex-wrap: wrap; align-items: center; margin: 0; }
+.shelfgrid-typ__badge { font-style: normal; }
+.shelfgrid-typ__details > :first-child { margin-top: 0; }
+.shelfgrid-typ__details > :last-child { margin-bottom: 0; }
+.shelfgrid-typ__details h2 { margin: 14px 0 8px; }
+.shelfgrid-typ__details ul.wc-bacs-bank-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.shelfgrid-typ__details ul.wc-bacs-bank-details li { margin: 0; }
+.shelfgrid-typ__details ul.wc-bacs-bank-details strong { display: block; }
+
+/* ---- Account ------------------------------------------------------------ */
+.shelfgrid-tyac__text { margin-top: 0; }
+.shelfgrid-tyac__links { flex-wrap: wrap; margin: 0; }
+.shelfgrid-tyac__msg { margin-bottom: 0; }
+.shelfgrid-tyac__msg:empty { display: none; }
+
+/* ---- Actions ------------------------------------------------------------ */
+.shelfgrid-tyx { flex-wrap: wrap; align-items: center; justify-content: center; }
+.shelfgrid-tyx--flex-start .shelfgrid-tyx { justify-content: flex-start; }
+.shelfgrid-tyx--stretch .shelfgrid-tyx { flex-direction: column; align-items: stretch; }
+
+/* ---- Recommendations (mini cards from the cart blocks) ------------------ */
+.shelfgrid-ty-recommendations .shelfgrid-xs__grid { display: grid; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini { display: flex; flex-direction: column; margin: 0; border-width: 1px; border-style: solid; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini__media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini__media a:first-child { display: block; height: 100%; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini__media img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; transition: transform .4s; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini:hover .shelfgrid-pcard-mini__media img { transform: scale(1.04); }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__qv { position: absolute; display: inline-flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini:hover .shelfgrid-pcard-mini__qv, .shelfgrid-ty-recommendations .shelfgrid-pcard-mini__qv:focus-visible { opacity: 1; }
+@media (hover: none) { .shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__qv { opacity: 1; } }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__name { text-decoration: none; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__name:hover { text-decoration: underline; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini__price ins { text-decoration: none; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add,
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add:hover,
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add:focus { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: auto 0 0; border-width: 1px; border-style: solid; background: transparent; text-decoration: none; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add.loading { opacity: .6; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .shelfgrid-pcard-mini__add.added::after { content: "✓"; }
+.shelfgrid-ty-recommendations .shelfgrid-pcard-mini .added_to_cart { display: none; }
+@media (prefers-reduced-motion: reduce) { .shelfgrid-ty-recommendations .shelfgrid-pcard-mini__media img { transition: none; } }
+
+/* ---- Survey ------------------------------------------------------------- */
+.shelfgrid-tyf__options { flex-wrap: wrap; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyf__opt,
+[class*="shelfgrid-ty-"] .shelfgrid-tyf__opt:hover,
+[class*="shelfgrid-ty-"] .shelfgrid-tyf__opt:focus { margin: 0; border-width: 1px; border-style: solid; font-family: inherit; cursor: pointer; transition: border-color .15s, background-color .15s, transform .15s; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyf__face { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.shelfgrid-tyf__face span { line-height: 1; transition: transform .15s; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyf__face:hover span { transform: scale(1.15); }
+.shelfgrid-tyf__more { flex-wrap: wrap; }
+.shelfgrid-tyf__more[hidden] { display: none; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyf__comment { flex: 1 1 260px; min-height: 48px; margin: 0; border-width: 1px; border-style: solid; font-family: inherit; resize: vertical; }
+.shelfgrid-tyf__msg { margin-bottom: 0; }
+.shelfgrid-tyf__msg:empty { display: none; }
+.shelfgrid-tyf__msg.is-done { margin: 0; }
+.shelfgrid-tyf.is-sent .shelfgrid-tyf__options, .shelfgrid-tyf.is-sent .shelfgrid-tyf__more { display: none; }
+
+/* ---- Reward ------------------------------------------------------------- */
+.shelfgrid-tyc { position: relative; overflow: hidden; }
+.shelfgrid-tyc::before, .shelfgrid-tyc::after { content: ""; position: absolute; top: 50%; border-radius: 50%; }
+.shelfgrid-tyc__eyebrow { align-items: center; margin-top: 0; }
+.shelfgrid-tyc__title { margin-top: 0; }
+.shelfgrid-tyc__code { align-items: center; gap: 8px; border: 1px dashed currentColor; }
+.shelfgrid-tyc__code code { flex: 1; padding: 0; background: none; color: inherit; }
+[class*="shelfgrid-ty-"] .shelfgrid-tyc__copy,
+[class*="shelfgrid-ty-"] .shelfgrid-tyc__copy:hover,
+[class*="shelfgrid-ty-"] .shelfgrid-tyc__copy:focus { margin: 0; border: 0; font-family: inherit; cursor: pointer; }
+.shelfgrid-tyc__text { margin-bottom: 0; }
+
+/* Editor: previews don't act. */
+.block-editor-block-list__block [class*="shelfgrid-ty-"] button,
+.block-editor-block-list__block [class*="shelfgrid-ty-"] a,
+.block-editor-block-list__block [class*="shelfgrid-ty-"] textarea { pointer-events: none; }
+
+/* Print: just the order. */
+@media print {
+	body * { visibility: hidden; }
+	.shelfgrid-ty, .shelfgrid-ty * { visibility: visible; }
+	.shelfgrid-ty { position: absolute; top: 0; left: 0; right: 0; }
+	.shelfgrid-ty-recommendations, .shelfgrid-ty-feedback, .shelfgrid-ty-coupon, .shelfgrid-ty-account, .shelfgrid-ty-actions, .shelfgrid-tyh__confetti { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-tyh__ring, .shelfgrid-tyh__tick { animation: none; stroke-dashoffset: 0; }
+	.shelfgrid-tyh__confetti { display: none; }
+}

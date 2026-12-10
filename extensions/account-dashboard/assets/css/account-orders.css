@@ -1,0 +1,17 @@
+/*
+ * Order rows shared by the Account Dashboard and Account Orders blocks
+ * (includes/trait-account-order-controls.php). Structure only: the grid columns per device,
+ * colours, fonts and spacing are Style tab control defaults.
+ */
+.shelfgrid-orders .shelfgrid-orders__row { align-items: center; row-gap: 8px; }
+.shelfgrid-orders .shelfgrid-orders__num { grid-area: num; font-weight: 600; text-decoration: none; }
+.shelfgrid-orders .shelfgrid-orders__date { grid-area: date; }
+.shelfgrid-orders .shelfgrid-orders__status { grid-area: status; justify-self: start; white-space: nowrap; }
+.shelfgrid-orders .shelfgrid-orders__total { grid-area: total; }
+.shelfgrid-orders .shelfgrid-orders__total small { opacity: .65; }
+.shelfgrid-orders .shelfgrid-orders__actions { grid-area: actions; flex-wrap: wrap; justify-content: flex-end; }
+.shelfgrid-orders .shelfgrid-orders__row--head .shelfgrid-orders__num { font-weight: inherit; }
+.shelfgrid-orders .shelfgrid-orders__btn { white-space: nowrap; text-decoration: none; transition: color .2s, background-color .2s; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-orders .shelfgrid-orders__btn { transition: none; }
+}

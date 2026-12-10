@@ -1,0 +1,16 @@
+/*
+ * Vertical Menu in the block editor canvas: the list is always shown (whatever the mode) so it
+ * can be styled, in the desktop layout even when the canvas is narrower than 1024px, and links
+ * do not navigate. Panels and flyouts still open on hover. Their width, padding and shadow come
+ * from the controls (Panel Width and Sub-menu Width also write a canvas rule from 600px).
+ */
+@media (min-width: 600px) {
+	.editor-styles-wrapper .shelfgrid-vmenu .shelfgrid-vmenu__dropdown { display: block; position: relative; top: auto; opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+	.editor-styles-wrapper .shelfgrid-vmenu .shelfgrid-vmenu__panel,
+	.editor-styles-wrapper .shelfgrid-vmenu .shelfgrid-vmenu__sub { display: block; position: absolute; z-index: 380; top: 0; left: 100%; opacity: 0; visibility: hidden; pointer-events: none; }
+	.editor-styles-wrapper .shelfgrid-vmenu .shelfgrid-vmenu__item.has-children { position: relative; }
+	.editor-styles-wrapper .shelfgrid-vmenu .shelfgrid-vmenu__item.is-open > .shelfgrid-vmenu__panel,
+	.editor-styles-wrapper .shelfgrid-vmenu .shelfgrid-vmenu__item.is-open > .shelfgrid-vmenu__sub { opacity: 1; visibility: visible; pointer-events: auto; }
+}
+.editor-styles-wrapper .shelfgrid-vmenu a { pointer-events: none; }
+.editor-styles-wrapper .shelfgrid-vmenu .shelfgrid-vmenu__item { pointer-events: auto; }

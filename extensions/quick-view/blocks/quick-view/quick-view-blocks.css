@@ -1,0 +1,182 @@
+/*
+ * Quick View blocks (blocks/quick-view/block.php): behaviour and structure only. Every colour, size,
+ * spacing and font of these blocks is a Style tab control default in block.php (written per block
+ * into the post CSS). Don't add a look here: give it a control with a default. No rule here may set
+ * a value a control owns (a stronger rule would beat the user's setting). Form parts carry two
+ * classes to beat themes' global input / button / select styles.
+ */
+
+.shelfgrid-qv-gallery *, .shelfgrid-qv-add-to-cart *, .shelfgrid-qv-rating * { box-sizing: border-box; }
+/* Editor-only placeholder (no product to preview). */
+.shelfgrid-qv-empty { margin: 0; padding: 12px; border: 1px dashed #c3c4c7; color: #50575e; font-size: 13px; }
+
+/* ---- Gallery (Simple layout + labels; FlexSlider / grid: includes/product-gallery) ---- */
+.shelfgrid-qvg { flex-direction: column; }
+.shelfgrid-qvg--left .shelfgrid-qvg { flex-direction: row-reverse; align-items: flex-start; }
+.shelfgrid-qvg__stage { position: relative; width: 100%; overflow: hidden; }
+.shelfgrid-qv-gallery .shelfgrid-qvg__img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; transition: opacity .2s; }
+.shelfgrid-qvg__img.is-swapping { opacity: .35; }
+/* Labels: sale, then "Hot" (featured), stacked in one corner. */
+.shelfgrid-qvg__badges { position: absolute; z-index: 4; flex-direction: column; align-items: flex-start; pointer-events: none; }
+.shelfgrid-qvg-bp--right .shelfgrid-qvg__badges { align-items: flex-end; }
+.shelfgrid-qv-gallery .shelfgrid-qvg__nav,
+.shelfgrid-qv-gallery .shelfgrid-qvg__nav:hover,
+.shelfgrid-qv-gallery .shelfgrid-qvg__nav:focus {
+	position: absolute; top: 50%; z-index: 2; display: flex; align-items: center; justify-content: center;
+	padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+	opacity: 0; transition: opacity .2s;
+}
+.shelfgrid-qvg__nav svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shelfgrid-qvg__stage:hover .shelfgrid-qvg__nav,
+.shelfgrid-qvg__nav:focus-visible { opacity: 1; }
+@media (hover: none) { .shelfgrid-qv-gallery .shelfgrid-qvg__nav { opacity: 1; } }
+
+.shelfgrid-qvg__thumbs { flex-wrap: wrap; }
+.shelfgrid-qvg--left .shelfgrid-qvg__thumbs { flex-direction: column; flex-wrap: nowrap; flex: none; }
+/* The size is the shared --qvg-thumb (includes/product-gallery sets it, Thumbnail Size overrides). */
+/* Kept on purpose: product-gallery.css (not this batch's file) owns --qvg-thumb (72px, 60px on phones) at the same
+ * zero specificity. In the Quick View popup this file loads after it, so phones have always shown 72px there. */
+:where(.shelfgrid-qv-gallery) { --qvg-thumb: 72px; }
+.shelfgrid-qv-gallery .shelfgrid-qvg__thumb,
+.shelfgrid-qv-gallery .shelfgrid-qvg__thumb:hover,
+.shelfgrid-qv-gallery .shelfgrid-qvg__thumb:focus {
+	flex: none; width: var(--qvg-thumb); height: var(--qvg-thumb); margin: 0; padding: 0; overflow: hidden;
+	cursor: pointer; transition: border-color .15s;
+}
+.shelfgrid-qv-gallery .shelfgrid-qvg__thumb:focus-visible { outline-width: 2px; outline-style: solid; outline-offset: 2px; }
+.shelfgrid-qv-gallery .shelfgrid-qvg__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
+
+/* ---- Title -------------------------------------------------------------- */
+.shelfgrid-qv-title .shelfgrid-qv-title__h { margin: 0; padding: 0; font-family: inherit; }
+.shelfgrid-qv-title .shelfgrid-qv-title__text { text-decoration: none; transition: color .2s; }
+
+/* ---- Rating ------------------------------------------------------------- */
+.shelfgrid-qv-rating__row { flex-wrap: wrap; align-items: center; }
+.shelfgrid-qv-rating__stars { position: relative; display: inline-block; line-height: 0; }
+.shelfgrid-qv-rating__full { position: absolute; inset: 0 auto 0 0; width: var(--qv-fill, 0%); overflow: hidden; } /* --qv-fill: the rating, set inline */
+.shelfgrid-qv-rating svg { flex: none; }
+.shelfgrid-qv-rating .shelfgrid-qv-rating__count { text-decoration: none; }
+
+/* ---- Price -------------------------------------------------------------- */
+.shelfgrid-qv-price__row { flex-wrap: wrap; align-items: center; }
+.shelfgrid-qv-price__amount { flex-wrap: wrap; align-items: baseline; }
+.shelfgrid-qv-price__amount del { order: 2; }
+.shelfgrid-qv-price--old-first-yes .shelfgrid-qv-price__amount del { order: 0; }
+.shelfgrid-qv-price__amount ins { text-decoration: none; }
+
+/* ---- Short description / stock ------------------------------------------ */
+.shelfgrid-qv-excerpt__text > :first-child { margin-top: 0; }
+.shelfgrid-qv-excerpt__text > :last-child { margin-bottom: 0; }
+.shelfgrid-qv-stock .shelfgrid-qv-stock__text { align-items: center; margin: 0; }
+.shelfgrid-qv-stock__text::before { content: ""; border-radius: 50%; background: currentColor; }
+.shelfgrid-qv-stock--pill .shelfgrid-qv-stock__text::before,
+.shelfgrid-qv-stock--text .shelfgrid-qv-stock__text::before { display: none; }
+.shelfgrid-qv-stock--check .shelfgrid-qv-stock__text::before {
+	border-radius: 0;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---- Add to cart (WooCommerce's form) ----------------------------------- */
+.shelfgrid-qv-add-to-cart form.cart { display: flex; flex-wrap: wrap; align-items: stretch; margin: 0; padding: 0; }
+.shelfgrid-qv-add-to-cart form.variations_form,
+.shelfgrid-qv-add-to-cart form.grouped_form { display: block; }
+.shelfgrid-qv-add-to-cart .woocommerce-variation-add-to-cart,
+.shelfgrid-qv-add-to-cart .grouped_form > :last-child { display: flex; flex-wrap: wrap; }
+.shelfgrid-qv-add-to-cart .quantity { display: flex; flex: none; margin: 0; }
+.shelfgrid-qv-add-to-cart .quantity .qty { margin: 0; font: inherit; text-align: center; }
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .single_add_to_cart_button.button,
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .single_add_to_cart_button.button:focus {
+	display: inline-flex; align-items: center; justify-content: center; margin: 0;
+	border: 0; cursor: pointer; transition: background-color .2s, color .2s, opacity .2s;
+}
+/* Font reset at (0,2,2): above WooCommerce's .woocommerce button.button (0,2,1), below the Typography control. */
+:where(.shelfgrid-qv-add-to-cart) form.cart button.single_add_to_cart_button,
+:where(.shelfgrid-qv-add-to-cart) form.cart button.shelfgrid-buy-now { font-family: inherit; }
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .single_add_to_cart_button.button.disabled,
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .single_add_to_cart_button.button:disabled { opacity: .45; cursor: not-allowed; }
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .single_add_to_cart_button.loading { opacity: .7; pointer-events: none; }
+.shelfgrid-qv-cart--full-yes.shelfgrid-qv-cart--full-yes form.cart .single_add_to_cart_button.button { flex: 1 1 150px; }
+
+.shelfgrid-qv-add-to-cart table.variations { width: 100%; border: 0; border-collapse: collapse; }
+.shelfgrid-qv-add-to-cart table.variations tr { display: block; }
+.shelfgrid-qv-add-to-cart table.variations th,
+.shelfgrid-qv-add-to-cart table.variations td { display: block; padding: 0; border: 0; background: none; text-align: left; }
+.shelfgrid-qv-add-to-cart table.variations label { display: block; }
+.shelfgrid-qv-add-to-cart table.variations select { width: 100%; margin: 0; font: inherit; }
+.shelfgrid-qv-add-to-cart .reset_variations { display: inline-block; }
+.shelfgrid-qv-add-to-cart .group_table { width: 100%; border-collapse: collapse; }
+.shelfgrid-qv-add-to-cart .group_table td { vertical-align: middle; }
+
+/* Popup feedback (assets/js/quick-view.js). */
+.shelfgrid-qv-notice { flex-basis: 100%; }
+.shelfgrid-qv-notice a { color: inherit; font-weight: 700; }
+
+/* Quantity − / +: the box carries the border, the number field inside is bare. */
+.shelfgrid-qv-qty--yes .quantity { align-items: stretch; overflow: hidden; }
+.shelfgrid-qv-qty--yes .quantity .qty { border: 0; border-radius: 0; background: transparent; -moz-appearance: textfield; }
+.shelfgrid-qv-qty--yes .quantity .qty::-webkit-outer-spin-button,
+.shelfgrid-qv-qty--yes .quantity .qty::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+.shelfgrid-qv-add-to-cart .shelfgrid-qty__btn,
+.shelfgrid-qv-add-to-cart .shelfgrid-qty__btn:hover,
+.shelfgrid-qv-add-to-cart .shelfgrid-qty__btn:focus { flex: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; line-height: 1; cursor: pointer; }
+.shelfgrid-qv-add-to-cart .shelfgrid-qty__btn:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+
+/* Buy Now. */
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .shelfgrid-buy-now.button,
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .shelfgrid-buy-now.button:focus {
+	display: inline-flex; flex: 1 1 150px; align-items: center; justify-content: center; margin: 0;
+	border: 0; cursor: pointer; transition: background-color .2s, opacity .2s;
+}
+.shelfgrid-qv-add-to-cart.shelfgrid-qv-add-to-cart form.cart .shelfgrid-buy-now.button.disabled { opacity: .45; cursor: not-allowed; }
+.shelfgrid-qv-buy-row--yes.shelfgrid-qv-buy-row--yes form.cart .shelfgrid-buy-now.button { flex-basis: 100%; }
+.shelfgrid-qv-add-to-cart .shelfgrid-buy-or { flex: 1 1 100%; align-items: center; }
+.shelfgrid-qv-add-to-cart .shelfgrid-buy-or::before,
+.shelfgrid-qv-add-to-cart .shelfgrid-buy-or::after { content: ""; flex: 1; }
+
+/* Quantity label, button price, wishlist heart. */
+.shelfgrid-qv-add-to-cart .shelfgrid-qv-cart__qty-label { flex: 0 0 100%; }
+.shelfgrid-qv-add-to-cart .shelfgrid-btn-price:empty { display: none; }
+.shelfgrid-qv-add-to-cart .shelfgrid-qv-wish,
+.shelfgrid-qv-add-to-cart .shelfgrid-qv-wish:hover,
+.shelfgrid-qv-add-to-cart .shelfgrid-qv-wish:focus {
+	display: inline-flex; flex: none; align-items: center; justify-content: center; margin: 0; padding: 0;
+	cursor: pointer; transition: color .2s, border-color .2s;
+}
+.shelfgrid-qv-add-to-cart .shelfgrid-qv-wish.is-active svg { fill: currentColor; }
+
+/* Switches that are off add no class. */
+.shelfgrid-qv-add-to-cart:not(.shelfgrid-qv-cart--reset-yes) .reset_variations { display: none !important; }
+/* "WooCommerce Stock Line" off: the simple / grouped product's stock paragraph above the form. */
+.shelfgrid-qv-add-to-cart:not(.shelfgrid-qv-cart--stock-yes) .shelfgrid-qv-cart__form > .stock { display: none; }
+
+/* ---- Meta --------------------------------------------------------------- */
+.shelfgrid-qv-meta .shelfgrid-qv-meta__list { flex-direction: column; margin: 0; list-style: none; }
+.shelfgrid-qv-meta--inline .shelfgrid-qv-meta__list { flex-direction: row; flex-wrap: wrap; }
+.shelfgrid-qv-meta .shelfgrid-qv-meta__list li { margin: 0; padding: 0; }
+.shelfgrid-qv-meta .shelfgrid-qv-meta__value a { text-decoration: none; }
+.shelfgrid-qv-meta .shelfgrid-qv-meta__value a:hover { text-decoration: underline; }
+
+/* ---- View details link -------------------------------------------------- */
+.shelfgrid-qv-link .shelfgrid-qv-link__a { align-items: center; justify-content: center; text-decoration: none; transition: color .2s, background-color .2s, gap .2s; }
+.shelfgrid-qv-link__a svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shelfgrid-qv-link--align-center { text-align: center; }
+.shelfgrid-qv-link--align-right { text-align: right; }
+.shelfgrid-qv-link--align-justify .shelfgrid-qv-link__a { display: flex; width: 100%; }
+
+/* Editor previews: links don't navigate, forms don't submit. */
+.block-editor-block-list__block [class*="shelfgrid-qv-"] a,
+.block-editor-block-list__block [class*="shelfgrid-qv-"] form { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-qvg__img, .shelfgrid-qvg__nav, .shelfgrid-qv-link__a { transition: none; }
+}
+
+/* AJAX add to cart in progress (qv-cart.js adds .shelfgrid-is-loading): the label hides, a ring
+   in the label colour spins in the middle, and the button keeps its size. */
+.shelfgrid-qv-cart__form .single_add_to_cart_button.shelfgrid-is-loading { position: relative; pointer-events: none; -webkit-text-fill-color: transparent; }
+.shelfgrid-qv-cart__form .single_add_to_cart_button.shelfgrid-is-loading::after {
+	content: ""; position: absolute; top: 50%; left: 50%; width: 1.1em; height: 1.1em; margin: -.55em 0 0 -.55em;
+	border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: shelfgrid-qv-spin .7s linear infinite;
+}
+@keyframes shelfgrid-qv-spin { to { transform: rotate(360deg); } }

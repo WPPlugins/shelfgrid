@@ -1,0 +1,70 @@
+/*
+ * Product Flip: behaviour and structure only. Every colour, size, spacing and shadow of both
+ * faces, the turn speed and the perspective are Style tab control defaults in block.php (written
+ * per block into the post CSS). Don't add a look here: give it a control with a default. No rule
+ * here may set a value a control owns (a stronger rule would beat the user's setting).
+ *
+ * Kept here: the 3D turn (assets/js/card-kit.js toggles .is-flipped from the turn button), the two
+ * faces sharing one grid cell, the back's glow layer, and the reduced-motion cross-fade.
+ */
+
+/* ---- Card: both faces share one grid cell, so the card is as tall as the taller face ---- */
+.shelfgrid-flip__inner { position: relative; flex: 1 1 auto; transform-style: preserve-3d; }
+.shelfgrid-flip__face {
+	grid-area: 1 / 1; flex-direction: column; min-width: 0;
+	-webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+
+/* Turned: the turn button, or keyboard focus landing on the back. Mouse and pen also turn on hover. */
+.shelfgrid-flip.is-flipped .shelfgrid-flip__inner,
+.shelfgrid-flip:has(.shelfgrid-flip__back :focus-visible) .shelfgrid-flip__inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+	.shelfgrid-flip:hover .shelfgrid-flip__inner { transform: rotateY(180deg); }
+}
+
+/* ---- Front ------------------------------------------------------------ */
+/* The photo panel takes any extra height (when the back is the taller face), the image stays centred. */
+.shelfgrid-flip__photo { position: relative; flex: 1 1 auto; align-items: center; }
+.shelfgrid-flip .shelfgrid-kc__media { width: 100%; }
+.shelfgrid-flip__strip { align-items: center; justify-content: space-between; }
+.shelfgrid-flip__name { flex-direction: column; min-width: 0; }
+
+/* Round turn button: the arrow swings round on hover. */
+.shelfgrid-flip .shelfgrid-flip__turn { transition: transform .35s cubic-bezier(.2, .8, .2, 1), background-color .2s; }
+.shelfgrid-flip .shelfgrid-flip__turn svg { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.shelfgrid-flip .shelfgrid-flip__turn:hover svg { transform: rotate(-120deg); }
+
+/* ---- Back ------------------------------------------------------------- */
+.shelfgrid-flip__back { overflow: hidden; transform: rotateY(180deg); }
+/* Soft glow in the corner of the back. */
+.shelfgrid-flip__back::before {
+	content: ""; position: absolute; z-index: 0; top: -40%; right: -40%; width: 90%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+}
+.shelfgrid-flip__back > * { position: relative; z-index: 1; }
+.shelfgrid-flip__top { align-items: center; justify-content: space-between; }
+.shelfgrid-flip__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: auto; }
+.shelfgrid-flip__actions { align-items: center; }
+
+/* Add to cart pill: no theme button look. */
+.shelfgrid-flip .shelfgrid-kc__cart--pill { display: inline-flex; align-items: center; margin: 0; border: 0; white-space: nowrap; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-flip .shelfgrid-kc__cart.shelfgrid-kc__cart--pill { display: inline-flex; }
+
+/* Narrow cards: the cart pill drops its label. */
+@container kc (max-width: 260px) {
+	.shelfgrid-flip .shelfgrid-kc__cart--pill .shelfgrid-kc__btn-label { display: none; }
+}
+
+/* Reduced motion: cross-fade the faces instead of turning the card (one class stronger than the
+   Turn Speed control). */
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-product-flip .shelfgrid-flip.shelfgrid-kc .shelfgrid-flip__inner,
+	.shelfgrid-product-flip .shelfgrid-flip.shelfgrid-kc.is-flipped .shelfgrid-flip__inner,
+	.shelfgrid-product-flip .shelfgrid-flip.shelfgrid-kc:hover .shelfgrid-flip__inner { transform: none; transition: none; }
+	.shelfgrid-flip__back { transform: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+	.shelfgrid-flip.is-flipped .shelfgrid-flip__back,
+	.shelfgrid-flip:has(.shelfgrid-flip__back :focus-visible) .shelfgrid-flip__back { opacity: 1; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+	.shelfgrid-flip:hover .shelfgrid-flip__back { opacity: 1; visibility: visible; }
+}

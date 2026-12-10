@@ -1,0 +1,339 @@
+/* Product Gallery (class-product-gallery.php), FlexSlider engine. The simple engine's styles are in
+ * blocks/quick-view/quick-view-blocks.css (.shelfgrid-qvg). Design values are CSS vars the QV Gallery
+ * block's controls set: --qvg-radius --qvg-thumb --qvg-active --pg-gap --pg-stage --pg-ratio
+ * --pg-arrow-bg --pg-arrow-ink. */
+
+:where(.shelfgrid-qv-gallery) { /* on the block wrapper, where its controls set them; never on .shelfgrid-pg */
+	--qvg-radius: 10px;
+	--qvg-thumb: 72px;
+	--qvg-active: #111;
+	--pg-gap: 10px;
+	--pg-stage: #f5f5f5;
+	--pg-ratio: 1 / 1;
+	--pg-arrow-bg: #fff;
+	--pg-arrow-ink: #111;
+	--pg-cols: 2;
+	--pg-grid-gap: 10px;
+}
+
+.shelfgrid-pg--flex {
+	display: flex;
+	flex-direction: column;
+	gap: var(--pg-gap);
+	min-width: 0;
+}
+
+/* Thumbnails on the left: a grid whose row height comes from the photo only. */
+.shelfgrid-qvg--left .shelfgrid-pg--flex.has-thumbs {
+	display: grid;
+	grid-template-columns: var(--qvg-thumb) minmax(0, 1fr);
+	align-items: start;
+}
+.shelfgrid-qvg--left .shelfgrid-pg--flex.has-thumbs .shelfgrid-pg__main { grid-column: 2; grid-row: 1; }
+.shelfgrid-qvg--left .shelfgrid-pg--flex.has-thumbs .shelfgrid-pg__thumbs {
+	grid-column: 1;
+	grid-row: 1;
+	flex-direction: column;
+	height: 0;
+	min-height: 100%;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.shelfgrid-pg__main { position: relative; min-width: 0; }
+.shelfgrid-pg__slider {
+	position: relative;
+	margin: 0;
+	overflow: hidden;
+	border-radius: var(--qvg-radius);
+	background-color: var(--pg-stage);
+}
+.shelfgrid-pg__slider .slides { margin: 0; padding: 0; list-style: none; }
+.shelfgrid-pg__slider .slides::after { content: ""; display: block; clear: both; }
+/* Before FlexSlider starts (and in the editor): just the first photo. */
+.shelfgrid-pg:not(.is-ready) .slides > li:not(:first-child) { display: none; }
+
+.shelfgrid-pg .shelfgrid-pg__slide {
+	position: relative;
+	float: left;
+	width: var(--pg-slide-w, 100%); /* FlexSlider's inline width takes over once it has measured */
+	margin: 0;
+	overflow: hidden;
+	aspect-ratio: var(--pg-ratio);
+	background-color: var(--pg-stage);
+}
+.shelfgrid-pg .shelfgrid-pg__link { display: block; width: 100%; height: 100%; cursor: default; }
+.shelfgrid-pg[data-shelfgrid-gallery*='"lightbox":true'] .shelfgrid-pg__link { cursor: zoom-in; }
+.shelfgrid-pg .shelfgrid-pg__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	margin: 0;
+}
+/* Below the QV Gallery "Fit" control's (0,2,0), whichever stylesheet loads last. */
+:where(.shelfgrid-pg) .shelfgrid-pg__img { object-fit: contain; }
+.shelfgrid-pg .zoomImg { background-color: var(--pg-stage); cursor: zoom-in; }
+
+/* Arrows (FlexSlider's direction nav). */
+.shelfgrid-pg .flex-direction-nav { margin: 0; padding: 0; list-style: none; }
+.shelfgrid-pg .flex-direction-nav a {
+	position: absolute;
+	top: 50%;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin-top: -20px;
+	border-radius: 50%;
+	background-color: var(--pg-arrow-bg);
+	color: var(--pg-arrow-ink);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+	font-size: 0;
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity .2s;
+}
+.shelfgrid-pg .flex-direction-nav a::before {
+	content: "";
+	width: 9px;
+	height: 9px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+}
+.shelfgrid-pg .flex-direction-nav .flex-prev { left: 12px; }
+.shelfgrid-pg .flex-direction-nav .flex-prev::before { margin-left: 4px; transform: rotate(135deg); }
+.shelfgrid-pg .flex-direction-nav .flex-next { right: 12px; }
+.shelfgrid-pg .flex-direction-nav .flex-next::before { margin-right: 4px; transform: rotate(-45deg); }
+.shelfgrid-pg__main:hover .flex-direction-nav a,
+.shelfgrid-pg .flex-direction-nav a:focus-visible { opacity: 1; }
+.shelfgrid-pg .flex-direction-nav .flex-disabled { opacity: 0 !important; pointer-events: none; }
+@media (hover: none) { .shelfgrid-pg .flex-direction-nav a { opacity: 1; } }
+
+/* Dots (FlexSlider's paging, when thumbnails are off). */
+.shelfgrid-pg .flex-control-paging {
+	position: absolute;
+	right: 0;
+	bottom: 12px;
+	left: 0;
+	z-index: 3;
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-pg .flex-control-paging li { margin: 0; }
+.shelfgrid-pg .flex-control-paging a {
+	display: block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background-color: rgba(0, 0, 0, .22);
+	font-size: 0;
+	cursor: pointer;
+	transition: width .2s, background-color .2s;
+}
+.shelfgrid-pg .flex-control-paging a.flex-active { width: 20px; border-radius: 4px; background-color: var(--qvg-active); }
+
+/* Thumbnail row (FlexSlider manualControls). */
+.shelfgrid-pg .shelfgrid-pg__thumbs {
+	gap: 8px;
+	margin: 0;
+	padding: 2px;
+	overflow-x: auto;
+	list-style: none;
+	scrollbar-width: thin;
+}
+.shelfgrid-pg .shelfgrid-pg__thumbs[hidden] { display: none; }
+.shelfgrid-pg .shelfgrid-pg__thumb { flex: none; margin: 0; padding: 0; }
+.shelfgrid-pg .shelfgrid-pg__thumb button,
+.shelfgrid-pg .shelfgrid-pg__thumb button:hover,
+.shelfgrid-pg .shelfgrid-pg__thumb button:focus {
+	display: block;
+	width: var(--qvg-thumb);
+	height: var(--qvg-thumb);
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 2px solid transparent;
+	border-radius: calc(var(--qvg-radius) * .6);
+	background-color: var(--pg-stage);
+	cursor: pointer;
+	opacity: .7;
+	transition: border-color .15s, opacity .15s;
+}
+.shelfgrid-pg .shelfgrid-pg__thumb.flex-active button,
+.shelfgrid-pg .shelfgrid-pg__thumb button:hover { border-color: var(--qvg-active); opacity: 1; }
+.shelfgrid-pg .shelfgrid-pg__thumb button:focus-visible { outline: 2px solid var(--qvg-active); outline-offset: 2px; }
+.shelfgrid-pg .shelfgrid-pg__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
+
+/* Thumbnails filling the row (QV Gallery "Thumbnails Fill the Row"): N per row, in the photo's shape. */
+.shelfgrid-qvg-tr--3 { --qvg-tr: 3; }
+.shelfgrid-qvg-tr--4 { --qvg-tr: 4; }
+.shelfgrid-qvg-tr--5 { --qvg-tr: 5; }
+:is(.shelfgrid-qvg-tr--3, .shelfgrid-qvg-tr--4, .shelfgrid-qvg-tr--5) .shelfgrid-pg .shelfgrid-pg__thumbs { padding: 0; gap: var(--pg-gap); }
+:is(.shelfgrid-qvg-tr--3, .shelfgrid-qvg-tr--4, .shelfgrid-qvg-tr--5) .shelfgrid-pg .shelfgrid-pg__thumb { flex: 0 0 calc((100% - (var(--qvg-tr) - 1) * var(--pg-gap)) / var(--qvg-tr)); }
+:is(.shelfgrid-qvg-tr--3, .shelfgrid-qvg-tr--4, .shelfgrid-qvg-tr--5) .shelfgrid-pg .shelfgrid-pg__thumb button,
+:is(.shelfgrid-qvg-tr--3, .shelfgrid-qvg-tr--4, .shelfgrid-qvg-tr--5) .shelfgrid-pg .shelfgrid-pg__thumb button:hover,
+:is(.shelfgrid-qvg-tr--3, .shelfgrid-qvg-tr--4, .shelfgrid-qvg-tr--5) .shelfgrid-pg .shelfgrid-pg__thumb button:focus { width: 100%; height: auto; aspect-ratio: var(--pg-ratio); }
+
+/* Badge + full-screen button. */
+.shelfgrid-pg .shelfgrid-pg__badge { z-index: 4; }
+.shelfgrid-pg .shelfgrid-pg__expand,
+.shelfgrid-pg .shelfgrid-pg__expand:hover,
+.shelfgrid-pg .shelfgrid-pg__expand:focus {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background-color: var(--pg-arrow-bg);
+	color: var(--pg-arrow-ink);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+	cursor: pointer;
+}
+.shelfgrid-pg__expand svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shelfgrid-qvg-ex--bottom-left .shelfgrid-pg .shelfgrid-pg__expand { top: auto; right: auto; bottom: 12px; left: 12px; }
+.shelfgrid-qvg-ex--bottom-right .shelfgrid-pg .shelfgrid-pg__expand { top: auto; bottom: 12px; }
+
+/* Grid layout. */
+.shelfgrid-pg--grid .shelfgrid-pg__grid {
+	display: grid;
+	grid-template-columns: repeat(var(--pg-cols), minmax(0, 1fr));
+	gap: var(--pg-grid-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfgrid-pg--grid .shelfgrid-pg__slide {
+	float: none;
+	width: auto;
+	border-radius: var(--qvg-radius);
+}
+.shelfgrid-pg--grid .shelfgrid-pg__slide[hidden] { display: none; }
+.shelfgrid-pg-first--wide .shelfgrid-pg--grid .shelfgrid-pg__grid > li:first-child { grid-column: 1 / -1; aspect-ratio: var(--pg-ratio-first, var(--pg-ratio)); }
+/* Combined (WoodMart "images combined"): one full-width photo, then two side by side, repeating. A
+ * photo left alone after a full-width one spans its row too. */
+.shelfgrid-pg-first--combined .shelfgrid-pg--grid .shelfgrid-pg__grid > li:nth-child(3n+1),
+.shelfgrid-pg-first--combined .shelfgrid-pg--grid .shelfgrid-pg__grid > li:nth-child(3n+2):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; }
+/* A lone photo on the last row spans it (with or without a wide first photo). */
+.shelfgrid-pg-last--fill:not(.shelfgrid-pg-first--wide, .shelfgrid-pg-first--combined) .shelfgrid-pg__grid > li:not([hidden]):last-child:nth-child(odd),
+.shelfgrid-pg-last--fill:not(.shelfgrid-pg-first--wide, .shelfgrid-pg-first--combined) .shelfgrid-pg__grid > li:nth-last-child(1 of :not([hidden])):nth-child(odd),
+.shelfgrid-pg-last--fill.shelfgrid-pg-first--wide .shelfgrid-pg__grid > li:not([hidden]):last-child:nth-child(even),
+.shelfgrid-pg-last--fill.shelfgrid-pg-first--wide .shelfgrid-pg__grid > li:nth-last-child(1 of :not([hidden])):nth-child(even) { grid-column: 1 / -1; }
+.shelfgrid-pg .shelfgrid-pg__more {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, .45);
+	color: #fff;
+	font-size: 28px;
+	font-weight: 600;
+	pointer-events: none;
+}
+/* One row on every screen (grid_row): Columns photos in view, the rest scroll sideways. Before the
+ * phone rules so "Swipe on phones" still sets the phone width. */
+.shelfgrid-pg-row--yes .shelfgrid-pg--grid .shelfgrid-pg__grid {
+	display: flex;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-behavior: smooth;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+.shelfgrid-pg-row--yes .shelfgrid-pg--grid .shelfgrid-pg__grid::-webkit-scrollbar { display: none; }
+.shelfgrid-pg-row--yes .shelfgrid-pg--grid .shelfgrid-pg__grid > li { flex: 0 0 calc((100% - (var(--pg-cols) - 1) * var(--pg-grid-gap)) / var(--pg-cols)); grid-column: auto; scroll-snap-align: start; }
+.shelfgrid-pg-row--yes .shelfgrid-pg--grid .shelfgrid-pg__grid > li[hidden] { display: block; }
+.shelfgrid-pg .shelfgrid-pg__row-nav,
+.shelfgrid-pg .shelfgrid-pg__row-nav:hover,
+.shelfgrid-pg .shelfgrid-pg__row-nav:focus {
+	position: absolute;
+	top: 50%;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: -22px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background-color: var(--pg-arrow-bg);
+	color: var(--pg-arrow-ink);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity .2s;
+}
+.shelfgrid-pg .shelfgrid-pg__row-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shelfgrid-pg .shelfgrid-pg__row-nav--prev { left: 12px; }
+.shelfgrid-pg .shelfgrid-pg__row-nav--next { right: 12px; }
+.shelfgrid-pg__main:hover .shelfgrid-pg__row-nav,
+.shelfgrid-pg .shelfgrid-pg__row-nav:focus-visible { opacity: 1; }
+.shelfgrid-pg .shelfgrid-pg__row-nav:disabled { opacity: 0 !important; pointer-events: none; }
+.shelfgrid-pg-row--yes.shelfgrid-pg-swipe--yes .shelfgrid-pg__row-nav { display: none; }
+@media (min-width: 768px) {
+	.shelfgrid-pg-row--yes.shelfgrid-pg-swipe--yes .shelfgrid-pg__row-nav { display: flex; }
+}
+@media (hover: none) { .shelfgrid-pg .shelfgrid-pg__row-nav { opacity: 1; } }
+@media (max-width: 767px) {
+	.shelfgrid-pg-swipe--yes .shelfgrid-pg--grid .shelfgrid-pg__grid {
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+	.shelfgrid-pg-swipe--yes .shelfgrid-pg--grid .shelfgrid-pg__grid::-webkit-scrollbar { display: none; }
+	.shelfgrid-pg-swipe--yes .shelfgrid-pg--grid .shelfgrid-pg__grid > li { flex: 0 0 86%; scroll-snap-align: start; }
+	.shelfgrid-pg-swipe--yes .shelfgrid-pg--grid .shelfgrid-pg__grid > li:only-child { flex-basis: 100%; }
+	.shelfgrid-pg-swipe--yes .shelfgrid-pg--grid .shelfgrid-pg__grid > li[hidden] { display: block; } /* all photos swipe */
+	.shelfgrid-pg-swipe--yes .shelfgrid-pg--grid .shelfgrid-pg__more { display: none; }
+}
+
+/* Variation swap: a copy of the old photo over the new one, fading out (product-gallery.js). */
+.shelfgrid-pg .shelfgrid-pg__ghost {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	margin: 0;
+	background-color: var(--pg-stage);
+	pointer-events: none;
+	opacity: 1;
+	transition: opacity .32s ease;
+}
+.shelfgrid-pg .shelfgrid-pg__ghost.is-out { opacity: 0; }
+.shelfgrid-pg .shelfgrid-qvg__stage { position: relative; }
+.shelfgrid-pg .is-new > * { animation: shelfgrid-pg-in .32s ease both; }
+@keyframes shelfgrid-pg-in { from { opacity: 0; } }
+
+@media (max-width: 767px) {
+	.shelfgrid-qvg--left .shelfgrid-pg--flex.has-thumbs { display: flex; flex-direction: column; }
+	.shelfgrid-qvg--left .shelfgrid-pg--flex.has-thumbs .shelfgrid-pg__thumbs { flex-direction: row; height: auto; min-height: 0; overflow-x: auto; overflow-y: hidden; }
+	:where(.shelfgrid-qv-gallery) { --qvg-thumb: 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-pg .flex-direction-nav a, .shelfgrid-pg .shelfgrid-pg__thumb button, .shelfgrid-pg .shelfgrid-pg__ghost { transition: none; }
+	.shelfgrid-pg .is-new > * { animation: none; }
+}

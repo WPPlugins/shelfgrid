@@ -1,0 +1,38 @@
+/*
+ * Product Spotlight: behaviour and structure only. Every colour, size, spacing, blur and shadow
+ * of the spotlight look is a Style tab control default in block.php (written per block into the
+ * post CSS). Don't add a look here: give it a control with a default. No rule here may set a
+ * value a control owns (a stronger rule would beat the user's setting); narrow screens use the
+ * controls' tablet / mobile values (phones: no frosted bar, two round buttons in the corner).
+ */
+
+.shelfgrid-spot__top { position: relative; }
+
+/* Wishlist heart pinned to the photo. */
+.shelfgrid-spot .shelfgrid-spot__top > .shelfgrid-kc__wish { position: absolute; z-index: 3; }
+
+/* Action bar: rises on hover / focus, always shown on touch screens. */
+.shelfgrid-spot__bar {
+	position: absolute; z-index: 3;
+	opacity: 0; transform: translateY(14px); transition: opacity .3s ease, transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.shelfgrid-spot:hover .shelfgrid-spot__bar,
+.shelfgrid-spot:focus-within .shelfgrid-spot__bar { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-spot__bar { opacity: 1; transform: none; }
+}
+.shelfgrid-spot .shelfgrid-spot__bar .shelfgrid-kc__qv,
+.shelfgrid-spot .shelfgrid-spot__bar .shelfgrid-kc__cart {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: auto; min-width: 0; margin: 0; border: 0; white-space: nowrap;
+	transition: background-color .2s, color .2s, transform .15s;
+}
+/* Labelled buttons: no tooltip. */
+.shelfgrid-spot .shelfgrid-spot__bar .shelfgrid-kc__qv::after { display: none; }
+.shelfgrid-spot .shelfgrid-spot__bar svg { flex: none; }
+.shelfgrid-spot .shelfgrid-kc__btn-label { overflow: hidden; text-overflow: ellipsis; }
+
+/* Text column: category + rating row, title, then price and colour dots pushed to the bottom. */
+.shelfgrid-spot__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-spot__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.shelfgrid-spot__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: auto; }

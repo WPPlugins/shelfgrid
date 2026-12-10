@@ -1,0 +1,311 @@
+/*
+ * Table of Contents: nested (09), filling timeline (03) and sticky dropdown (05).
+ * Colours are variables the Style tab sets: --sgb-toc-acc accent, -tint
+ * accent tint, -trk lines, -c items, -ac active item, -dc read items,
+ * -sc sub-items.
+ */
+
+.sgb-toc {
+	--sgb-toc-acc: #3a36e0;
+	--sgb-toc-tint: #f3f2ff;
+	--sgb-toc-trk: #ececf1;
+	--sgb-toc-c: #3d3f4a;
+	--sgb-toc-ac: #12131a;
+	--sgb-toc-dc: #5e6170;
+	--sgb-toc-sc: #5e6170;
+	box-sizing: border-box;
+	color: var(--sgb-toc-c);
+}
+
+.sgb-toc *,
+.sgb-toc *::before,
+.sgb-toc *::after {
+	box-sizing: border-box;
+}
+
+.sgb-toc ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.sgb-toc li {
+	margin: 0;
+	padding: 0;
+}
+
+.sgb-toc-link {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	color: var(--sgb-toc-c);
+	text-decoration: none;
+	font-size: 15px;
+	line-height: 1.35;
+	font-weight: 500;
+	transition: color .2s;
+}
+
+.sgb-toc-item.is-done > .sgb-toc-link {
+	color: var(--sgb-toc-dc);
+}
+
+.sgb-toc-item.is-active > .sgb-toc-link {
+	color: var(--sgb-toc-ac);
+	font-weight: 700;
+}
+
+.sgb-toc-text {
+	flex: 1;
+	min-width: 0;
+}
+
+.sgb-toc.is-empty {
+	padding: 16px;
+	border: 1px dashed #c9cad6;
+	font-size: 13px;
+}
+
+/* ---- 09 · Nested H2 / H3 ---------------------------------------------- */
+
+.sgb-toc-arrow {
+	flex: none;
+	width: 16px;
+	color: var(--sgb-toc-acc);
+	font-weight: 800;
+	opacity: 0;
+	transition: opacity .2s;
+}
+
+.sgb-toc-item.is-active > .sgb-toc-link .sgb-toc-arrow {
+	opacity: 1;
+}
+
+.sgb-toc-subs {
+	display: none;
+	flex-direction: column;
+	margin: 0 0 8px 24px !important;
+	padding-left: 12px !important;
+	border-left: 1px solid var(--sgb-toc-trk);
+}
+
+.sgb-toc.subs-all .sgb-toc-subs,
+.sgb-toc.subs-active .sgb-toc-item.is-active > .sgb-toc-subs {
+	display: flex;
+}
+
+.sgb-toc-sub {
+	display: flex;
+	align-items: center;
+	min-height: 36px;
+	color: var(--sgb-toc-sc);
+	text-decoration: none;
+	font-size: 13.5px;
+	line-height: 1.35;
+	font-weight: 500;
+	transition: color .2s;
+}
+
+.sgb-toc-sub:hover,
+.sgb-toc-sub.is-active {
+	color: var(--sgb-toc-acc);
+}
+
+.sgb-toc-sub.is-active {
+	font-weight: 700;
+}
+
+/* ---- 03 · Filling timeline -------------------------------------------- */
+
+.sgb-toc-tl {
+	position: relative;
+	padding-left: 26px;
+}
+
+.sgb-toc-track,
+.sgb-toc-fill {
+	position: absolute;
+	left: 6px;
+	width: 2px;
+	top: 0;
+	border-radius: 2px;
+}
+
+.sgb-toc-track {
+	background: var(--sgb-toc-trk);
+	height: 100%;
+}
+
+.sgb-toc-fill {
+	background: var(--sgb-toc-acc);
+	height: 0;
+	transition: height .15s linear;
+}
+
+.is-timeline .sgb-toc-link {
+	position: relative;
+	min-height: 44px;
+	padding: 10px 0;
+}
+
+.sgb-toc-dot {
+	position: absolute;
+	left: -26px;
+	top: 50%;
+	width: 14px;
+	height: 14px;
+	margin-top: -7px;
+	border-radius: 50%;
+	border: 2px solid #c9cad6;
+	background: #fff;
+	transition: background .2s, border-color .2s, box-shadow .2s;
+	z-index: 1;
+}
+
+.sgb-toc-item.is-done .sgb-toc-dot {
+	border-color: var(--sgb-toc-acc);
+	background: var(--sgb-toc-acc);
+}
+
+.sgb-toc-item.is-active .sgb-toc-dot {
+	border-color: var(--sgb-toc-acc);
+	box-shadow: 0 0 0 5px var(--sgb-toc-tint);
+}
+
+/* ---- 05 · Sticky dropdown --------------------------------------------- */
+
+.sgb-toc.is-dropdown {
+	background: #fff;
+	border: 1px solid #e6e6ec;
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow: 0 10px 30px rgba(18, 19, 26, .08);
+}
+
+.sgb-toc-dbtn {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 60px;
+	margin: 0;
+	padding: 10px 14px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.sgb-toc-ring {
+	flex: none;
+}
+
+.sgb-toc-ringbar {
+	transition: stroke-dashoffset .15s linear;
+}
+
+.sgb-toc-dtext {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.sgb-toc-dlabel {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--sgb-toc-dc);
+}
+
+.sgb-toc-dcur {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--sgb-toc-ac);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.sgb-toc-chev {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: var(--sgb-toc-tint);
+	color: var(--sgb-toc-acc);
+	transition: transform .2s;
+}
+
+.sgb-toc-dbtn[aria-expanded="true"] .sgb-toc-chev {
+	transform: rotate(180deg);
+}
+
+.sgb-toc-panel {
+	border-top: 1px solid var(--sgb-toc-trk);
+	padding: 6px;
+	max-height: 60vh;
+	overflow-y: auto;
+}
+
+.sgb-toc-panel[hidden] {
+	display: none;
+}
+
+.is-dropdown .sgb-toc-link {
+	gap: 12px;
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: 10px;
+	font-size: 14px;
+}
+
+.is-dropdown .sgb-toc-item.is-active > .sgb-toc-link {
+	background: var(--sgb-toc-tint);
+}
+
+.sgb-toc-num {
+	flex: none;
+	width: 18px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--sgb-toc-dc);
+}
+
+.sgb-toc-item.is-active .sgb-toc-num,
+.sgb-toc-item.is-done .sgb-toc-num {
+	color: var(--sgb-toc-acc);
+}
+
+.sgb-toc-tick {
+	flex: none;
+	font-size: 12px;
+	color: var(--sgb-toc-acc);
+}
+
+.sgb-toc-item.is-done .sgb-toc-tick::before {
+	content: "✓";
+}
+
+.sgb-toc-item.is-active .sgb-toc-tick::before {
+	content: "●";
+}
+
+/* Sub-items two or more levels below the main one step further in. */
+.sgb-toc-sub[data-depth="2"] {
+	padding-left: 14px;
+}
+
+.sgb-toc-sub[data-depth="3"],
+.sgb-toc-sub[data-depth="4"],
+.sgb-toc-sub[data-depth="5"] {
+	padding-left: 28px;
+}

@@ -1,0 +1,40 @@
+/*
+ * Before / After: behaviour and structure only. Height, fit, colours, handle and label looks are
+ * Style tab control defaults in block.php. --shelfgrid-ba-pos is runtime state (view.php sets the
+ * start value inline, before-after.js updates it while dragging), not a design value.
+ */
+.shelfgrid-before-after .shelfgrid-ba__box { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.shelfgrid-before-after .shelfgrid-ba__layer { position: absolute; inset: 0; }
+.shelfgrid-before-after .shelfgrid-ba__img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.shelfgrid-before-after .shelfgrid-ba__label { position: absolute; z-index: 1; white-space: nowrap; pointer-events: none; }
+
+/* The before image is clipped to the handle position. */
+.shelfgrid-ba--horizontal .shelfgrid-ba__layer--before { clip-path: inset(0 calc(100% - var(--shelfgrid-ba-pos, 50%)) 0 0); }
+.shelfgrid-ba--vertical .shelfgrid-ba__layer--before { clip-path: inset(0 0 calc(100% - var(--shelfgrid-ba-pos, 50%)) 0); }
+
+/* Handle: a line across the frame with the knob in its middle; it never takes the pointer. */
+.shelfgrid-before-after .shelfgrid-ba__handle { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.shelfgrid-before-after .shelfgrid-ba__line { position: absolute; }
+.shelfgrid-before-after .shelfgrid-ba__knob { position: relative; flex-shrink: 0; align-items: center; justify-content: center; transition: transform .2s ease; }
+.shelfgrid-before-after .shelfgrid-ba__knob svg { width: 1em; height: 1em; }
+.shelfgrid-ba--horizontal .shelfgrid-ba__handle { top: 0; bottom: 0; left: var(--shelfgrid-ba-pos, 50%); width: 0; }
+.shelfgrid-ba--horizontal .shelfgrid-ba__line { top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+.shelfgrid-ba--vertical .shelfgrid-ba__handle { left: 0; right: 0; top: var(--shelfgrid-ba-pos, 50%); height: 0; }
+.shelfgrid-ba--vertical .shelfgrid-ba__line { left: 0; right: 0; top: 50%; transform: translateY(-50%); }
+.shelfgrid-ba--vertical .shelfgrid-ba__knob svg { transform: rotate(90deg); }
+
+/* The native range is the drag surface (mouse, touch, keyboard): invisible, over the whole frame. */
+.shelfgrid-before-after .shelfgrid-ba__range {
+	position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; padding: 0;
+	opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; background: none; touch-action: pan-y;
+}
+.shelfgrid-ba--vertical .shelfgrid-ba__range { writing-mode: vertical-lr; cursor: ns-resize; touch-action: pan-x; }
+.shelfgrid-before-after .shelfgrid-ba__range::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 100vh; }
+.shelfgrid-before-after .shelfgrid-ba__range::-moz-range-thumb { width: 48px; height: 100vh; border: 0; }
+.shelfgrid-before-after .shelfgrid-ba__box:has(.shelfgrid-ba__range:active) .shelfgrid-ba__knob { transform: scale(.92); }
+/* Keyboard focus ring on the knob (accessibility, not a design value). */
+.shelfgrid-before-after .shelfgrid-ba__box:has(.shelfgrid-ba__range:focus-visible) .shelfgrid-ba__knob { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-before-after .shelfgrid-ba__knob { transition: none; }
+}

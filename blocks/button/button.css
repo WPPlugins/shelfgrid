@@ -1,0 +1,11 @@
+/*
+ * Button: behaviour and structure only. Every colour, size, spacing and decoration is a Style tab
+ * control default in block.php (written per block into the post CSS). Don't add a look here: give
+ * it a control with a default. No rule here may set a value a control owns.
+ * Loaded only where the block is used; the box-sizing reset is in assets/frontend.css.
+ */
+.shelfgrid-button .shelfgrid-button__link { align-items: center; transition: all .25s ease; }
+/* Icon (picker): Icon Position "After" = shelfgrid-button--icon-row-reverse; Icon Spacing sets the gap. */
+.shelfgrid-button--icon-row-reverse .shelfgrid-button__link { flex-direction: row-reverse; }
+.shelfgrid-button .shelfgrid-button__icon { flex-shrink: 0; line-height: 1; transition: color .25s ease; }
+.shelfgrid-button .shelfgrid-button__icon svg { display: block; width: 1em; height: 1em; }

@@ -1,0 +1,22 @@
+/*
+ * Carousel — editor canvas only: one slide at a time. The arrows and dots
+ * (editor.js) use Splide's classes, so splide.min.css + carousel.css + the
+ * block's generated CSS style them like on the frontend.
+ */
+.editor-styles-wrapper .shelfgrid-nested--carousel {
+	position: relative; /* arrows are positioned against the carousel */
+}
+.editor-styles-wrapper .shelfgrid-nested--carousel > .shelfgrid-nested-item.is-nested-inactive {
+	display: none;
+}
+.editor-styles-wrapper .shelfgrid-nested--carousel > .shelfgrid-nested-item {
+	min-height: 120px;
+}
+.editor-styles-wrapper .shelfgrid-nested--carousel > .shelfgrid-nested-carousel-editor-arrows .splide__arrow {
+	z-index: 2; /* above the slide's inner blocks */
+}
+.editor-styles-wrapper .shelfgrid-nested--carousel > .shelfgrid-nested-carousel-editor-dots {
+	list-style: none;
+	position: relative;
+	z-index: 2;
+}

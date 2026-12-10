@@ -1,0 +1,68 @@
+/* ShelfGrid: shared frontend styles. Each block ships its own stylesheet (blocks/<slug>/<slug>.css). */
+.shelfgrid-product-grid { display: block; }
+
+/* Theme Builder switch on product blocks (Product_Query): the archive's result count + sorting
+ * and pagination, added inside the block on shop / category pages. */
+.shelfgrid-tb-toolbar {
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	margin: 0 0 20px;
+}
+.shelfgrid-tb-toolbar .woocommerce-result-count,
+.shelfgrid-tb-toolbar .woocommerce-ordering {
+	float: none !important;
+	margin: 0 !important;
+}
+.shelfgrid-tb-toolbar .woocommerce-result-count {
+	opacity: .7;
+	font-size: 14px;
+}
+.shelfgrid-tb-toolbar .woocommerce-ordering select {
+	min-height: 40px;
+	padding: 6px 36px 6px 12px;
+	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	border-radius: 8px;
+	background-color: transparent;
+	color: inherit;
+}
+.shelfgrid-tb-pagination {
+	display: flex;
+	justify-content: center;
+	margin-top: 32px;
+}
+.shelfgrid-tb-pagination .woocommerce-pagination ul.page-numbers {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0 !important;
+	white-space: normal;
+}
+.shelfgrid-tb-pagination .woocommerce-pagination ul.page-numbers li {
+	float: none;
+	border: 0 !important;
+	overflow: visible;
+}
+.shelfgrid-tb-pagination .woocommerce-pagination ul.page-numbers li .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	border-radius: 999px;
+	background: none;
+	color: inherit;
+	text-decoration: none;
+}
+/* Same default as the card kit's page links (#111 fill, white number); Style > Pagination sets real colours. */
+.shelfgrid-tb-pagination .woocommerce-pagination ul.page-numbers li .page-numbers.current,
+.shelfgrid-tb-pagination .woocommerce-pagination ul.page-numbers li a.page-numbers:hover {
+	border-color: #111;
+	background: #111;
+	color: #fff;
+}

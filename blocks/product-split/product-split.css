@@ -1,0 +1,24 @@
+/*
+ * Product Split: behaviour and structure only. Every colour, size, spacing and shadow of the
+ * detail card (and the photo column width, and stacking on phones) is a Style tab control
+ * default in block.php (written per block into the post CSS). Don't add a look here: give it a
+ * control with a default. No rule here may set a value a control owns (a stronger rule would
+ * beat the user's setting); narrow screens use the controls' tablet / mobile values.
+ *
+ * The card root is the "kc" size container, so the two-column grid lives on .shelfgrid-split__row.
+ */
+
+.shelfgrid-split { transition: border-color .25s, box-shadow .3s; }
+.shelfgrid-split__row { height: 100%; }
+
+.shelfgrid-split__photo { position: relative; align-self: stretch; }
+
+/* Text: a column; price row pushed to the bottom. */
+.shelfgrid-split__body { flex-direction: column; min-width: 0; }
+.shelfgrid-split__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; min-height: 16px; }
+.shelfgrid-split__price { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-top: auto; }
+
+/* Add to cart, quick view and the heart on one row; the button takes the room left. */
+.shelfgrid-split__buy { align-items: center; }
+.shelfgrid-split .shelfgrid-kc__cart--pill { border: 0; box-shadow: none; transition: background-color .2s; }
+.shelfgrid-split .shelfgrid-kc__compare { align-self: flex-start; }

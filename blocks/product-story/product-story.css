@@ -1,0 +1,64 @@
+/*
+ * Product Story: behaviour and structure only. Every colour, size, spacing and shadow of the
+ * full-photo "story" card (the bars, the photo arrows, the bottom scrim and its strength, the
+ * white pill) is a Style tab control default in block.php (written per block into the post
+ * CSS). Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values.
+ */
+
+.shelfgrid-story { overflow: hidden; isolation: isolate; }
+.shelfgrid-story__frame { position: relative; flex: 1 1 auto; }
+.shelfgrid-product-story .shelfgrid-kc__media { height: 100%; }
+
+/* Segment bars: one per photo, the current one filled. */
+.shelfgrid-story__bars { position: absolute; z-index: 3; pointer-events: none; }
+.shelfgrid-story__bars span { flex: 1; transition: background-color .2s; }
+/* The top shade under the bars (colour: Top Shade control). */
+.shelfgrid-story.has-gallery .shelfgrid-story__frame::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 70px; pointer-events: none; }
+
+/* Photo arrows. Touch screens: tap zones over the upper photo, left and right (the stories
+   convention), below the heart / quick view and above the carousel's own arrows, each with a
+   small chevron. Mouse: just the chevron (moving across the photo flips it anyway), on hover. */
+.shelfgrid-story .shelfgrid-story__nav {
+	position: absolute; z-index: 3; bottom: 45%; display: flex; align-items: flex-start; width: 36%; margin: 0; padding: 0 8px;
+	border: 0; border-radius: 0; box-shadow: none; cursor: pointer;
+}
+.shelfgrid-story .shelfgrid-story__nav,
+.shelfgrid-story .shelfgrid-story__nav:hover,
+.shelfgrid-story .shelfgrid-story__nav:focus { background: transparent; }
+.shelfgrid-story .shelfgrid-story__nav svg { opacity: 0; transition: opacity .2s, background-color .2s; }
+.shelfgrid-story__nav--prev { left: 0; justify-content: flex-start; }
+.shelfgrid-story__nav--next { right: 0; justify-content: flex-end; }
+.shelfgrid-story:hover .shelfgrid-story__nav svg,
+.shelfgrid-story .shelfgrid-story__nav:focus-visible svg { opacity: 1; }
+.shelfgrid-story .shelfgrid-story__nav:focus-visible { outline: none; }
+.shelfgrid-story .shelfgrid-story__nav:focus-visible svg { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (hover: none) {
+	.shelfgrid-story .shelfgrid-story__nav svg { opacity: 1; }
+	/* Touch screens swipe the carousel, so its arrows would only compete with the photo arrows. */
+	.shelfgrid-product-story .shelfgrid-carousel .splide__arrow { display: none; }
+}
+@media (hover: hover) {
+	.shelfgrid-story .shelfgrid-story__nav { bottom: auto; width: auto; }
+}
+
+/* Badges (left) and icons (right) under the bars. */
+.shelfgrid-story__side { position: absolute; z-index: 3; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; }
+.shelfgrid-story__side > * { pointer-events: auto; }
+.shelfgrid-story .shelfgrid-kc__badges { position: static; }
+.shelfgrid-story__icons { flex-direction: column; margin-left: auto; }
+@media (hover: hover) {
+	.shelfgrid-story__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-story__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Text on the bottom scrim; only its links and the price take the pointer. */
+.shelfgrid-story__info { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; flex-direction: column; pointer-events: none; }
+.shelfgrid-story__info a,
+.shelfgrid-story__info .shelfgrid-kc__price { pointer-events: auto; }
+.shelfgrid-story__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 16px; }
+.shelfgrid-story__foot { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+.shelfgrid-story .shelfgrid-kc__cart--pill { border: 0; box-shadow: none; transition: transform .15s, background-color .2s; }
+.shelfgrid-story .shelfgrid-kc__cart--pill:active { transform: scale(.95); }

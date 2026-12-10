@@ -1,0 +1,135 @@
+/* QV Product Details (details.php): behaviour and structure only. Every colour, size and spacing is a
+ * Style tab control default or a layout / design preset in details.php (written per block into the
+ * post CSS). Don't add a look here: give it a control or a preset. No rule here may set a value a
+ * control owns. All modifier classes sit on the block wrapper (.shelfgrid-qv-details):
+ *   layout  .shelfgrid-pd--{tabs|vertical|accordion|sections}
+ *   design  .shelfgrid-pd-tab--{underline|overline|pills|boxed|segmented|minimal}, .shelfgrid-pd-acc--{lines|cards|filled|bordered}
+ *   icon    .shelfgrid-pd-icon--{plus|chevron|none}, .shelfgrid-pd-icon-{left|right} */
+
+.shelfgrid-pd { min-width: 0; }
+
+/* ---- Buttons reset (themes restyle <button>) ------------------------- */
+.shelfgrid-pd .shelfgrid-pd__tab,
+.shelfgrid-pd .shelfgrid-pd__toggle {
+	font: inherit;
+	letter-spacing: normal;
+	text-align: left;
+	text-transform: none;
+}
+.shelfgrid-pd .shelfgrid-pd__tab,
+.shelfgrid-pd .shelfgrid-pd__toggle,
+.shelfgrid-pd .shelfgrid-pd__tab:hover,
+.shelfgrid-pd .shelfgrid-pd__toggle:hover,
+.shelfgrid-pd .shelfgrid-pd__tab:focus,
+.shelfgrid-pd .shelfgrid-pd__toggle:focus {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	cursor: pointer;
+}
+.shelfgrid-pd .shelfgrid-pd__tab:focus-visible,
+.shelfgrid-pd .shelfgrid-pd__toggle:focus-visible { outline-width: 2px; outline-style: solid; outline-offset: 2px; }
+
+/* ---- Items / panels (accordion behaviour by default) ------------------ */
+.shelfgrid-pd__items { flex-direction: column; }
+.shelfgrid-pd__head { margin: 0; padding: 0; font: inherit; }
+.shelfgrid-pd .shelfgrid-pd__toggle { align-items: center; justify-content: space-between; width: 100%; }
+.shelfgrid-pd-icon-left .shelfgrid-pd .shelfgrid-pd__toggle { flex-direction: row-reverse; justify-content: flex-end; }
+.shelfgrid-pd__panel { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility .3s; }
+.shelfgrid-pd__item.is-open > .shelfgrid-pd__panel { grid-template-rows: 1fr; visibility: visible; }
+.shelfgrid-pd__clip { min-height: 0; overflow: hidden; }
+.shelfgrid-pd__inner > :first-child { margin-top: 0; }
+.shelfgrid-pd__inner > :last-child { margin-bottom: 0; }
+/* Editor-only note (Reviews show on the product page). */
+.shelfgrid-pd__note { margin: 0; padding: 14px; border: 1px dashed color-mix(in srgb, currentColor 14%, transparent); border-radius: 8px; opacity: .7; font-size: 13px; }
+.shelfgrid-pd-revtitle--hide-yes .woocommerce-Reviews-title { display: none; }
+
+/* Attributes table + reviews inside. WooCommerce styles this table as .woocommerce table.shop_attributes
+ * (italic cells, dotted borders, its own stripes), so these rules carry the extra classes to win. */
+.shelfgrid-pd .shelfgrid-pd__inner table.woocommerce-product-attributes { width: 100%; margin: 0; border: 0; border-collapse: collapse; }
+.shelfgrid-pd .shelfgrid-pd__inner table.woocommerce-product-attributes tr > th,
+.shelfgrid-pd .shelfgrid-pd__inner table.woocommerce-product-attributes tr > td { border: 0; background: none; text-align: left; vertical-align: top; font-style: normal; }
+.shelfgrid-pd .shelfgrid-pd__inner table.woocommerce-product-attributes td p { margin: 0; padding: 0; }
+.shelfgrid-pd #reviews .commentlist { padding: 0; list-style: none; }
+
+/* ---- Accordion icon (a 14px drawing; its colour is the Accent) -------- */
+.shelfgrid-pd__icon { position: relative; flex: none; width: 14px; height: 14px; }
+.shelfgrid-pd-icon--none .shelfgrid-pd__icon { display: none; }
+.shelfgrid-pd-icon--plus .shelfgrid-pd__icon::before,
+.shelfgrid-pd-icon--plus .shelfgrid-pd__icon::after { content: ""; position: absolute; top: 6px; left: 0; width: 14px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s ease; }
+.shelfgrid-pd-icon--plus .shelfgrid-pd__icon::after { transform: rotate(90deg); }
+.shelfgrid-pd-icon--plus .is-open > .shelfgrid-pd__head .shelfgrid-pd__icon::after { transform: rotate(0); }
+.shelfgrid-pd-icon--chevron .shelfgrid-pd__icon::before { content: ""; position: absolute; top: 2px; left: 3px; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s ease, top .25s ease; }
+.shelfgrid-pd-icon--chevron .is-open > .shelfgrid-pd__head .shelfgrid-pd__icon::before { top: 5px; transform: rotate(-135deg); }
+
+/* ---- Accordion designs (the looks are presets in details.php) --------- */
+.shelfgrid-pd--accordion.shelfgrid-pd-acc--cards .shelfgrid-pd__item { overflow: hidden; transition: box-shadow .2s; }
+.shelfgrid-pd--accordion.shelfgrid-pd-acc--filled .shelfgrid-pd .shelfgrid-pd__toggle { transition: border-radius .2s; }
+.shelfgrid-pd--accordion.shelfgrid-pd-acc--bordered .shelfgrid-pd__items { overflow: hidden; }
+
+/* ---- Sections (every item open, headers are headings) ----------------- */
+.shelfgrid-pd--sections .shelfgrid-pd .shelfgrid-pd__toggle { cursor: default; }
+.shelfgrid-pd--sections .shelfgrid-pd__icon { display: none; }
+/* Side headings (Goya "vertical"): heading column + content column. */
+.shelfgrid-pd--sections.shelfgrid-pd-sec--side .shelfgrid-pd__item { display: grid; }
+
+/* ---- Tabs + vertical tabs --------------------------------------------- */
+.shelfgrid-pd--tabs .shelfgrid-pd__head,
+.shelfgrid-pd--vertical .shelfgrid-pd__head { display: none; }
+.shelfgrid-pd--tabs .shelfgrid-pd__item:not(.is-open),
+.shelfgrid-pd--vertical .shelfgrid-pd__item:not(.is-open) { display: none; }
+.shelfgrid-pd--tabs .shelfgrid-pd__panel,
+.shelfgrid-pd--vertical .shelfgrid-pd__panel { display: block; visibility: visible; transition: none; }
+.shelfgrid-pd--tabs .is-open .shelfgrid-pd__inner,
+.shelfgrid-pd--vertical .is-open .shelfgrid-pd__inner { animation: shelfgrid-pd-in .25s ease both; }
+@keyframes shelfgrid-pd-in { from { opacity: 0; transform: translateY(4px); } }
+
+.shelfgrid-pd__nav { flex-wrap: wrap; }
+.shelfgrid-pd .shelfgrid-pd__tab { position: relative; white-space: nowrap; transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s; }
+.shelfgrid-pd-stretch--yes .shelfgrid-pd .shelfgrid-pd__tab { flex: 1 1 0; text-align: center; }
+
+/* Underline / line above: the active tab's bar (colour: Accent). */
+.shelfgrid-pd-tab--underline .shelfgrid-pd .shelfgrid-pd__tab::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; border-radius: 2px; transform: scaleX(0); transition: transform .25s ease; }
+.shelfgrid-pd-tab--overline .shelfgrid-pd .shelfgrid-pd__tab::after { content: ""; position: absolute; top: -1px; right: 0; left: 0; height: 2px; transform: scaleX(0); transition: transform .25s ease; }
+.shelfgrid-pd-tab--underline .shelfgrid-pd .shelfgrid-pd__tab.is-active::after,
+.shelfgrid-pd-tab--overline .shelfgrid-pd .shelfgrid-pd__tab.is-active::after { transform: scaleX(1); }
+
+/* Boxed (classic folder tabs): the tabs sit on the panel's top line. */
+.shelfgrid-pd-tab--boxed .shelfgrid-pd .shelfgrid-pd__tab { margin-bottom: -1px; }
+
+/* Segmented control. */
+.shelfgrid-pd--tabs.shelfgrid-pd-tab--segmented .shelfgrid-pd { display: flex; flex-direction: column; }
+.shelfgrid-pd--tabs.shelfgrid-pd-tab--segmented .shelfgrid-pd__items { align-self: stretch; }
+.shelfgrid-pd-tab--segmented .shelfgrid-pd__nav { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+.shelfgrid-pd-stretch--yes.shelfgrid-pd-tab--segmented .shelfgrid-pd__nav { align-self: stretch; }
+
+/* Vertical tabs: a column of tabs beside the panel. */
+.shelfgrid-pd--vertical .shelfgrid-pd { display: grid; align-items: start; }
+.shelfgrid-pd--vertical .shelfgrid-pd__nav { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; }
+.shelfgrid-pd--vertical .shelfgrid-pd .shelfgrid-pd__tab { white-space: normal; text-align: left; }
+.shelfgrid-pd--vertical:is(.shelfgrid-pd-tab--underline, .shelfgrid-pd-tab--overline) .shelfgrid-pd .shelfgrid-pd__tab::after { top: 0; right: auto; bottom: 0; left: -1px; width: 2px; height: auto; transform: scaleY(0); }
+.shelfgrid-pd--vertical:is(.shelfgrid-pd-tab--underline, .shelfgrid-pd-tab--overline) .shelfgrid-pd .shelfgrid-pd__tab.is-active::after { transform: scaleY(1); }
+.shelfgrid-pd--vertical.shelfgrid-pd-tab--boxed .shelfgrid-pd__nav { border-bottom: 0; }
+.shelfgrid-pd--vertical.shelfgrid-pd-tab--boxed .shelfgrid-pd .shelfgrid-pd__tab { margin: 0; }
+.shelfgrid-pd--vertical.shelfgrid-pd-tab--segmented .shelfgrid-pd__nav { overflow: visible; }
+
+/* ---- Phones: tabs → accordion (same open item); the look is a preset --- */
+@media (max-width: 767px) {
+	.shelfgrid-pd-mobile--yes .shelfgrid-pd__nav { display: none; }
+	.shelfgrid-pd-mobile--yes.shelfgrid-pd--vertical .shelfgrid-pd { display: block; }
+	.shelfgrid-pd-mobile--yes .shelfgrid-pd .shelfgrid-pd__head { display: block; }
+	.shelfgrid-pd-mobile--yes .shelfgrid-pd .shelfgrid-pd__item:not(.is-open) { display: block; }
+	.shelfgrid-pd-mobile--yes .shelfgrid-pd .shelfgrid-pd__panel { display: grid; transition: grid-template-rows .3s ease, visibility .3s; }
+	.shelfgrid-pd-mobile--yes .shelfgrid-pd .shelfgrid-pd__item:not(.is-open) > .shelfgrid-pd__panel { visibility: hidden; }
+	.shelfgrid-pd-mobile--yes .shelfgrid-pd .shelfgrid-pd__inner { animation: none; }
+	.shelfgrid-pd-mobile--yes.shelfgrid-pd-acc--cards .shelfgrid-pd .shelfgrid-pd__item,
+	.shelfgrid-pd-mobile--yes.shelfgrid-pd-acc--bordered .shelfgrid-pd__items { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-pd__panel, .shelfgrid-pd__icon::before, .shelfgrid-pd__icon::after, .shelfgrid-pd .shelfgrid-pd__tab::after { transition: none; }
+	.shelfgrid-pd .shelfgrid-pd__inner { animation: none; }
+}

@@ -1,0 +1,94 @@
+/*
+ * Product Cards: behaviour and structure only. Every colour, size, spacing and font of the
+ * WoodMart "New Arrivals" look is a Style tab control default in block.php (written per block into
+ * the post CSS). Don't add a look here: give it a control with a default. No rule here may set a
+ * value a control owns (a stronger rule would beat the user's setting); narrow screens use the
+ * controls' tablet / mobile values. Loaded after card-kit.css / carousel.css (grid / carousel,
+ * arrows, dots, category filter, pagination).
+ */
+
+.shelfgrid-product-cards *,
+.shelfgrid-product-cards *::before,
+.shelfgrid-product-cards *::after { box-sizing: border-box; }
+
+/* ---- Card ------------------------------------------------------------ */
+.shelfgrid-pcard { display: flex; flex-direction: column; height: 100%; transition: box-shadow .3s; }
+
+.shelfgrid-pcard__thumb { position: relative; overflow: hidden; transform: translateZ(0); }
+.shelfgrid-pcard__media { display: block; }
+.shelfgrid-product-cards .shelfgrid-pcard__media img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+
+/* Gallery bars along the bottom of the image (hover-gallery.js); with the add to cart bar they sit
+   just above it (Add to Cart Bar > Height). */
+.shelfgrid-pcard__bars { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity .3s, bottom .3s; }
+.shelfgrid-pcard__bars span { flex: 1 1 0; opacity: .2; transition: opacity .25s; }
+.shelfgrid-pcard__bars span.is-active { opacity: 1; }
+.shelfgrid-pcard:hover .shelfgrid-pcard__bars { opacity: 1; }
+
+/* Hover buttons: a box on the right of the image, sliding in on hover / focus. */
+.shelfgrid-pcard__actions { position: absolute; z-index: 4; flex-direction: column; opacity: 0; transform: translateX(20px); transition: opacity .3s, transform .3s; }
+.shelfgrid-pcard:hover .shelfgrid-pcard__actions,
+.shelfgrid-pcard:focus-within .shelfgrid-pcard__actions { opacity: 1; transform: none; }
+.shelfgrid-product-cards .shelfgrid-pcard__action { align-items: center; justify-content: center; text-decoration: none; transition: color .2s; }
+.shelfgrid-pcard__action--wishlist a,
+.shelfgrid-pcard__action--wishlist .yith-wcwl-add-to-wishlist { margin: 0 !important; color: inherit; font-size: 0; line-height: 0; }
+
+/* Add to cart bar: below the image until hover, then slides up over its bottom edge. */
+.shelfgrid-pcard__cart { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; opacity: .8; transform: translateY(101%); transition: transform .3s, opacity .3s; }
+.shelfgrid-pcard:hover .shelfgrid-pcard__cart,
+.shelfgrid-pcard:focus-within .shelfgrid-pcard__cart { opacity: 1; transform: none; }
+/* Three classes: outranks WooCommerce's `.woocommerce a.button { display: inline-block }` on shop and
+   product pages (body.woocommerce), which would leave the label at the top of the fixed-height bar. */
+.shelfgrid-product-cards .shelfgrid-pcard .shelfgrid-pcard__btn {
+	position: relative; display: flex; align-items: center; justify-content: center; width: 100%;
+	margin: 0; overflow: hidden; border: 0;
+	text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color .25s, background-color .25s, box-shadow .25s;
+}
+.shelfgrid-pcard__btn-text { display: block; overflow: hidden; text-overflow: ellipsis; transition: opacity .15s, transform .25s; }
+.shelfgrid-pcard__btn-icon { position: absolute; inset: 0; align-items: center; justify-content: center; opacity: 0; transform: translateY(100%); transition: opacity .15s, transform .25s; }
+.shelfgrid-pcard__btn-icon .shelfgrid-pcard__icon-check { display: none; }
+.shelfgrid-pcard__btn.has-icon-swap:hover .shelfgrid-pcard__btn-text,
+.shelfgrid-pcard__btn.has-icon-swap:focus-visible .shelfgrid-pcard__btn-text,
+.shelfgrid-pcard__btn.loading .shelfgrid-pcard__btn-text { opacity: 0; transform: translateY(-100%); }
+.shelfgrid-pcard__btn.has-icon-swap:hover .shelfgrid-pcard__btn-icon,
+.shelfgrid-pcard__btn.has-icon-swap:focus-visible .shelfgrid-pcard__btn-icon,
+.shelfgrid-pcard__btn.loading .shelfgrid-pcard__btn-icon { opacity: 1; transform: none; }
+.shelfgrid-pcard__btn.loading { pointer-events: none; }
+.shelfgrid-pcard__btn.loading .shelfgrid-pcard__icon-cart { animation: shelfgrid-pcard-pulse .8s ease-in-out infinite; }
+.shelfgrid-pcard__btn.added .shelfgrid-pcard__icon-cart { display: none; }
+.shelfgrid-pcard__btn.added .shelfgrid-pcard__icon-check { display: block; }
+/* wc-add-to-cart.js appends "View cart" after the button; the bar has no room for it. */
+.shelfgrid-pcard__cart .added_to_cart { display: none; }
+@keyframes shelfgrid-pcard-pulse { 50% { transform: scale(.85); } }
+/* Touch screens have no hover: keep the bar and buttons visible. */
+@media (hover: none) {
+	.shelfgrid-pcard__cart { opacity: 1; transform: none; }
+	.shelfgrid-pcard__actions { opacity: 1; transform: none; }
+}
+
+/* ---- Body ------------------------------------------------------------ */
+.shelfgrid-pcard__body { flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.shelfgrid-product-cards .shelfgrid-pcard__title { padding: 0; }
+.shelfgrid-product-cards .shelfgrid-pcard__title a { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; text-decoration: none; transition: color .25s; }
+.shelfgrid-product-cards .shelfgrid-pcard__cats a { color: inherit; text-decoration: none; transition: color .25s; }
+
+/* Stars: the "on" row is clipped to the average. */
+.shelfgrid-pcard__rating { position: relative; line-height: 0; }
+.shelfgrid-pcard__stars-on { position: absolute; top: 0; left: 0; overflow: hidden; white-space: nowrap; }
+.shelfgrid-pcard__rating svg { flex: none; }
+
+/* Price: WooCommerce's ins / del without theme highlights. */
+.shelfgrid-product-cards .shelfgrid-pcard__price { display: block; }
+.shelfgrid-product-cards .shelfgrid-pcard__price ins { background: none; text-decoration: none; font-weight: inherit; }
+.shelfgrid-product-cards .shelfgrid-pcard__price del { background: none; opacity: 1; text-decoration: line-through; }
+.shelfgrid-pcard__price .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- Labels (sale %, Hot): a column in the image corner ---------------- */
+.shelfgrid-pcard__labels { position: absolute; z-index: 3; flex-direction: column; align-items: flex-start; pointer-events: none; }
+
+/* Editor preview: links don't navigate. */
+.block-editor-block-list__block .shelfgrid-product-cards a { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-pcard__cart, .shelfgrid-pcard__actions, .shelfgrid-pcard__btn-text, .shelfgrid-pcard__btn-icon { transition: none; }
+}

@@ -1,0 +1,17 @@
+/* ------------------------------------------------------------------ */
+/* Progress (structure; height and colours are control defaults)       */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-progress {
+	position: absolute;
+	z-index: 6;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+}
+.shelfgrid-ps--progress-top .shelfgrid-ps-progress { top: 0; bottom: auto; }
+.shelfgrid-ps-progress__bar {
+	width: 0;
+	height: 100%;
+}

@@ -1,0 +1,46 @@
+/*
+ * Order Details: structure only. Cards, sizes, colours, fonts, spacing, address columns and the
+ * status colours are Style tab control defaults in block.php.
+ */
+.shelfgrid-account-order { display: flex; flex-direction: column; }
+.shelfgrid-account-order .shelfgrid-acc-ord__card { min-width: 0; }
+.shelfgrid-account-order h3,
+.shelfgrid-account-order h4 { margin-top: 0; }
+.shelfgrid-account-order h3 { margin-bottom: 4px; }
+
+.shelfgrid-account-order .shelfgrid-acc-ord__head { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.shelfgrid-account-order .shelfgrid-acc-ord__meta { margin: 0; }
+.shelfgrid-account-order .shelfgrid-acc-ord__status { flex: none; white-space: nowrap; }
+
+.shelfgrid-account-order .shelfgrid-acc-ord__item { align-items: flex-start; gap: 16px; }
+.shelfgrid-account-order .shelfgrid-acc-ord__thumb { flex: none; }
+.shelfgrid-account-order .shelfgrid-acc-ord__thumb img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.shelfgrid-account-order .shelfgrid-acc-ord__info { flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 4px; }
+.shelfgrid-account-order .shelfgrid-acc-ord__name { text-decoration: none; overflow-wrap: anywhere; transition: color .2s; }
+.shelfgrid-account-order .shelfgrid-acc-ord__details { font-size: .9em; }
+.shelfgrid-account-order .shelfgrid-acc-ord__options { margin: 2px 0 0; padding: 0; list-style: none; }
+.shelfgrid-account-order .shelfgrid-acc-ord__options li { margin: 0; }
+.shelfgrid-account-order .shelfgrid-acc-ord__options p { display: inline; margin: 0; }
+.shelfgrid-account-order .shelfgrid-acc-ord__purchase-note p { margin: 4px 0 0; }
+.shelfgrid-account-order .shelfgrid-acc-ord__line-total { flex: none; white-space: nowrap; text-align: right; }
+
+.shelfgrid-account-order .shelfgrid-acc-ord__totals { flex-direction: column; }
+.shelfgrid-account-order .shelfgrid-acc-ord__total-row { justify-content: space-between; align-items: baseline; gap: 16px; }
+.shelfgrid-account-order .shelfgrid-acc-ord__total-value { text-align: right; }
+.shelfgrid-account-order .shelfgrid-acc-ord__total-value small { opacity: .7; font-weight: 400; }
+.shelfgrid-account-order address.shelfgrid-acc-ord__text { margin: 0; font-style: normal; overflow-wrap: anywhere; }
+.shelfgrid-account-order p.shelfgrid-acc-ord__text { margin: 0; }
+.shelfgrid-account-order .shelfgrid-acc-ord__updates { flex-direction: column; gap: 14px; }
+.shelfgrid-account-order .shelfgrid-acc-ord__updates h4 { margin-bottom: 0; }
+.shelfgrid-account-order .shelfgrid-acc-ord__update-date { display: block; font-size: .85em; }
+.shelfgrid-account-order .shelfgrid-acc-ord__update .shelfgrid-acc-ord__text p { margin: 2px 0 0; }
+
+.shelfgrid-account-order .shelfgrid-acc-ord__actions { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.shelfgrid-account-order .shelfgrid-acc-ord__buttons { flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.shelfgrid-account-order .shelfgrid-acc-ord__btn { text-decoration: none; transition: color .2s, background-color .2s; }
+.shelfgrid-account-order .shelfgrid-acc-ord__back { text-decoration: none; }
+.shelfgrid-account-order .shelfgrid-acc-ord__back:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-account-order .shelfgrid-acc-ord__name,
+	.shelfgrid-account-order .shelfgrid-acc-ord__btn { transition: none; }
+}

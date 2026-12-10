@@ -1,0 +1,129 @@
+/* ------------------------------------------------------------------ */
+/* Slider Thumb Nav (Coral): behaviour and structure only. Sizes,      */
+/* colours, type and the thumbnail shadow are Style-tab control        */
+/* defaults written per block (blocks/thumbnav/block.php); no rule     */
+/* here may set a value a control owns.                                */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-tn {
+	align-items: flex-end;
+	gap: 0;
+}
+.shelfgrid-ps-tn__media {
+	position: relative;
+	flex-direction: column;
+	align-items: flex-start;
+}
+.shelfgrid-ps-tn__counter {
+	align-items: baseline;
+	font-variant-numeric: tabular-nums;
+	perspective: 200px;
+}
+.shelfgrid-ps-tn__total { position: relative; }
+/* The slanted stroke between the two numbers. */
+.shelfgrid-ps-tn__total::before {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: -8px;
+	width: 2px;
+	height: 24px;
+	background: currentColor;
+	opacity: 0.6;
+	transform: rotate(15deg);
+}
+.shelfgrid-ps-tn__thumb {
+	position: relative;
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.shelfgrid-ps-tn__img {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background-size: cover;
+	background-position: center;
+	transition: transform 0.4s ease;
+}
+.shelfgrid-ps-tn__thumb:hover .shelfgrid-ps-tn__img { transform: scale(1.04); }
+.shelfgrid-ps-tn__big {
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	right: -7px;
+	transform: translateY(-50%);
+	line-height: 1;
+	mix-blend-mode: normal;
+	pointer-events: none;
+	white-space: nowrap;
+}
+.shelfgrid-ps-tn__arrows {
+	flex-direction: column;
+}
+.shelfgrid-ps-tn--arrows-row .shelfgrid-ps-tn__arrows { flex-direction: row; }
+.shelfgrid-ps-tn__arrow {
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+.shelfgrid-ps-tn__arrow svg {
+	transition: transform 0.3s ease-out;
+}
+.shelfgrid-ps-tn__arrow--prev:hover svg { transform: scale(1.2) translateX(-3px); }
+.shelfgrid-ps-tn__arrow--next:hover svg { transform: scale(1.2) translateX(3px); }
+
+/* Slider Pagination: Squares (Coral dots) */
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	border: 1px solid transparent;
+	border-radius: 0;
+	background: transparent;
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 6px;
+	height: 6px;
+	background: var(--shelfgrid-ps-np-color, #fff);
+	transform: translate(-50%, -50%);
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active {
+	border-color: var(--shelfgrid-ps-np-active, #fe506c);
+	background: transparent;
+	transform: none;
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active::before {
+	width: 5px;
+	height: 5px;
+	background: var(--shelfgrid-ps-np-active, #fe506c);
+}
+.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active::after {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	border: 1px solid var(--shelfgrid-ps-np-active, #fe506c);
+	animation: shelfgrid-ps-pulse 1.5s linear infinite;
+}
+@keyframes shelfgrid-ps-pulse {
+	0% { transform: scale(1); opacity: 1; }
+	100% { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-nav-pag--squares .shelfgrid-ps-nav-pag__item.is-active::after { animation: none; }
+}
+
+

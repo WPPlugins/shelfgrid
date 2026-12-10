@@ -1,0 +1,265 @@
+/*
+ * Checkout blocks (blocks/checkout/block.php): behaviour and structure only. Every colour, size,
+ * spacing, font and radius is a Style tab control default in block.php (written per block into the
+ * post CSS). Don't add a look here: give it a control with a default. No rule here may set a value
+ * a control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values.
+ *
+ * The blocks sit inside WooCommerce's form.checkout, so the resets below are written to out-rank
+ * woocommerce.css / woocommerce-layout.css (e.g. ".woocommerce form .form-row .input-text",
+ * "#payment #place_order") and the theme's. Borders keep their width and style here; their
+ * colour is a control.
+ */
+
+.shelfgrid-checkout *, [class*="shelfgrid-checkout-"] * { box-sizing: border-box; }
+.shelfgrid-checkout__form { margin: 0; }
+.shelfgrid-checkout .woocommerce-NoticeGroup-checkout,
+.shelfgrid-checkout .woocommerce-NoticeGroup-updateOrderReview { margin-top: 0; }
+
+/* Step heading with an optional number badge (fields, delivery, payment). */
+[class*="shelfgrid-checkout-"] .shelfgrid-co-h { display: flex; align-items: center; margin-top: 0; padding: 0; font-family: inherit; }
+.shelfgrid-co-h__badge { align-items: center; justify-content: center; flex: none; }
+
+/* ---- Fields ----------------------------------------------------------- */
+.shelfgrid-cof { container: shelfgrid-cof / inline-size; }
+.shelfgrid-cof__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+.shelfgrid-cof__grid::before, .shelfgrid-cof__grid::after { display: none !important; }
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row { grid-column: span 12; float: none; width: auto; margin: 0; padding: 0; }
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-w-75 { grid-column: span 9; }
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-w-66 { grid-column: span 8; }
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-w-50 { grid-column: span 6; }
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-w-33 { grid-column: span 4; }
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-w-25 { grid-column: span 3; }
+/* Tablets (rows without a tablet width keep their desktop width), then phones. */
+@container shelfgrid-cof (min-width: 521px) and (max-width: 760px) {
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wt-25 { grid-column: span 3; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wt-33 { grid-column: span 4; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wt-50 { grid-column: span 6; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wt-66 { grid-column: span 8; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wt-75 { grid-column: span 9; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wt-100 { grid-column: span 12; }
+}
+@container shelfgrid-cof (max-width: 520px) {
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row { grid-column: span 12; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wm-25 { grid-column: span 3; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wm-33 { grid-column: span 4; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wm-50 { grid-column: span 6; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wm-66 { grid-column: span 8; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wm-75 { grid-column: span 9; }
+	.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-wm-100 { grid-column: span 12; }
+}
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .shelfgrid-ft-hidden { display: none; }
+
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row > label,
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row > legend { display: block; margin-top: 0; padding: 0; }
+.shelfgrid-checkout-fields .form-row .required { text-decoration: none; border: 0; }
+.shelfgrid-checkout-fields .form-row .optional { font-weight: 400; }
+.shelfgrid-checkout-fields .woocommerce-input-wrapper { display: block; }
+
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row .input-text,
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row select {
+	display: block; width: 100%; margin: 0; border-width: 1px; border-style: solid; box-shadow: none;
+	font: inherit; outline: 0; transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+/* A textarea grows from its own height; a select leaves room for its arrow. */
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row textarea.input-text { height: auto; min-height: 110px; padding-top: 12px; padding-bottom: 12px; resize: vertical; }
+.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
+.shelfgrid-checkout-fields.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row select { padding-right: 38px; }
+
+/* select2 (country / state) to match. */
+.shelfgrid-checkout-fields .form-row .select2-container { width: 100% !important; }
+.shelfgrid-checkout-fields .form-row .select2-container .select2-selection--single { display: flex; align-items: center; margin: 0; border-width: 1px; border-style: solid; }
+.shelfgrid-checkout-fields .form-row .select2-container .select2-selection--single .select2-selection__rendered { padding: 0 38px 0 14px; }
+.shelfgrid-checkout-fields .form-row .select2-container .select2-selection--single .select2-selection__arrow { top: 0; right: 10px; height: 100%; }
+
+/* Help text: always shown under the field (WooCommerce draws it as a pop-up). */
+.shelfgrid-checkout-fields .form-row .description,
+.shelfgrid-checkout-fields.shelfgrid-checkout-fields .form-row .woocommerce-input-wrapper .description { display: block !important; position: static; margin-bottom: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Doubled class: outranks WooCommerce's tooltip arrow (.woocommerce form .form-row .woocommerce-input-wrapper .description::before). */
+.shelfgrid-checkout-fields .form-row .description::before,
+.shelfgrid-checkout-fields.shelfgrid-checkout-fields .form-row .woocommerce-input-wrapper .description::before { display: none; content: none; }
+.shelfgrid-checkout-fields .checkout-inline-error-message { margin-bottom: 0; }
+
+/* Single checkbox + toggle switch. */
+.shelfgrid-checkout-fields .form-row label.checkbox,
+.shelfgrid-cof__ship-toggle label { display: flex !important; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
+.shelfgrid-checkout-fields .form-row input.input-checkbox,
+.shelfgrid-cof__ship-toggle input { flex: none; width: 18px; height: 18px; margin: 0; }
+.shelfgrid-checkout-fields .shelfgrid-toggle input.input-checkbox { position: relative; width: 44px; height: 26px; border-radius: 999px; -webkit-appearance: none; appearance: none; cursor: pointer; transition: background-color .2s; }
+.shelfgrid-checkout-fields .shelfgrid-toggle input.input-checkbox::before { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s; }
+.shelfgrid-checkout-fields .shelfgrid-toggle input.input-checkbox:checked::before { transform: translateX(18px); }
+.shelfgrid-checkout-fields .shelfgrid-toggle input.input-checkbox:focus-visible { outline: 2px solid; outline-offset: 2px; }
+
+/* Radio cards. */
+.shelfgrid-checkout-fields .shelfgrid-ft-radio .woocommerce-input-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio input.input-radio { position: absolute; opacity: 0; pointer-events: none; }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio label.radio { position: relative; display: flex; align-items: center; margin: 0; border-width: 1px; border-style: solid; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio label.radio::before { content: ""; position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; margin-top: -9px; border-width: 2px; border-style: solid; border-radius: 50%; transition: border-color .15s, box-shadow .15s; }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio input.input-radio:focus-visible + label.radio { outline: 2px solid; outline-offset: 2px; }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio label.radio .optional,
+.shelfgrid-checkout-fields .shelfgrid-ft-radio label.radio .required { display: none; }
+
+/* Checkbox group as chips. */
+.shelfgrid-checkout-fields fieldset.form-row { min-width: 0; border: 0; }
+.shelfgrid-cof__choices { display: flex !important; flex-wrap: wrap; }
+/* Plain radio buttons, several-choice dropdown, slider and colour picker. */
+.shelfgrid-checkout-fields .shelfgrid-ft-radio_list .woocommerce-input-wrapper { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; row-gap: 8px; }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio_list input.input-radio { width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: middle; }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio_list label.radio { display: inline-flex; align-items: center; margin: 0; cursor: pointer; }
+.shelfgrid-checkout-fields .shelfgrid-ft-radio_list label.radio .optional, .shelfgrid-checkout-fields .shelfgrid-ft-radio_list label.radio .required { display: none; }
+.shelfgrid-checkout-fields.shelfgrid-checkout-fields .shelfgrid-cof__grid .form-row select.shelfgrid-cof__multi { height: auto; min-height: 110px; padding: 8px; background-image: none; }
+.shelfgrid-cof__range { display: flex; align-items: center; gap: 12px; }
+.shelfgrid-cof__range input { flex: 1; min-width: 0; margin: 0; }
+.shelfgrid-cof__range output { min-width: 3ch; font-weight: 600; text-align: right; }
+.shelfgrid-checkout-fields .form-row input.input-color { display: block; width: 64px; height: 40px; padding: 2px; border: 1px solid; border-radius: 6px; background: none; cursor: pointer; }
+.shelfgrid-checkout-fields .shelfgrid-cof__choice { position: relative; align-items: center; gap: 8px; margin: 0; border-width: 1px; border-style: solid; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.shelfgrid-checkout-fields .shelfgrid-cof__choice input { width: 16px; height: 16px; margin: 0; }
+
+/* Heading and note "fields". */
+.shelfgrid-checkout-fields .shelfgrid-cof__subhead { margin-bottom: 0; padding: 0; font-family: inherit; }
+.shelfgrid-cof__subtext { margin: 2px 0 0; }
+.shelfgrid-cof__note { margin: 0; }
+
+/* Ship to a different address. */
+.shelfgrid-cof__ship-toggle { margin-top: 0; border-width: 1px; border-style: solid; }
+.shelfgrid-checkout-fields .shipping_address { margin-top: 4px; }
+.shelfgrid-cof__account { margin-top: 16px; }
+.shelfgrid-cof__account .create-account { margin-top: 12px; }
+
+/* Style: underline (a bottom line only). */
+.shelfgrid-cof--underline .shelfgrid-cof__grid .form-row .input-text,
+.shelfgrid-cof--underline .shelfgrid-cof__grid .form-row select,
+.shelfgrid-cof--underline .form-row .select2-container .select2-selection--single { border-width: 0 0 1px; }
+.shelfgrid-cof--underline .form-row .select2-container .select2-selection--single .select2-selection__rendered { padding-left: 0; }
+
+/* Style: floating labels (text-like rows; selects keep a small label inside the box). */
+.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row { position: relative; }
+.shelfgrid-checkout-fields.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row:is(.shelfgrid-ft-text, .shelfgrid-ft-email, .shelfgrid-ft-tel, .shelfgrid-ft-url, .shelfgrid-ft-number, .shelfgrid-ft-textarea, .shelfgrid-ft-date, .shelfgrid-ft-time, .shelfgrid-ft-datetime-local, .shelfgrid-ft-month, .shelfgrid-ft-week, .shelfgrid-ft-country, .shelfgrid-ft-state, .shelfgrid-ft-select) > label {
+	position: absolute; left: 15px; z-index: 2; max-width: calc(100% - 50px); margin: 0; overflow: hidden;
+	font-weight: 400; white-space: nowrap; text-overflow: ellipsis; pointer-events: none;
+	transform: translateY(-50%); transition: top .15s, font-size .15s, transform .15s, color .15s;
+}
+.shelfgrid-checkout-fields.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row.shelfgrid-ft-textarea > label { top: 24px; }
+.shelfgrid-checkout-fields.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row:is(.shelfgrid-ft-text, .shelfgrid-ft-email, .shelfgrid-ft-tel, .shelfgrid-ft-url, .shelfgrid-ft-number, .shelfgrid-ft-textarea, .shelfgrid-ft-date, .shelfgrid-ft-time, .shelfgrid-ft-datetime-local, .shelfgrid-ft-month, .shelfgrid-ft-week):is(:focus-within, :has(.input-text:not(:placeholder-shown))) > label,
+.shelfgrid-checkout-fields.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row:is(.shelfgrid-ft-country, .shelfgrid-ft-state, .shelfgrid-ft-select, .shelfgrid-ft-date, .shelfgrid-ft-time, .shelfgrid-ft-datetime-local, .shelfgrid-ft-month, .shelfgrid-ft-week) > label { top: 8px; font-weight: 600; letter-spacing: .02em; transform: none; }
+.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row:is(.shelfgrid-ft-text, .shelfgrid-ft-email, .shelfgrid-ft-tel, .shelfgrid-ft-url, .shelfgrid-ft-number, .shelfgrid-ft-date, .shelfgrid-ft-time, .shelfgrid-ft-datetime-local, .shelfgrid-ft-month, .shelfgrid-ft-week) .input-text,
+.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row:is(.shelfgrid-ft-country, .shelfgrid-ft-state, .shelfgrid-ft-select) select { padding-top: 18px; }
+.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row.shelfgrid-ft-textarea textarea.input-text { padding-top: 28px; }
+.shelfgrid-cof--floating .form-row .select2-container .select2-selection--single .select2-selection__rendered { padding-top: 16px; }
+.shelfgrid-cof--floating .shelfgrid-cof__grid .form-row:is(.shelfgrid-ft-country, .shelfgrid-ft-state) > label { z-index: 3; }
+
+/* ---- Delivery options --------------------------------------------------- */
+/* #shipping_method: WooCommerce styles ul#shipping_method li label with an id selector. */
+.shelfgrid-checkout-shipping #shipping_method.shelfgrid-cosh__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.shelfgrid-checkout-shipping #shipping_method .shelfgrid-cosh__item { margin: 0; padding: 0; line-height: 1.4; list-style: none; text-indent: 0; }
+.shelfgrid-checkout-shipping #shipping_method .shelfgrid-cosh__opt { position: relative; display: flex; align-items: center; gap: 12px; margin: 0; border-width: 1px; border-style: solid; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.shelfgrid-checkout-shipping #shipping_method .shelfgrid-cosh__opt input { position: absolute; margin: 0; opacity: 0; pointer-events: none; }
+.shelfgrid-checkout-shipping .shelfgrid-cosh__opt::before { content: ""; position: absolute; top: 50%; left: 16px; width: 18px; height: 18px; margin-top: -9px; border-width: 2px; border-style: solid; border-radius: 50%; }
+.shelfgrid-checkout-shipping .shelfgrid-cosh__opt:has(input:focus-visible) { outline: 2px solid; outline-offset: 2px; }
+.shelfgrid-cosh__name { flex: 1; }
+.shelfgrid-cosh__note { margin: 0; border-width: 1px; border-style: dashed; }
+
+/* ---- Order summary ------------------------------------------------------ */
+/* The frame: always when the summary never folds, from 768px when it folds on phones; a folded
+   summary frames its open panel instead (colours, radius and padding are controls). */
+.shelfgrid-cos--frame-yes .shelfgrid-cos--fold-never,
+.shelfgrid-cos--frame-yes .shelfgrid-cos--fold-always.is-open .shelfgrid-cos__panel { border-width: 1px; border-style: solid; }
+@media (min-width: 768px) { .shelfgrid-cos--frame-yes .shelfgrid-cos--fold-mobile { border-width: 1px; border-style: solid; } }
+@media (max-width: 767px) { .shelfgrid-cos--frame-yes .shelfgrid-cos--fold-mobile.is-open .shelfgrid-cos__panel { border-width: 1px; border-style: solid; } }
+.shelfgrid-cos--sticky-yes { position: sticky; align-self: flex-start; width: 100%; }
+/* In a ShelfGrid Container column the whole column sticks (through the container's own sticky
+   variables), so blocks under the summary move with it instead of sliding beneath it. */
+@media (min-width: 768px) {
+	.shelfgrid-econ:has(> .shelfgrid-cos--sticky-yes) { --position: sticky; --align-self: flex-start; --z-index: 1; }
+	.shelfgrid-econ > .shelfgrid-cos--sticky-yes { position: static; }
+}
+.shelfgrid-checkout-summary .shelfgrid-cos__title { margin-top: 0; padding: 0; font-family: inherit; }
+.shelfgrid-checkout-summary .shelfgrid-cos__items { margin-top: 0; padding: 0; list-style: none; }
+.shelfgrid-cos__item { align-items: center; margin: 0; }
+.shelfgrid-cos__thumb { position: relative; flex: none; }
+.shelfgrid-checkout-summary .shelfgrid-cos__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: inherit; object-fit: cover; }
+.shelfgrid-cos__qty { position: absolute; top: -7px; right: -7px; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; }
+.shelfgrid-cos__info { flex-direction: column; flex: 1; min-width: 0; }
+.shelfgrid-cos__meta dl { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0; }
+.shelfgrid-cos__meta dt, .shelfgrid-cos__meta dd { display: inline; margin: 0; font-weight: 400; }
+.shelfgrid-cos__meta dd p { display: inline; margin: 0; }
+.shelfgrid-cos__coupon { display: flex; flex-wrap: wrap; margin-top: 0; border-width: 1px 0; border-style: solid; }
+.shelfgrid-checkout-summary .shelfgrid-cos__code { flex: 1; min-width: 0; margin: 0; border-width: 1px; border-style: solid; background: transparent; font: inherit; }
+.shelfgrid-checkout-summary .shelfgrid-cos__code::placeholder { text-transform: none; }
+/* An applied code: a chip with its remove (×) link. */
+.shelfgrid-checkout-summary .shelfgrid-cs__chip { display: inline-flex; align-items: center; gap: 6px; }
+.shelfgrid-checkout-summary .shelfgrid-cs__chip-x { display: inline-flex; }
+.shelfgrid-checkout-summary .shelfgrid-cos__apply,
+.shelfgrid-checkout-summary .shelfgrid-cos__apply:hover,
+.shelfgrid-checkout-summary .shelfgrid-cos__apply:focus { margin: 0; border-width: 1px; border-style: solid; font: inherit; cursor: pointer; }
+.shelfgrid-checkout-summary .shelfgrid-cos__apply,
+.shelfgrid-checkout-summary .shelfgrid-cos__apply:focus { background: transparent; }
+.shelfgrid-cos__coupon.is-busy { opacity: .6; pointer-events: none; }
+.shelfgrid-cos__msg { flex-basis: 100%; margin: 0; }
+.shelfgrid-cos__msg:empty { display: none; }
+.shelfgrid-checkout-summary .shelfgrid-cos__rows { margin: 0; padding: 0; }
+.shelfgrid-cos__row { justify-content: space-between; gap: 12px; }
+.shelfgrid-checkout-summary .shelfgrid-cos__row dt,
+.shelfgrid-checkout-summary .shelfgrid-cos__row dd { margin: 0; padding: 0; font-weight: 400; }
+.shelfgrid-checkout-summary .shelfgrid-cos__row dd { text-align: right; }
+.shelfgrid-cos__muted { font-weight: 400; }
+.shelfgrid-cos__total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top-width: 1px; border-top-style: solid; }
+.shelfgrid-cos__total small { display: block; font-size: 12px; font-weight: 400; }
+.shelfgrid-checkout-summary .shelfgrid-cos__toggle,
+.shelfgrid-checkout-summary .shelfgrid-cos__toggle:hover,
+.shelfgrid-checkout-summary .shelfgrid-cos__toggle:focus {
+	display: none; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin: 0;
+	border-width: 1px; border-style: solid; font-family: inherit; cursor: pointer;
+}
+.shelfgrid-cos__toggle-label { align-items: center; gap: 8px; }
+.shelfgrid-cos__toggle-label::after { content: ""; width: 8px; height: 8px; margin-left: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); transition: transform .2s; }
+.shelfgrid-cos.is-open .shelfgrid-cos__toggle-label::after { transform: translateY(3px) rotate(-135deg); }
+/* Fold away: always, or on phones only. */
+.shelfgrid-cos--fold-always .shelfgrid-cos__toggle { display: flex; }
+.shelfgrid-cos--fold-always:not(.is-open) .shelfgrid-cos__panel { display: none; }
+@media (max-width: 767px) {
+	.shelfgrid-cos--sticky-yes { position: static; }
+	.shelfgrid-checkout-summary .shelfgrid-cos--fold-mobile .shelfgrid-cos__toggle { display: flex; }
+	.shelfgrid-cos--fold-mobile:not(.is-open) .shelfgrid-cos__panel { display: none; }
+}
+
+/* ---- Payment (WooCommerce's #payment markup) ---------------------------- */
+.shelfgrid-checkout-payment .shelfgrid-copay #payment.woocommerce-checkout-payment { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment ul.payment_methods { display: grid; margin-top: 0; padding: 0; border: 0; list-style: none; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment ul.payment_methods::before,
+.shelfgrid-checkout-payment .shelfgrid-copay #payment ul.payment_methods::after { display: none; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment ul.payment_methods li { margin: 0; padding: 0; border-width: 1px; border-style: solid; line-height: 1.4; transition: border-color .15s, box-shadow .15s; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment ul.payment_methods li > input.input-radio { float: none; margin: 0 0 0 16px; vertical-align: middle; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment ul.payment_methods li > label { display: inline-flex; align-items: center; gap: 8px; width: calc(100% - 44px); margin: 0; cursor: pointer; vertical-align: middle; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment ul.payment_methods li img { max-height: 24px; margin: 0 0 0 auto; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment div.payment_box { margin: 0; background: none; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment div.payment_box::before { display: none; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment div.payment_box p:last-child { margin-bottom: 0; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment div.form-row.place-order { margin: 0; padding: 0; }
+.shelfgrid-checkout-payment .shelfgrid-copay .woocommerce-terms-and-conditions-wrapper { margin-top: 0; }
+.shelfgrid-checkout-payment .shelfgrid-copay .woocommerce-privacy-policy-text p { margin-top: 0; }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment #place_order,
+.shelfgrid-checkout-payment .shelfgrid-copay #payment #place_order:focus {
+	display: flex; align-items: center; justify-content: center; float: none; width: 100%; margin: 0;
+	border: 0; font-family: inherit; cursor: pointer; transition: background-color .2s, transform .1s;
+}
+.shelfgrid-checkout-payment .shelfgrid-copay #payment #place_order:active { transform: translateY(1px); }
+.shelfgrid-checkout-payment .shelfgrid-copay #payment .woocommerce-info,
+.shelfgrid-checkout-payment .shelfgrid-copay #payment .woocommerce-notice { margin: 0; }
+.shelfgrid-copay__secure { align-items: center; justify-content: center; margin-bottom: 0; }
+
+/* ---- Returning customer ------------------------------------------------- */
+.shelfgrid-col { flex-wrap: wrap; align-items: center; row-gap: 6px; margin: 0; }
+.shelfgrid-checkout-login .shelfgrid-col__link { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Editor preview: nothing submits or navigates. */
+.block-editor-block-list__block [class*="shelfgrid-checkout-"] a,
+.block-editor-block-list__block [class*="shelfgrid-checkout-"] button,
+.block-editor-block-list__block [class*="shelfgrid-checkout-"] input,
+.block-editor-block-list__block [class*="shelfgrid-checkout-"] select,
+.block-editor-block-list__block [class*="shelfgrid-checkout-"] textarea { pointer-events: none; }
+.block-editor-block-list__block .shelfgrid-cos--fold-always .shelfgrid-cos__panel { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-checkout-fields * { transition: none !important; }
+}

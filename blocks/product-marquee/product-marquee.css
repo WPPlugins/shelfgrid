@@ -1,0 +1,64 @@
+/*
+ * Product Marquee: behaviour and structure only. Every colour, size, spacing and the band's tilt
+ * and speed are Style tab control defaults in block.php (written per block into the post CSS).
+ * Don't add a look here: give it a control with a default. No rule here may set a value a control
+ * owns (a stronger rule would beat the user's setting).
+ *
+ * Kept here: the band snapping open (scaleY) and running (keyframes), the add to cart's fill
+ * sweeping in from the left, the hard-shadow hover's stacking, positioning and motion.
+ */
+
+/* ---- Card: its own stacking context; the hovered card sits above its neighbours ---- */
+.shelfgrid-marquee { isolation: isolate; transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; }
+@media (hover: hover) {
+	.shelfgrid-marquee:hover { z-index: 2; }
+}
+.shelfgrid-marquee__top { position: relative; }
+.shelfgrid-marquee .shelfgrid-kc__media img { transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+
+/* ---- The band: snaps open (scaleY, the Tilt control) and runs while hovered ---- */
+.shelfgrid-marquee__band {
+	position: absolute; z-index: 2; top: 50%; overflow: hidden; white-space: nowrap; pointer-events: none;
+	transform-origin: center; transition: transform .4s cubic-bezier(.2, .9, .25, 1.15);
+}
+.shelfgrid-marquee__track {
+	animation-name: shelfgrid-marquee; animation-timing-function: linear; animation-iteration-count: infinite; animation-play-state: paused;
+}
+.shelfgrid-marquee__track span { display: inline-flex; align-items: center; padding: 0 .5em; }
+.shelfgrid-marquee__track span::after { content: "\2726"; margin-left: 1em; font-size: .6em; line-height: 1; }
+@keyframes shelfgrid-marquee {
+	from { transform: translateX(0); }
+	to { transform: translateX(-50%); }
+}
+@media (hover: hover) {
+	.shelfgrid-marquee:hover .shelfgrid-marquee__track { animation-play-state: running; }
+}
+
+/* Icon stack: tooltips open to the left. */
+.shelfgrid-marquee__icons { position: absolute; z-index: 3; flex-direction: column; }
+@media (hover: hover) {
+	.shelfgrid-marquee .shelfgrid-marquee__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-marquee .shelfgrid-marquee__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* ---- Body: category + price tag row, title, full-width cart at the bottom ---- */
+.shelfgrid-marquee__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-marquee__row { align-items: center; justify-content: space-between; }
+
+/* Add to cart: full width, the Fill colour sweeps in from the left on hover / keyboard focus. */
+.shelfgrid-marquee .shelfgrid-kc__cart--pill {
+	position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; margin: auto 0 0; white-space: nowrap;
+}
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-marquee .shelfgrid-kc__cart.shelfgrid-kc__cart--pill { display: flex; }
+.shelfgrid-marquee .shelfgrid-kc__cart--pill::before { content: ""; position: absolute; z-index: -1; inset: 0; transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.shelfgrid-marquee .shelfgrid-kc__cart--pill:hover::before,
+.shelfgrid-marquee .shelfgrid-kc__cart--pill:focus-visible::before { transform: scaleX(1); }
+
+/* Reduced motion: the band still opens, but stands still; the card doesn't move (one class
+   stronger than the Hover Lift control). */
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-marquee__track { animation: none; }
+	.shelfgrid-product-marquee .shelfgrid-marquee.shelfgrid-kc,
+	.shelfgrid-product-marquee .shelfgrid-marquee.shelfgrid-kc:hover { transform: none; }
+}

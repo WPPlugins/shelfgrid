@@ -1,0 +1,38 @@
+/*
+ * Product List: behaviour and structure only. Every colour, size, spacing and font of the
+ * WoodMart small-card look is a Style tab control default in block.php (written per block into
+ * the post CSS). Don't add a look here: give it a control with a default. No rule here may set a
+ * value a control owns (a stronger rule would beat the user's setting); narrow screens use the
+ * controls' tablet / mobile values. Loaded after card-kit.css / carousel.css (grid / carousel,
+ * arrows, dots, category filter, pagination).
+ */
+
+.shelfgrid-product-list *,
+.shelfgrid-product-list *::before,
+.shelfgrid-product-list *::after { box-sizing: border-box; }
+
+/* ---- Card: image beside the text ------------------------------------- */
+.shelfgrid-pl { height: 100%; transition: background-color .25s, border-color .25s, box-shadow .25s; }
+
+.shelfgrid-pl__thumb { display: block; flex: none; overflow: hidden; aspect-ratio: 1 / 1; }
+.shelfgrid-product-list .shelfgrid-pl__thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+
+.shelfgrid-pl__body { flex-direction: column; flex: 1 1 auto; min-width: 0; }
+
+/* Title: no theme heading spacing; the link is clamped to Line Clamp lines. */
+.shelfgrid-product-list .shelfgrid-pl__title { padding: 0; }
+.shelfgrid-product-list .shelfgrid-pl__title a { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; text-decoration: none; transition: color .25s; }
+
+/* Stars: the "on" row is clipped to the average. */
+.shelfgrid-pl__rating { position: relative; align-self: flex-start; line-height: 0; }
+.shelfgrid-pl__stars-on { position: absolute; top: 0; left: 0; overflow: hidden; white-space: nowrap; }
+.shelfgrid-pl__rating svg { flex: none; }
+
+/* Price: WooCommerce's ins / del without theme highlights. */
+.shelfgrid-product-list .shelfgrid-pl__price { display: block; }
+.shelfgrid-product-list .shelfgrid-pl__price ins { background: none; text-decoration: none; font-weight: inherit; }
+.shelfgrid-product-list .shelfgrid-pl__price del { background: none; opacity: 1; text-decoration: line-through; }
+.shelfgrid-pl__price .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Editor preview: links don't navigate. */
+.block-editor-block-list__block .shelfgrid-product-list a { pointer-events: none; }

@@ -1,0 +1,150 @@
+/* ------------------------------------------------------------------ */
+/* Arch Slider (Paranoia)                                               */
+/* Behaviour and structure only: height, arch size / position / shape, */
+/* image shade, pill size / position / radius / label and item layout  */
+/* are control defaults written per block into the post CSS, so no     */
+/* rule here may set a value a control owns.                           */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-arch { position: relative; box-sizing: border-box; }
+.shelfgrid-ps-arch *, .shelfgrid-ps-arch *::before, .shelfgrid-ps-arch *::after { box-sizing: border-box; }
+.shelfgrid-pas {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+
+/* Image stacks: arch + pills */
+.shelfgrid-pas__arch {
+	position: absolute;
+	z-index: 1;
+	left: 50%;
+	bottom: 0;
+	transform: translateX(-50%);
+	overflow: hidden;
+}
+.shelfgrid-pas__img {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	visibility: hidden;
+	z-index: 0;
+}
+.shelfgrid-pas__img.is-current { visibility: visible; z-index: 2; }
+.shelfgrid-pas__img.is-under { visibility: visible; z-index: 1; }
+.shelfgrid-pas__img-inner {
+	position: absolute;
+	inset: 0;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+.shelfgrid-pas__arch .shelfgrid-pas__img-inner::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.shelfgrid-pas__pill {
+	position: absolute;
+	z-index: 4;
+	transform: translateY(-50%);
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.shelfgrid-pas__pill-imgs {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	transition: opacity 0.25s ease;
+}
+.shelfgrid-pas__pill-label {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 2;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translate(-50%, -50%) scale(0);
+	transition: opacity 0.3s ease, transform 0.3s ease;
+	pointer-events: none;
+}
+.shelfgrid-pas__pill:hover .shelfgrid-pas__pill-label,
+.shelfgrid-pas__pill:focus-visible .shelfgrid-pas__pill-label { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* Content: one item at a time over the whole frame */
+.shelfgrid-pas__content {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	pointer-events: none;
+}
+.shelfgrid-pas__meta {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+}
+.shelfgrid-pas__meta.is-current,
+.shelfgrid-pas__meta.is-leaving { visibility: visible; }
+.shelfgrid-pas:not(.is-ready) .shelfgrid-pas__meta:first-child { visibility: visible; }
+.shelfgrid-ps-arch-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-arch-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	pointer-events: auto;
+}
+:where(.shelfgrid-ps-arch-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-pas .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-pas .shelfgrid-layer { opacity: 1; }
+}
+
+/* Editor canvas: one item at a time, with its image behind the content (height from the Height control). */
+.editor-styles-wrapper .shelfgrid-nested--ps-arch { position: relative; overflow: hidden; background: #2a140c; }
+.editor-styles-wrapper .shelfgrid-nested--ps-arch > .shelfgrid-ps-arch-item {
+	max-width: none;
+	margin: 0;
+	background-size: cover;
+	background-position: center;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-arch > .shelfgrid-ps-arch-item.is-nested-inactive { display: none !important; }
+
+/* Slider Buttons: "expand" variant (a circle that widens behind the text). Padding, circle size,
+   hover reach and icon slide are the Buttons block's Expanding Circle controls. */
+.shelfgrid-ps-btn--expand {
+	position: relative;
+	z-index: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--shelfgrid-ps-btn-fg, currentColor);
+	box-shadow: none;
+}
+.shelfgrid-ps-btn--expand::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 50%;
+	left: 0;
+	background: var(--shelfgrid-ps-btn-bg, var(--shelfgrid-ps-accent));
+	transform: translateY(-50%);
+	transition: width 0.3s ease;
+}
+.shelfgrid-ps-btn--expand:hover,
+.shelfgrid-ps-btn--expand:focus-visible { transform: none; color: var(--shelfgrid-ps-btn-fg-hover, var(--shelfgrid-ps-btn-fg, currentColor)); }
+.shelfgrid-ps-btn--expand:active { transform: scale(0.96); }
+

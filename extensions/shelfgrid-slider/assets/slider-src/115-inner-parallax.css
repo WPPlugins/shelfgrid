@@ -1,0 +1,47 @@
+/* ------------------------------------------------------------------ */
+/* Inner parallax (Archin) + vertical fraction                         */
+/* ------------------------------------------------------------------ */
+
+:where(.shelfgrid-ps-has-shift) { translate: var(--shelfgrid-ps-sx, 0px) var(--shelfgrid-ps-sy, 0px); }
+.shelfgrid-ps--inner-plx .shelfgrid-ps-bg { will-change: translate; }
+.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__fraction {
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+}
+.shelfgrid-ps-nav-pag--dir-column .shelfgrid-ps-nav-pag__sep { font-size: 0.5em; }
+
+
+/* Slider Pagination: Circles (Gymex) - a dot in a ring; the active ring shows */
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	width: var(--shelfgrid-ps-np-ring, 33px);
+	height: var(--shelfgrid-ps-np-ring, 33px);
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: inset 0 0 0 1px transparent;
+	transform: none;
+	transition: box-shadow 0.5s ease;
+}
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: var(--shelfgrid-ps-np-size, 12px);
+	height: var(--shelfgrid-ps-np-size, 12px);
+	border-radius: 50%;
+	background: var(--shelfgrid-ps-np-color, rgba(255, 255, 255, 0.5));
+	transform: translate(-50%, -50%);
+	transition: background-color 0.5s ease;
+}
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item.is-active,
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item:hover {
+	background: transparent;
+	transform: none;
+	box-shadow: inset 0 0 0 1px var(--shelfgrid-ps-np-ring-c, var(--shelfgrid-ps-np-active, #fff));
+}
+.shelfgrid-ps-nav-pag--circles .shelfgrid-ps-nav-pag__item.is-active::before { background: var(--shelfgrid-ps-np-active, #fff); }
+
+

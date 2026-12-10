@@ -1,0 +1,34 @@
+/* ------------------------------------------------------------------ */
+/* Arrow hover: skewed swipe + icon spin (Fiestar)                      */
+/* ------------------------------------------------------------------ */
+
+/* The swipe colour is the Hover Background control; the button keeps its normal
+   background, border and (unless a Hover Icon Color is set) icon colour. */
+
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow {
+	overflow: hidden;
+	isolation: isolate;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 0;
+	left: -60%;
+	width: 0;
+	height: 100%;
+	transform: skewX(45deg);
+	transition: width 0.3s ease;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow:hover:not(:disabled)::before {
+	width: 400%;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow svg {
+	transform: rotate(-360deg);
+	transition: transform 0.3s ease;
+}
+.shelfgrid-ps--arrow-fx-swipe .shelfgrid-ps-arrows .splide__arrow:hover svg {
+	transform: rotate(0deg);
+}
+
+/* The Heading pill presets (Norebro / Fiestar tags) are written by the Heading block's Style preset. */

@@ -1,0 +1,168 @@
+/* ------------------------------------------------------------------ */
+/* Pop-out Slider (Framed "Wedding")                                     */
+/* D = one step, E = easing. 0→D the old frame grows and its backdrop    */
+/* un-blurs; D→2D the backdrops slide across; 2D→4D the new frame pops   */
+/* out and its backdrop blurs; 3D→4D the new content fades in.           */
+/* Behaviour and structure only: height, frame scale and shadow, the    */
+/* next link and item layout are control defaults written per block into */
+/* the post CSS, so no rule here may set a value a control owns. The     */
+/* Step / Easing / Blur / Background Color controls write --shelfgrid-   */
+/* ppo-d / -e / -blur / -bg: popout.js copies them to the page-body      */
+/* layer, which sits outside the block.                                  */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ppo {
+	position: relative;
+	overflow: hidden;
+	background: var(--shelfgrid-ppo-bg);
+	outline: none;
+}
+.shelfgrid-ppo__slide {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+.shelfgrid-ppo__slide.is-leaving { z-index: 1; }
+.shelfgrid-ppo__slide.is-active { z-index: 2; }
+.shelfgrid-ppo__wrap {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	transform: translateX(100%);
+	transition: transform var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e) var(--shelfgrid-ppo-d);
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__wrap { transform: none; }
+.shelfgrid-ppo__slide.is-leaving .shelfgrid-ppo__wrap {
+	animation: shelfgrid-ppo-out calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) var(--shelfgrid-ppo-d) both;
+}
+@keyframes shelfgrid-ppo-out {
+	0% { transform: none; opacity: 1; }
+	50% { transform: translateX(-100%); opacity: 1; }
+	51% { transform: translateX(-100%); opacity: 0; }
+	52% { transform: translateX(100%); opacity: 0; }
+	100% { transform: translateX(100%); opacity: 1; }
+}
+.shelfgrid-ppo__back {
+	position: absolute;
+	inset: 0;
+	background-color: var(--shelfgrid-ppo-bg);
+	background-position: center;
+	background-size: cover;
+	filter: blur(0);
+	transition: filter var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e);
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__back {
+	filter: blur(var(--shelfgrid-ppo-blur));
+	transition: filter calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) calc(var(--shelfgrid-ppo-d) * 2);
+}
+.shelfgrid-ppo__inner {
+	position: absolute;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+	opacity: 0;
+	box-shadow: 0 3vh 3vh rgba(0, 0, 0, 0);
+	transition: transform var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e), box-shadow var(--shelfgrid-ppo-d) var(--shelfgrid-ppo-e), opacity var(--shelfgrid-ppo-d) step-end;
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__inner {
+	opacity: 1;
+	pointer-events: auto;
+	transition: transform calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) calc(var(--shelfgrid-ppo-d) * 2), box-shadow calc(var(--shelfgrid-ppo-d) * 2) var(--shelfgrid-ppo-e) calc(var(--shelfgrid-ppo-d) * 2), opacity 1ms step-end calc(var(--shelfgrid-ppo-d) * 2);
+}
+.shelfgrid-ps-popout-item,
+.shelfgrid-ppo__next {
+	opacity: 0;
+	transition: opacity var(--shelfgrid-ppo-d);
+}
+.shelfgrid-ppo__slide.is-active .shelfgrid-ps-popout-item,
+.shelfgrid-ppo__slide.is-active .shelfgrid-ppo__next {
+	opacity: 1;
+	transition-delay: calc(var(--shelfgrid-ppo-d) * 3);
+}
+.shelfgrid-ps-popout-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+}
+:where(.shelfgrid-ps-popout-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+:where(.shelfgrid-ps-popout-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+.shelfgrid-ps-js .shelfgrid-ppo .shelfgrid-layer { opacity: 0; }
+
+/* "next" link: text, a line and a chevron that stretch on hover. */
+.shelfgrid-ppo__next {
+	position: absolute;
+	z-index: 3;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.shelfgrid-ppo__next::after {
+	content: "";
+	position: absolute;
+	top: 55%;
+	left: 2.65em;
+	width: 3.97em;
+	height: 1px;
+	background: currentColor;
+	transform: translateY(-50%);
+	transform-origin: 0 50%;
+	transition: transform 900ms var(--shelfgrid-ppo-e);
+}
+.shelfgrid-ppo__next::before {
+	content: "";
+	position: absolute;
+	top: 57%;
+	left: 6.6em;
+	width: 0.44em;
+	height: 0.44em;
+	border-top: 1px solid currentColor;
+	border-right: 1px solid currentColor;
+	transform: translateY(-50%) rotate(45deg);
+	transition: transform 900ms var(--shelfgrid-ppo-e);
+}
+.shelfgrid-ppo__next:hover::after,
+.shelfgrid-ppo__next:focus-visible::after { transform: translateY(-50%) scaleX(1.5); transition-duration: 1200ms; }
+.shelfgrid-ppo__next:hover::before,
+.shelfgrid-ppo__next:focus-visible::before { transform: translateX(1.98em) translateY(-50%) rotate(45deg); transition-duration: 1200ms; }
+.shelfgrid-ppo__next:focus-visible { outline: 1px dashed currentColor; outline-offset: 4px; }
+
+/* Page-body backdrop: a fixed layer behind the page, same classes. */
+.shelfgrid-ppo-body {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	background: var(--shelfgrid-ppo-bg);
+	pointer-events: none;
+}
+html.shelfgrid-ppo-has-body,
+html.shelfgrid-ppo-has-body body { background: transparent !important; }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ppo, .shelfgrid-ppo-body { --shelfgrid-ppo-d: 1ms !important; }
+}
+
+/* Editor canvas: one item at a time over its image (height from the Height control). */
+.editor-styles-wrapper .shelfgrid-nested--ps-popout { position: relative; overflow: hidden; background: var(--shelfgrid-ppo-bg, #777); }
+.editor-styles-wrapper .shelfgrid-nested--ps-popout > .shelfgrid-ps-popout-item {
+	max-width: none;
+	margin: 0;
+	opacity: 1;
+	background-size: cover;
+	background-position: center;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-popout > .shelfgrid-ps-popout-item.is-nested-inactive { display: none !important; }
+
+

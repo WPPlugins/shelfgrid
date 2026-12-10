@@ -1,0 +1,23 @@
+/* ------------------------------------------------------------------ */
+/* Panorama 3D carousel                                                */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps--panorama .splide__track {
+	/* perspective: the Perspective control, scaled with the card width by slider.js */
+	/* Edge cards swing forward and grow taller than the track: clip sideways only. */
+	overflow: hidden;
+	overflow: clip visible;
+}
+.shelfgrid-ps--panorama .splide__list {
+	transform-style: preserve-3d;
+}
+.shelfgrid-ps--panorama .splide__slide {
+	transform-style: preserve-3d;
+}
+/* The slide inside each Splide item is what bends (the item itself stays flat for Splide's maths). */
+.shelfgrid-ps--panorama .splide__slide > .shelfgrid-prime-slide {
+	backface-visibility: hidden;
+	transform-origin: center center;
+	will-change: transform;
+}
+

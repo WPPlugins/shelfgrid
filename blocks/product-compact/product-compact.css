@@ -1,0 +1,111 @@
+/*
+ * Product Grid (wpopal Zentrax "zentrax-products"): behaviour and structure only. Every colour,
+ * size, spacing, font, radius and shadow of the look is a Style tab control default in block.php
+ * (written per block into the post CSS). Don't add a look here: give it a control with a default.
+ *
+ * Kept here: the grid / card / body flex structure, the photo stack, the hover reveals of the icon
+ * column, the tooltips and the cart bar (always shown on touch screens), the star mask and motion
+ * timing. No rule here may set a value a control owns (a stronger rule would beat the user's
+ * setting); narrow screens use the controls' tablet / mobile values instead.
+ */
+
+/* Card */
+.shelfgrid-product-compact .shelfgrid-product-compact__card { position: relative; flex-direction: column; min-width: 0; height: 100%; box-sizing: border-box; overflow: hidden; transition: box-shadow .35s ease-in-out; }
+
+/* Photo, with the second image fading in on hover (its zoom is Image > Second Image Zoom). */
+.shelfgrid-product-compact .shelfgrid-product-compact__media { position: relative; overflow: hidden; }
+.shelfgrid-product-compact .shelfgrid-product-compact__media-link { position: absolute; inset: 0; display: block; }
+.shelfgrid-product-compact .shelfgrid-product-compact__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; margin: 0; transition: opacity .5s ease, transform 1.2s cubic-bezier(.19, 1, .22, 1); }
+.shelfgrid-product-compact .shelfgrid-product-compact__img.is-hover { opacity: 0; }
+.shelfgrid-product-compact .has-hover-image:hover .shelfgrid-product-compact__img:not(.is-hover) { opacity: 0; }
+.shelfgrid-product-compact .has-hover-image:hover .shelfgrid-product-compact__img.is-hover { opacity: 1; }
+
+/* Labels */
+.shelfgrid-product-compact .shelfgrid-product-compact__labels { position: absolute; z-index: 2; flex-wrap: wrap; align-items: center; pointer-events: none; }
+.shelfgrid-product-compact .shelfgrid-product-compact__label { align-items: center; justify-content: center; white-space: nowrap; }
+
+/* Quick View / Compare / Wishlist: hidden until the card is hovered or focused (the hidden
+ * state's offset and timing are Content > Card > Icon Buttons Reveal). */
+.shelfgrid-product-compact .shelfgrid-product-compact__actions { position: absolute; z-index: 4; flex-direction: column; opacity: 0; }
+.shelfgrid-product-compact .shelfgrid-product-compact__card:hover .shelfgrid-product-compact__actions,
+.shelfgrid-product-compact .shelfgrid-product-compact__card:focus-within .shelfgrid-product-compact__actions { opacity: 1; transform: none; }
+.shelfgrid-product-compact .shelfgrid-product-compact__action,
+.shelfgrid-product-compact .shelfgrid-product-compact__cart { position: relative; align-items: center; justify-content: center; margin: 0; padding: 0; box-sizing: border-box; cursor: pointer; text-decoration: none; transition: color .3s ease-in-out, background-color .3s ease-in-out, border-color .3s ease-in-out; }
+.shelfgrid-product-compact .shelfgrid-product-compact__icon { display: block; flex: none; }
+/* Tooltip to the left of each icon button (its look: Icon Buttons > Tooltip). */
+.shelfgrid-product-compact .shelfgrid-product-compact__action::after {
+	content: attr(data-tip);
+	position: absolute;
+	top: 50%;
+	white-space: nowrap;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transform: translate(6px, -50%);
+	transition: opacity .25s, transform .25s, visibility .25s;
+}
+.shelfgrid-product-compact .shelfgrid-product-compact__action:hover::after,
+.shelfgrid-product-compact .shelfgrid-product-compact__action:focus-visible::after { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+
+/* Text */
+.shelfgrid-product-compact .shelfgrid-product-compact__body { flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.shelfgrid-product-compact .shelfgrid-product-compact__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; }
+.shelfgrid-product-compact .shelfgrid-product-compact__title a { color: inherit; text-decoration: none; transition: color .3s; }
+
+/* Rating: five stars from one mask; the filled part's width is the product's rating. */
+.shelfgrid-product-compact .shelfgrid-product-compact__rating { align-items: center; }
+.shelfgrid-product-compact .shelfgrid-product-compact__stars {
+	--shelfgrid-pg-star-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath d='M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z'/%3E%3C/svg%3E");
+	position: relative;
+	display: block;
+	width: 66px; /* 5 stars: each tile is 13.5px (12px star + 1.5px gap), the last gap trimmed */
+	height: 12px;
+	-webkit-mask: var(--shelfgrid-pg-star-svg) 0 0 / 13.5px 12px repeat-x;
+	mask: var(--shelfgrid-pg-star-svg) 0 0 / 13.5px 12px repeat-x;
+}
+.shelfgrid-product-compact .shelfgrid-product-compact__stars::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--shelfgrid-pg-rating, 0%); }
+
+/* Price: sale price first, then the old one. */
+.shelfgrid-product-compact .shelfgrid-product-compact__price { flex-wrap: wrap; align-items: baseline; }
+.shelfgrid-product-compact .shelfgrid-product-compact__price del { order: 2; opacity: 1; text-decoration: line-through; }
+.shelfgrid-product-compact .shelfgrid-product-compact__price ins { order: 1; text-decoration: none; }
+.shelfgrid-product-compact .shelfgrid-product-compact__price .screen-reader-text,
+.shelfgrid-product-compact .shelfgrid-product-compact__swatch .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Swatches + add to cart (the dot colour is the term's colour, set inline). */
+.shelfgrid-product-compact .shelfgrid-product-compact__foot { align-items: flex-end; justify-content: space-between; margin-top: auto; }
+.shelfgrid-product-compact .shelfgrid-product-compact__swatches { flex-wrap: wrap; align-items: center; min-width: 0; }
+.shelfgrid-product-compact .shelfgrid-product-compact__swatch { align-items: center; justify-content: center; box-sizing: border-box; border: 2px solid transparent; border-radius: 50%; }
+.shelfgrid-product-compact .shelfgrid-product-compact__swatch > span:first-child { display: block; box-sizing: border-box; border-radius: 50%; background: var(--shelfgrid-pg-swatch); }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart { flex: none; margin-left: auto; }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart.loading { opacity: .6; pointer-events: none; }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart.added::after { content: ""; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; }
+.shelfgrid-product-compact .added_to_cart { display: none; }
+
+/* Cart bar over the photo (cart_position = bar, the Waven card): slides up from the photo foot on
+ * hover or keyboard focus. It stays focusable while hidden (no visibility: hidden) so :focus-within
+ * can reveal it, but lets clicks through to the photo until it is shown. */
+.shelfgrid-product-compact .shelfgrid-product-compact__cart-bar { position: absolute; right: 0; bottom: 0; left: 0; z-index: 3; box-sizing: border-box; opacity: 0; transform: translateY(100%); pointer-events: none; transition: opacity .3s linear, transform .3s linear; }
+.shelfgrid-product-compact .shelfgrid-product-compact__card:hover .shelfgrid-product-compact__cart-bar,
+.shelfgrid-product-compact .shelfgrid-product-compact__card:focus-within .shelfgrid-product-compact__cart-bar { opacity: 1; transform: none; pointer-events: auto; }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart.is-bar { justify-content: space-between; width: 100%; margin: 0; }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart.is-bar .shelfgrid-product-compact__icon { transition: transform .3s ease; }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart.is-bar:hover .shelfgrid-product-compact__icon,
+.shelfgrid-product-compact .shelfgrid-product-compact__cart.is-bar:focus-visible .shelfgrid-product-compact__icon { transform: translateX(4px); }
+.shelfgrid-product-compact .shelfgrid-product-compact__cart.is-bar.added::after { top: 8px; right: 8px; }
+
+.shelfgrid-product-compact .shelfgrid-product-compact__empty { margin: 0; }
+
+/* One class stronger than the Icon Buttons Reveal control, which sets the hidden offset and timing. */
+@media (hover: none) {
+	.shelfgrid-gb.shelfgrid-product-compact .shelfgrid-product-compact__actions,
+	.shelfgrid-gb.shelfgrid-product-compact .shelfgrid-product-compact__cart-bar { opacity: 1; transform: none; pointer-events: auto; }
+	.shelfgrid-product-compact .shelfgrid-product-compact__action::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-gb.shelfgrid-product-compact .shelfgrid-product-compact__img,
+	.shelfgrid-gb.shelfgrid-product-compact .shelfgrid-product-compact__actions,
+	.shelfgrid-gb.shelfgrid-product-compact .shelfgrid-product-compact__cart-bar,
+	.shelfgrid-gb.shelfgrid-product-compact .shelfgrid-product-compact__card { transition: none; }
+}

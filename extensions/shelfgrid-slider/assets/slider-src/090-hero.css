@@ -1,0 +1,147 @@
+/* ------------------------------------------------------------------ */
+/* Hero Grow Slider (Avatar)                                            */
+/* Behaviour and structure only: every look (height, radius, thumbnail */
+/* size, gap and shadow, rail position, next button, item padding,     */
+/* overlay, fallback) is a control default written per block into the  */
+/* post CSS, so no rule here may set a value a control owns. The       */
+/* Motion controls write --shelfgrid-phs-dur / -ease (hero.js reads    */
+/* the duration) and Corner Radius writes --shelfgrid-phs-radius for   */
+/* hero.js and the editor canvas.                                      */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-hero {
+	position: relative;
+	box-sizing: border-box;
+}
+.shelfgrid-ps-hero *,
+.shelfgrid-ps-hero *::before,
+.shelfgrid-ps-hero *::after {
+	box-sizing: border-box;
+}
+.shelfgrid-phs {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+.shelfgrid-phs__stage {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+.shelfgrid-phs__item {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	visibility: hidden;
+	z-index: 0;
+	transition:
+		top var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		left var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		width var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		height var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		border-radius var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		opacity var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease),
+		transform var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease);
+}
+.shelfgrid-phs__item.is-current { visibility: visible; z-index: 1; }
+.shelfgrid-phs__item.is-entering { visibility: visible; z-index: 3; }
+.shelfgrid-phs__item.is-leaving { visibility: visible; z-index: 2; opacity: 0; transform: scale(1.5); }
+.shelfgrid-phs:not(.is-ready) .shelfgrid-phs__item:first-child { visibility: visible; }
+
+/* The item: image (or fallback gradient) fills it, overlay on top, content above. */
+.shelfgrid-ps-hero-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 100%;
+	background-size: cover;
+	background-repeat: no-repeat;
+	isolation: isolate;
+}
+.shelfgrid-ps-hero-item::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+/* Zero specificity so a layer's own Max Width / Position controls win. */
+:where(.shelfgrid-ps-hero-item) > * {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+.shelfgrid-ps-hero-item > :is(.shelfgrid-ps-image, .wp-block-image, figure, img) { width: auto; }
+:where(.shelfgrid-ps-hero-item) :where(h1, h2, h3, h4, h5, h6, p, li):where(:not(.has-text-color)) { color: inherit; }
+
+/* Layers hidden until they animate (JS on). */
+.shelfgrid-ps-js .shelfgrid-phs .shelfgrid-layer { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-ps-js .shelfgrid-phs .shelfgrid-layer { opacity: 1; }
+}
+
+/* Rail: next button + thumbnail strip */
+.shelfgrid-phs__rail {
+	position: absolute;
+	z-index: 5;
+	right: 0;
+	transform: translateY(-50%);
+	align-items: center;
+	pointer-events: none;
+}
+.shelfgrid-phs__rail > * { pointer-events: auto; }
+.shelfgrid-phs__next {
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.shelfgrid-phs__thumbs {
+	position: relative;
+	flex: 1 1 auto;
+	overflow: hidden;
+}
+.shelfgrid-phs__thumb {
+	position: absolute;
+	top: 0;
+	left: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	background: none;
+	cursor: pointer;
+	transition: transform var(--shelfgrid-phs-dur) var(--shelfgrid-phs-ease), opacity 0.4s ease;
+}
+.shelfgrid-phs__thumb.is-hidden { opacity: 0; pointer-events: none; }
+.shelfgrid-phs__thumb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.shelfgrid-phs__thumb-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.5s ease;
+}
+.shelfgrid-phs__thumb:hover .shelfgrid-phs__thumb-img { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+	.shelfgrid-phs__item, .shelfgrid-phs__thumb { transition: none; }
+}
+
+/* Editor canvas: one item at a time (its height comes from the Height control). */
+.editor-styles-wrapper .shelfgrid-nested--ps-hero > .shelfgrid-ps-hero-item {
+	border-radius: var(--shelfgrid-phs-radius);
+	max-width: none;
+	margin: 0;
+}
+.editor-styles-wrapper .shelfgrid-nested--ps-hero > .shelfgrid-ps-hero-item.is-nested-inactive { display: none !important; }

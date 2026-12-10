@@ -1,0 +1,88 @@
+/* ------------------------------------------------------------------ */
+/* Slider Prev · Dots · Next (Kimono): behaviour and structure only.   */
+/* Colours, sizes, spacing and type are Style-tab control defaults     */
+/* written per block (blocks/navbar/block.php); no rule here may set a */
+/* value a control owns. The dot style presets (plain / number) stay.  */
+/* ------------------------------------------------------------------ */
+
+.shelfgrid-ps-navbar {
+	align-items: center;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow {
+	width: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow:hover:not(:disabled),
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow:focus-visible {
+	background: transparent;
+	border-color: transparent;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-arrow svg { fill: currentColor; }
+.shelfgrid-ps-navbar__line {
+	flex-grow: 0;
+	flex-shrink: 0;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-navbar__dots {
+	flex-wrap: nowrap;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-pag__item {
+	position: relative;
+	border-style: solid;
+	border-color: transparent;
+	border-radius: 50%;
+	background: transparent;
+	transform: none;
+	transition: border-color 0.4s ease, transform 0.4s ease;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-pag__item::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	border-radius: 50%;
+	translate: -50% -50%;
+	transition: background-color 0.4s ease;
+}
+.shelfgrid-ps-navbar .shelfgrid-ps-nav-pag__item.is-active { background: transparent; }
+/* Dot style presets */
+.shelfgrid-ps-navbar--dots-plain .shelfgrid-ps-nav-pag__item.is-active { border-color: transparent; }
+.shelfgrid-ps-navbar--dots-plain .shelfgrid-ps-nav-pag__item:not(.is-active)::before { opacity: 0.45; }
+.shelfgrid-ps-navbar--dots-number .shelfgrid-ps-nav-pag__item { width: auto; height: auto; padding: 4px 6px; border: 0; border-radius: 0; opacity: 0.55; }
+.shelfgrid-ps-navbar--dots-number .shelfgrid-ps-nav-pag__item::before { content: none; }
+.shelfgrid-ps-navbar--dots-number .shelfgrid-ps-nav-pag__item.is-active { opacity: 1; }
+
+/* Ken Burns: Settle (Wox) - waits zoomed in, eases back to 1 once the slide is active. */
+.shelfgrid-ps-kb--settle > .shelfgrid-ps-bg { transform: scale(var(--shelfgrid-ps-kb-from, 1.15)); }
+.splide__slide.is-active > .shelfgrid-ps-kb--settle > .shelfgrid-ps-bg,
+.is-nested-active.shelfgrid-ps-kb--settle > .shelfgrid-ps-bg {
+	animation: shelfgrid-ps-kb-settle var(--shelfgrid-ps-kb-dur, 2s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--shelfgrid-ps-kb-delay, 0s) both;
+}
+@keyframes shelfgrid-ps-kb-settle { from { transform: scale(var(--shelfgrid-ps-kb-from, 1.15)); } to { transform: scale(1); } }
+.splide__slide.is-active > [class*="shelfgrid-ps-kb--"] > .shelfgrid-ps-bg { animation-delay: var(--shelfgrid-ps-kb-delay, 0s); }
+
+/* Slider Arrows: play / pause with a progress ring (Wox). */
+.shelfgrid-ps-nav-arrow--play { position: relative; }
+.shelfgrid-ps-nav-arrow--play[hidden] { display: none; }
+.shelfgrid-ps-nav-ring {
+	position: absolute;
+	inset: -1px;
+	width: calc(100% + 2px) !important;
+	height: calc(100% + 2px) !important;
+	transform: rotate(-90deg) !important;
+	pointer-events: none;
+}
+.shelfgrid-ps-nav-ring circle { fill: none; }
+.shelfgrid-ps-nav-ring__fill {
+	stroke-dasharray: 100;
+	stroke-dashoffset: 100;
+}
+.shelfgrid-ps-nav-arrow--play .shelfgrid-ps-nav-play__play,
+.shelfgrid-ps-nav-arrow--play.is-paused .shelfgrid-ps-nav-play__pause { display: none; }
+.shelfgrid-ps-nav-arrow--play.is-paused .shelfgrid-ps-nav-play__play { display: block; }
+.shelfgrid-ps-nav-arrow--play:hover:not(:disabled) svg.shelfgrid-ps-nav-ring { transform: rotate(-90deg) !important; }
+
+

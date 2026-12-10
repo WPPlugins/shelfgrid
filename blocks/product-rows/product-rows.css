@@ -1,0 +1,41 @@
+/*
+ * Product Rows: behaviour and structure only. Every colour, size, spacing and the column template
+ * are Style tab control defaults in block.php (written per block into the post CSS). Don't add a
+ * look here: give it a control with a default. No rule here may set a value a control owns (a
+ * stronger rule would beat the user's setting); phones use the controls' mobile values (General >
+ * Buy Box Under moves the buy box under the details).
+ */
+
+.shelfgrid-rows { transition: border-color .2s, box-shadow .25s; }
+.shelfgrid-rows__grid { align-items: start; }
+
+.shelfgrid-rows__photo { position: relative; }
+
+.shelfgrid-rows__info { flex-direction: column; align-items: flex-start; min-width: 0; }
+.shelfgrid-rows__rating { align-items: center; }
+.shelfgrid-rows__rating a { text-decoration: none; }
+.shelfgrid-rows__rating a:hover { text-decoration: underline; }
+
+/* Key attributes as a labelled bullet list ("Material: Merino wool"). */
+.shelfgrid-rows .shelfgrid-kc__specs { width: 100%; }
+.shelfgrid-rows .shelfgrid-kc__specs > div { position: relative; display: block; }
+.shelfgrid-rows .shelfgrid-kc__specs > div::before { content: ""; position: absolute; top: .6em; left: -12px; width: 4px; height: 4px; border-radius: 50%; }
+.shelfgrid-rows .shelfgrid-kc__specs dt,
+.shelfgrid-rows .shelfgrid-kc__specs dd { display: inline; overflow: visible; white-space: normal; }
+.shelfgrid-rows .shelfgrid-kc__specs dt::after { content: ": "; }
+
+/* Buy box: one scannable column, the action at the same place in every row. */
+.shelfgrid-rows__buy { flex-direction: column; align-items: stretch; }
+.shelfgrid-rows .shelfgrid-kc__save { align-self: flex-start; }
+.shelfgrid-rows .shelfgrid-kc__cart--pill { display: flex; align-items: center; justify-content: center; border: 0; box-shadow: none; transition: background-color .2s; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-rows .shelfgrid-kc__cart.shelfgrid-kc__cart--pill { display: flex; }
+
+/* Quick view as a text link (no button look, no tooltip); heart and compare beside it. */
+.shelfgrid-rows__tools { flex-wrap: wrap; align-items: center; }
+.shelfgrid-rows .shelfgrid-rows__tools .shelfgrid-kc__qv { width: auto; height: auto; border-radius: 0; }
+.shelfgrid-rows .shelfgrid-rows__tools .shelfgrid-kc__qv,
+.shelfgrid-rows .shelfgrid-rows__tools .shelfgrid-kc__qv:hover,
+.shelfgrid-rows .shelfgrid-rows__tools .shelfgrid-kc__qv:focus { background: transparent; }
+.shelfgrid-rows .shelfgrid-rows__tools .shelfgrid-kc__qv:hover { text-decoration: underline; }
+.shelfgrid-rows .shelfgrid-rows__tools .shelfgrid-kc__qv[data-tip]::after { display: none; }

@@ -1,0 +1,47 @@
+/*
+ * Product Tag: behaviour and structure only. Every colour, size, spacing, angle and shadow of the
+ * hang-tag look is a Style tab control default in block.php (written per block into the post
+ * CSS). Don't add a look here: give it a control with a default. No rule here may set a value a
+ * control owns (a stronger rule would beat the user's setting); narrow screens use the controls'
+ * tablet / mobile values. --tag-n (0–3) is printed on each card; the Angle Step control turns it
+ * into each tag's own slight angle.
+ */
+
+/* ---- The tag: hangs from the hole, swings straight on hover ------------- */
+.shelfgrid-tag { transform-origin: 50% 0; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+@media (hover: hover) {
+	.shelfgrid-product-tag .shelfgrid-tag.shelfgrid-kc:hover { transform: rotate(0deg); }
+}
+
+/* Punched hole and the string going up from its centre. */
+.shelfgrid-tag__hole { position: absolute; z-index: 2; left: 50%; border-radius: 50%; }
+.shelfgrid-tag__hole::after { content: ""; position: absolute; bottom: 50%; left: 50%; transform: translateX(-50%); }
+
+.shelfgrid-tag__top { position: relative; }
+
+/* Heart / quick view stacked on the photo; tooltips open to the left. */
+.shelfgrid-tag__icons { position: absolute; z-index: 3; flex-direction: column; }
+@media (hover: hover) {
+	.shelfgrid-tag__icons .shelfgrid-kc__icon[data-tip]::after { top: 50%; right: calc(100% + 8px); bottom: auto; left: auto; transform: translate(4px, -50%); }
+	.shelfgrid-tag__icons .shelfgrid-kc__icon[data-tip]:hover::after { transform: translate(0, -50%); }
+}
+
+/* Tear line: a dashed rule between two round notches. */
+.shelfgrid-tag__tear { position: relative; height: 0; }
+.shelfgrid-tag__tear::before,
+.shelfgrid-tag__tear::after { content: ""; position: absolute; border-radius: 50%; }
+
+/* The label: a column; price row pushed to the bottom. */
+.shelfgrid-tag__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-tag__no { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.shelfgrid-tag__price { align-items: flex-end; justify-content: space-between; margin-top: auto; }
+.shelfgrid-tag__code { flex-direction: column; }
+.shelfgrid-tag__code svg { display: block; fill: currentColor; }
+.shelfgrid-tag .shelfgrid-kc__price { flex-direction: column; align-items: flex-end; gap: 0; text-align: right; }
+
+/* "Add to cart" closes the tag: a full-width strip; the arrow nudges right on hover. */
+.shelfgrid-tag .shelfgrid-kc__cart--text { display: flex; align-items: center; justify-content: space-between; border: 0; box-shadow: none; transition: background-color .2s; }
+/* Doubled class: outranks WooCommerce's .woocommerce a.button { display: inline-block } on shop and product pages. */
+.shelfgrid-tag .shelfgrid-kc__cart.shelfgrid-kc__cart--text { display: flex; }
+.shelfgrid-tag .shelfgrid-kc__cart--text svg { transition: transform .2s; }
+.shelfgrid-tag .shelfgrid-kc__cart--text:hover .shelfgrid-kc__i-cart { transform: translateX(3px); }

@@ -1,0 +1,38 @@
+/*
+ * Product Glass: behaviour and structure only. Every colour, size, spacing, blur and shadow of
+ * the glass look is a Style tab control default in block.php (written per block into the post
+ * CSS). Don't add a look here: give it a control with a default.
+ *
+ * Kept here: positioning of the icon stack, the hover / focus reveal of the icons, the text
+ * panel's column layout and motion timing. No rule here may set a value a control owns (a
+ * stronger rule would beat the user's setting); narrow screens use the controls' tablet /
+ * mobile values instead.
+ */
+
+/* ---- Card -------------------------------------------------------------- */
+.shelfgrid-glass { transition: transform .35s cubic-bezier(.2, .8, .2, 1), border-color .3s, background-color .3s; }
+.shelfgrid-glass__top { position: relative; }
+
+/* Photo frame: the hover zoom stays inside the Image Padding inset (Safari clips at the frame edge). */
+.shelfgrid-glass.shelfgrid-kc .shelfgrid-kc__media { overflow: clip; overflow-clip-margin: content-box; }
+
+/* Icon stack (wishlist / quick view): shows on hover / focus, always on touch screens. */
+.shelfgrid-glass__icons { position: absolute; z-index: 3; flex-direction: column; }
+.shelfgrid-glass .shelfgrid-glass__icons .shelfgrid-kc__icon { opacity: 0; transform: translateY(-4px); }
+.shelfgrid-glass .shelfgrid-glass__icons .shelfgrid-kc__wish.is-active,
+.shelfgrid-glass:hover .shelfgrid-glass__icons .shelfgrid-kc__icon,
+.shelfgrid-glass:focus-within .shelfgrid-glass__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+@media (hover: none) {
+	.shelfgrid-glass .shelfgrid-glass__icons .shelfgrid-kc__icon { opacity: 1; transform: none; }
+}
+/* No tooltips on this design (the kit prints data-tip for its other cards). */
+.shelfgrid-glass.shelfgrid-kc .shelfgrid-kc__icon[data-tip]::after { display: none; }
+
+/* Text panel: a column that fills the card, price pushed to the bottom. */
+.shelfgrid-glass__body { flex-direction: column; flex: 1 1 auto; }
+.shelfgrid-glass__meta { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 16px; }
+.shelfgrid-glass .shelfgrid-kc__price { margin-top: auto; }
+
+/* Add to cart: no theme border; motion. */
+.shelfgrid-glass .shelfgrid-kc__cart--pill { border: 0; transition: background-color .2s, color .2s, box-shadow .25s, transform .15s; }
+.shelfgrid-glass .shelfgrid-kc__cart--pill:active { transform: scale(.97); }
